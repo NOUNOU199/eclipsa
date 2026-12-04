@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from .core.contracts import Contract, Limit, Offset
 from .db import DB, unpack_catalog_data
@@ -42,14 +43,13 @@ def targets(
     return [Target(**unpack_catalog_data(row)) for row in rows]
 
 
-@router.get("/targets/{targetId}")
-def target(targetId: UUID, db: DB) -> Target:
+def catalog_target(target_id: UUID, db: Session) -> Target:
     row = (
         db.execute(
             text(
                 'SELECT id,name,source,source_id AS "sourceId",data FROM targets WHERE id=:id'
             ),
-            {"id": targetId},
+            {"id": target_id},
         )
         .mappings()
         .one_or_none()
@@ -57,3 +57,8 @@ def target(targetId: UUID, db: DB) -> Target:
     if row is None:
         raise HTTPException(404, "Target not found")
     return Target(**unpack_catalog_data(row))
+
+
+@router.get("/targets/{targetId}")
+def target(targetId: UUID, db: DB) -> Target:
+    return catalog_target(targetId, db)

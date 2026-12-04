@@ -7,9 +7,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from . import catalog, equipment, sites
+from . import catalog, equipment, profiles, sites
 from .core.settings import settings
 from .db import DB
+from .environment import darkness
+from .environment import routes as environment_routes
 from .plans import routes
 
 app = FastAPI(
@@ -18,7 +20,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings().cors_origins,
-    allow_methods=["GET", "POST", "PATCH"],
+    allow_methods=["GET", "POST", "PATCH", "PUT"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -74,5 +76,16 @@ router.include_router(equipment.router, tags=["Equipment"])
 router.include_router(catalog.router, tags=["Catalogue"], responses=lookup_error)
 router.include_router(
     routes.router, tags=["Plans"], responses={**private_errors, **lookup_error}
+)
+router.include_router(
+    profiles.router,
+    tags=["Equipment profiles"],
+    responses={**private_errors, **lookup_error},
+)
+router.include_router(darkness.router, tags=["Darkness"])
+router.include_router(
+    environment_routes.router,
+    tags=["Site evidence"],
+    responses={**private_errors, **lookup_error},
 )
 app.include_router(router)

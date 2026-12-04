@@ -19,3 +19,5 @@ AstroGaze helps observers plan a night of stargazing, compare sites and later re
 ## Backend checks
 
 From `backend/`, run `uv sync --locked`, then `docker compose up -d --wait db`. Check formatting with `uv run ruff format --check .`, lint with `uv run ruff check .`, type-check with `uv run mypy`, and run the PostgreSQL/PostGIS suite with `uv run pytest -q`. The [backend README](backend/README.md) lists environment settings, migrations, import and server commands.
+
+Milestone 2 environmental evidence lives in `backend/app/environment/` and personal gear in `backend/app/profiles.py`. From `backend/`, apply `uv run alembic upgrade head` and run `uv run python -m app.environment.import_data --data-dir ..` after importing the catalogue. Keep a plan's gear frozen when its source profile changes. Return organizer records, forecasts, computed sky geometry, baseline darkness and private field reports with their respective provenance.

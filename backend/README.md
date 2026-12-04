@@ -1,4 +1,4 @@
-# AstroGaze backend · Milestone 1
+# AstroGaze backend
 
 Website and Flutter clients can save, reopen and edit an observation draft through one FastAPI application. PostgreSQL holds the shared catalogue and each observer's plans. The initial [Alembic revision](migrations/versions/0001_foundation.py) creates the private `astrogaze` schema and the spatial index used for radius searches. Keep that schema accessible only to the backend database role when using a hosted database.
 
@@ -12,7 +12,8 @@ uv sync --locked
 docker compose up -d --wait db
 uv run alembic upgrade head
 uv run python -m app.import_catalog --data-dir ..
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run python -m app.environment.import_data --data-dir ..
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 In `.env`, set `SUPABASE_ISSUER` to the exact project issuer (normally https://YOUR-PROJECT.supabase.co/auth/v1), `SUPABASE_ALGORITHM` to the configured algorithm, and `SUPABASE_AUDIENCE` to the expected audience (normally authenticated). ES256 and RS256 use the issuer's /.well-known/jwks.json endpoint. A legacy HS256 project requires its JWT signing secret in the server's `SUPABASE_JWT_SECRET`. Each client sends its signed-in user's access token as a bearer token. The API verifies signature, issuer, audience, expiration, authenticated role and UUID subject. Use a JSON array of exact website origins for `CORS_ORIGINS`. Restart the server after changing configuration. [Supabase token and signing-key documentation](https://supabase.com/docs/guides/auth/jwts)
@@ -69,7 +70,7 @@ The importer processes all four catalogue sources in one transaction. It seriali
 | Weather/lunar | 6,000 organizer samples in 25 regions, each with 240 timestamps. Exact region name **and** latitude/longitude match 25 of 5,000 sites. The other 4,975 need an explicit coverage or provider decision. 166 temperatures and 122 dew points are missing. Wind speed is present. Gusts, seeing, transparency, precipitation, dust, issue time and fetch time are absent. |
 | Equipment/quiz | Four presets. The organizer supplies slew duration in seconds. Absent tracking, setup and flip settings stay unknown. Three quiz questions have 4, 4 and 3 answer options. Each option has display text and an integer Bortle score. There is no supplied aggregation rule, version, timestamp or uncertainty. |
 
-Weather timestamps comprise 4,360 ISO strings ending in Z, 864 `YYYY/MM/DD HH:MM:SS`, 545 `YYYY-MM-DD HH:MM`, and 231 ten-digit Unix seconds. Preserve raw values. The two zone-free formats need a documented timezone interpretation before use as instants. Milestone 2 should distinguish these dated organizer samples, issued live forecasts, and private observer field reports. Model baseline darkness separately from lunar conditions and quiz responses.
+Weather timestamps comprise 4,360 ISO strings ending in Z, 864 `YYYY/MM/DD HH:MM:SS`, 545 `YYYY-MM-DD HH:MM`, and 231 ten-digit Unix seconds. The environmental importer retains the raw times. Its UTC interpretation and overlap policy are documented below.
 
 The API covers both clients wherever the service diagram says MobileAPI. Gear uses the source's slew duration despite an earlier design table describing a rate. Catalogue horizons and multiple access points are site-owned arrays in JSONB. PostGIS indexes the observing position. The observer UUID comes from Supabase, so local development needs no copy of auth.users.
 
@@ -86,4 +87,50 @@ uv run pytest -q
 
 Tests create and drop a uniquely named empty local database, migrate it, and import the full catalogues. To use another local server, set `TEST_ADMIN_URL` to a SQLAlchemy psycopg URL with permission to create test databases and enable PostGIS. The suite covers persistent state across two API clients, another observer's plan and pin access, partial edits, gear history, import stability, merged-window validation, rollback and concurrent writes. A small synthetic horizon verifies a 350° → 12° arc. Authentication uses signed fixture tokens and a local JWKS server for asymmetric keys. Hosted Supabase sign-in and end-to-end website/Flutter flows require those integrations.
 
-Milestone 2 adds personal equipment profiles, standalone pin darkness lookup, the visual quiz, weather and routing adapters, astronomical positions, twilight, lunar geometry and equipment limits.
+## Milestone 2 · Environmental evidence and equipment
+
+Existing local installations can upgrade from Milestone 1 with the following commands from `backend/`. The environment importer refreshes the weather samples in a single transaction and activates a content-versioned quiz. Previous quiz versions remain available for reviewing reports or submitting answers from a cached questionnaire.
+
+```sh
+uv sync --locked
+docker compose up -d --wait db
+uv run alembic upgrade head
+uv run python -m app.environment.import_data --data-dir ..
+uv run pytest -q
+```
+
+All paths below use the same /api/v1 prefix. The standalone darkness lookup and quiz definition are public. Profile, report and site-evidence operations require an observer token. Private site IDs follow the same ownership rules as plan drafts.
+
+| Method and path | Client contract |
+| --- | --- |
+| POST /me/equipment | Supply a name and a presetId or a complete configuration. With both present, configuration is the selected setup and presetId records its origin. |
+| GET /me/equipment, GET /me/equipment/{profileId} | List personal profiles with limit/offset, or load a profile by ID. |
+| PUT /me/equipment/{profileId} | Replace the name and configuration, supplying expectedVersion. A stale edit returns 409. Use gear.profileId on plan creation or PATCH to freeze the current configuration. Editing the profile preserves previously captured snapshots. |
+| GET /darkness?lat=…&lon=… | Looks up baseline darkness independently of any plan or quiz. An exact, unique organizer site supplies its attributed estimated Bortle class. Otherwise a configured map can supply a dated measurement for the pixel. Missing coverage is explicit. |
+| GET /darkness/quiz | Returns the version, three organizer questions and their ordered choices. |
+| POST /darkness/reports, GET /me/darkness-reports | Submit lat, lon, observedAt, version and answers keyed by question ID with zero-based option indexes. Retrieve your own reports with limit/offset. The low and high values describe the span of the selected organizer scores. This heuristic has no calibrated uncertainty. A report leaves the shared baseline intact. |
+| POST /sites/{siteId}/evidence | Supply at (offset required), optional catalogue targetId or solar-system body, optional gear configuration, and weather (organizer by default, or live). Returns baseline, sky geometry, weather evidence, equipment limits and provisional status. |
+| POST /sites/{siteId}/route | Supply origin and either a site accessPointIndex or an explicit accessPoint with lat/lon. Returns driving distance in metres and time in seconds. Unknown parking, provider outage or missing road coverage yield unavailable. Matching origin and access coordinates give zero travel. Walking, packing and return travel belong to the later scheduler. |
+
+### Reproduce the Chréa example
+
+From `backend/`, with the API running, curl and jq installed, and an observer's `ACCESS_TOKEN` in the environment, this request retrieves the organizer evidence for December 1, 2026 at 21:15 in Algiers.
+
+```sh
+api=http://127.0.0.1:8000/api/v1
+site=$(curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$api/sites?lat=36.4251&lon=2.8782&radiusKm=0.1" | jq -er '.[0].id')
+target=$(curl -fsS "$api/targets?q=Andromeda%20Galaxy" | jq -er '.[0].id')
+curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' \
+  "$api/sites/$site/evidence" -d "$(jq -n --arg id "$target" '{at:"2026-12-01T21:15:00+01:00",targetId:$id,gear:{instrumentType:"telescope",windThresholdKmh:28}}')" \
+  | jq '{baseline,sky,conditions,equipment,provisional}'
+```
+
+The 20:00 UTC bucket gives 34.9 km/h sustained wind and a 2 °C temperature–dew point spread. This exceeds the selected equipment limit and triggers the condensation watch. The watch threshold is a rule of thumb. A missing gust measurement stays unknown. Slew duration, setup allowance, tracking and applicable meridian-flip settings come from the observer's gear. Skyline checks use compass azimuth, preserve north-crossing sectors and distinguish a reported obstruction from unknown coverage. These are instantaneous checks. Milestone 3 must check complete intervals and reserve time for transitions.
+
+### Evidence sources and assumptions
+
+- **Organizer weather.** A catalogue site matches by exact name and coordinates. A private pin can match by exact coordinates. Search uses the containing UTC hour. The 1,409 zone-free values align with the ISO UTC sequence and are interpreted as UTC. All 231 Unix timestamps encode an hour earlier than their row positions suggest. Raw strings and absolute instants are preserved. Overlapping matches return ambiguous and missing hours return unavailable. Organizer evidence always carries provisional status.
+- **Live weather.** Setting weather to live sends site coordinates to Open-Meteo and requests hourly UTC data. Forecast responses preserve the matched valid time and fetch time. Unavailable issue time, seeing, transparency and dust stay null. An outage or out-of-window date still returns astronomy and provisional status. No automatic substitution mixes organizer values into live forecasts. [Open-Meteo](https://open-meteo.com/en/docs)
+- **Astronomy.** PyEphem computes topocentric geometric altitude and azimuth, solar twilight band, next astronomical dawn/dusk, lunar illumination, and target–Moon separation offline. The solar centre crossing −18° defines astronomical dawn/dusk. Polar crossings unavailable on that cycle return null. A catalogue target uses an explicit J2000 assumption because the organizer files omit epoch/frame. Unknown elevation uses zero metres and the response labels the assumption. Supported bodies include the Moon and Mercury through Neptune, excluding Earth. [PyEphem reference](https://rhodesmill.org/pyephem/quick.html)
+- **Baseline atlas.** For arbitrary covered pins, configure DARKNESS_MAP in .env with a local single-band georeferenced raster, dataset attribution and reference date. Band 1 must represent calibrated zenith brightness in mag/arcsec² after scale/offset. The lookup transforms WGS84 coordinates into the raster CRS and respects bounds and nodata. A native brightness result has a null Bortle class. No calibrated map was supplied with the organizer inputs. Raster coverage was tested with a fixture.
+- **Driving.** Set ROUTING_BASE_URL to an OSRM service with an appropriate driving dataset to enable network routing. The adapter sends origin and access coordinates, accepts road snaps within 100 m at each end, and uses a five-second network timeout. It does not infer parking from observing coordinates. The default development configuration leaves the routing host unset. [OSRM route service](https://project-osrm.org/docs/v5.24.0/api/)

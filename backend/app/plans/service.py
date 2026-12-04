@@ -6,10 +6,12 @@ from pydantic import ValidationError
 from sqlalchemy import RowMapping, text
 from sqlalchemy.orm import Session
 
+from ..profiles import owned_profile
 from ..sites import SiteData, visible_site
 from .schemas import (
     Fixed,
     FromPreset,
+    FromProfile,
     Nearby,
     NewTarget,
     Observation,
@@ -54,7 +56,7 @@ def saved_plan(db: Session, row: RowMapping) -> SavedPlan:
     gear = (
         db.execute(
             text(
-                'SELECT id,captured_at AS "capturedAt",preset_id AS "presetId",configuration FROM gear_snapshots WHERE plan_id=:id ORDER BY captured_at,id'
+                'SELECT id,captured_at AS "capturedAt",profile_id AS "profileId",preset_id AS "presetId",configuration FROM gear_snapshots WHERE plan_id=:id ORDER BY captured_at,id'
             ),
             params,
         )
@@ -99,12 +101,21 @@ def select_site(
 
 
 def capture_gear(
-    db: Session, plan_id: UUID, gear: FromPreset | OneOff | None
+    db: Session,
+    owner: UUID,
+    plan_id: UUID,
+    gear: FromProfile | FromPreset | OneOff | None,
 ) -> UUID | None:
     if gear is None:
         return None
     preset_id = None
-    if isinstance(gear, FromPreset):
+    profile_id = None
+    if isinstance(gear, FromProfile):
+        profile = owned_profile(db, owner, gear.profileId)
+        config = profile.configuration.model_dump()
+        profile_id = profile.id
+        preset_id = profile.presetId
+    elif isinstance(gear, FromPreset):
         preset_id = gear.presetId
         config = db.scalar(
             text("SELECT data FROM presets WHERE id=:id"), {"id": preset_id}
@@ -116,12 +127,13 @@ def capture_gear(
     gear_id = uuid4()
     db.execute(
         text(
-            "INSERT INTO gear_snapshots(id,plan_id,preset_id,configuration) VALUES (:id,:plan,:preset,CAST(:gear AS jsonb))"
+            "INSERT INTO gear_snapshots(id,plan_id,preset_id,profile_id,configuration) VALUES (:id,:plan,:preset,:profile,CAST(:gear AS jsonb))"
         ),
         {
             "id": gear_id,
             "plan": plan_id,
             "preset": preset_id,
+            "profile": profile_id,
             "gear": json.dumps(config),
         },
     )
@@ -204,7 +216,7 @@ def create(db: Session, owner: UUID, body: PlanCreate) -> SavedPlan:
         )
         add_targets(db, plan_id, body.targets)
         if body.gear:
-            gear_id = capture_gear(db, plan_id, body.gear)
+            gear_id = capture_gear(db, owner, plan_id, body.gear)
             db.execute(
                 text("UPDATE plans SET current_gear_id=:gear WHERE id=:id"),
                 {"id": plan_id, "gear": gear_id},
@@ -242,7 +254,7 @@ def patch(db: Session, owner: UUID, plan_id: UUID, body: PlanPatch) -> SavedPlan
             ) from None
         new_inputs["siteSelection"] = selection
         gear_id = (
-            capture_gear(db, plan_id, body.gear)
+            capture_gear(db, owner, plan_id, body.gear)
             if "gear" in body.model_fields_set
             else row["current_gear_id"]
         )

@@ -125,6 +125,10 @@ class TargetChanges(Contract):
         return self
 
 
+class FromProfile(Contract):
+    profileId: UUID
+
+
 class FromPreset(Contract):
     presetId: UUID
 
@@ -135,6 +139,7 @@ class OneOff(Contract):
 
 class Snapshot(Contract):
     id: UUID
+    profileId: UUID | None = None
     capturedAt: Instant
     presetId: UUID | None
     configuration: Gear
@@ -142,14 +147,14 @@ class Snapshot(Contract):
 
 class PlanCreate(PlanInputs):
     siteSelection: SiteSelection | None = None
-    gear: FromPreset | OneOff | None = None
+    gear: FromProfile | FromPreset | OneOff | None = None
     targets: list[NewTarget] = Field(default_factory=list)
 
 
 class PlanPatch(PlanInputs):
     expectedVersion: Annotated[int, Field(ge=1)]
     siteSelection: SiteSelection | None = None
-    gear: FromPreset | OneOff | None = None
+    gear: FromProfile | FromPreset | OneOff | None = None
     targets: TargetChanges = Field(default_factory=TargetChanges)
 
 
