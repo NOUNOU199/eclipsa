@@ -1,0 +1,1 @@
+region_id,region_name,lat,lon,timestamp,temp_c,dew_point_c,cloud_cover_pct,wind_speed_kmh,humidity_pct,sun_altitude_deg,moon_illumination_pct,moon_altitude_deg,moon_ra_deg,moon_dec_deg,timestamp_original,timestamp_utc,duplicate_timestamp,conflicting_weather,review_status

@@ -1,7 +1,0 @@
-__pycache__/
-.venv/
-.ipynb_checkpoints/
-*.tmp
-models/catboost_candidate.*
-data/raw/viirs/*
-data/RAW/viirs/*

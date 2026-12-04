@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.tmp
+models/catboost_candidate.*
+data/raw/viirs/*
+data/interim/regenerated_cleaned.csv
+data/processed/predictions.csv

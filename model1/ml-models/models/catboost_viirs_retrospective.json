@@ -1,0 +1,104 @@
+{
+  "model_version": "0.2.0-viirs-retrospective",
+  "status": "EXPERIMENTAL",
+  "temporal_mode": "SAME_MONTH_RETROSPECTIVE",
+  "trained_at_utc": "2026-12-04T18:03:40.872221+00:00",
+  "target": "sqm_mag_arcsec2",
+  "unit": "mag/arcsec²",
+  "feature_names": [
+    "latitude",
+    "longitude",
+    "reported_elevation_m",
+    "observation_month",
+    "avg_radiance_nw_cm2_sr",
+    "cf_cvg_days"
+  ],
+  "hyperparameters": {
+    "iterations": 400,
+    "depth": 4,
+    "learning_rate": 0.04,
+    "loss_function": "RMSE",
+    "random_seed": 42,
+    "thread_count": 4,
+    "verbose": false,
+    "allow_writing_files": false
+  },
+  "fingerprints": {
+    "arcgis_join_sha256": "878aeb17b0ab4a87b88745b673798843335f5ca1dce9cac59d7489472f210816",
+    "cleaned_sha256": "c01f89251361e14c4095e4e898f4869dde979d0085ddff0f898ce4acd0934c8d",
+    "split_sha256": "c929268b0183aa6e6c949ae2922ea424ecfb86ca738aa7e7ca95adbfb0032984"
+  },
+  "satellite_source": "VIIRS Nighttime Lights Monthly Cloud-Free Composite (VCMSLCFG)",
+  "source_service": "https://di-lawimagery1.img.arcgis.com/arcgis/rest/services/NighttimeLightsMDNB/ImageServer",
+  "missing_policy": "exclude unmatched rows",
+  "train_rows": 1030,
+  "test_rows": 255,
+  "train_groups": 215,
+  "test_groups": 53,
+  "min_test_distance_km": 22.288066140693847,
+  "test_metrics": {
+    "VIIRS CatBoost": {
+      "MAE": 0.82077677621314,
+      "RMSE": 1.538870327694306,
+      "R2": 0.1551270782867431,
+      "bias": 0.2506921748948015,
+      "group_macro_MAE": 0.9893351637875574
+    },
+    "Geographic CatBoost": {
+      "MAE": 1.0814539514959125,
+      "RMSE": 1.8776867124802472,
+      "R2": -0.2578637620711981,
+      "bias": 0.2591214481887766,
+      "group_macro_MAE": 1.626970896593764
+    },
+    "Training median": {
+      "MAE": 1.0864107843137254,
+      "RMSE": 1.679409098419126,
+      "R2": -0.006237140247102646,
+      "bias": 0.1322205882352949,
+      "group_macro_MAE": 1.6280874491305957
+    }
+  },
+  "unseen_region_rows": 18,
+  "unseen_region_metrics": {
+    "VIIRS CatBoost": {
+      "MAE": 0.3349013379081709,
+      "RMSE": 0.4338637259016101,
+      "R2": 0.7966048054603573,
+      "bias": -0.0665961320577026,
+      "group_macro_MAE": 0.47490535941682915
+    },
+    "Geographic CatBoost": {
+      "MAE": 0.8761339217909515,
+      "RMSE": 1.0393281933261505,
+      "R2": -0.16718425809892756,
+      "bias": 0.7068521693578683,
+      "group_macro_MAE": 1.2015733396647872
+    },
+    "Training median": {
+      "MAE": 0.6777777777777776,
+      "RMSE": 0.9641000409132288,
+      "R2": -0.004334097703288631,
+      "bias": -0.06333333333333258,
+      "group_macro_MAE": 1.26961038961039
+    }
+  },
+  "held_out_example": {
+    "measurement_id": "327647",
+    "features": {
+      "latitude": 51.150580264675405,
+      "longitude": -2.7240178779921664,
+      "reported_elevation_m": 5.89,
+      "observation_month": 1.0,
+      "avg_radiance_nw_cm2_sr": 4.920000076,
+      "cf_cvg_days": 8.0
+    },
+    "observation_month": "2025-01",
+    "predicted_sqm": 20.110333496307657,
+    "measured_sqm": 20.27,
+    "unit": "mag/arcsec²",
+    "raster_name": "SVDNB_npp_20250101-20250131_global_vcmslcfg_v10_c202502181200",
+    "composite_created_utc": "2025-02-18T12:00:00+00:00"
+  },
+  "model_sha256": "c7487dbc570241a8a2a2664c0af735e33e105896e180b314202dd1b3b38ec3fa"
+}

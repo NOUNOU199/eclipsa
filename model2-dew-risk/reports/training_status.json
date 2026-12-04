@@ -1,0 +1,17 @@
+{
+  "status": "BLOCKED_NO_VERIFIED_LABELS",
+  "weather_candidate_rows": 3588,
+  "eligible_labelled_rows": 0,
+  "collected_rows": 0,
+  "features": [
+    "temp_c",
+    "dew_point_depression_c",
+    "humidity_pct",
+    "wind_speed_kmh",
+    "cloud_cover_pct"
+  ],
+  "trained": false,
+  "metrics": null,
+  "blocker": "No verified direct telescope dew outcomes with as-of predictor provenance.",
+  "protected_inputs_verified": 23
+}
