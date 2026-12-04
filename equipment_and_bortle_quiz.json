@@ -1,0 +1,105 @@
+{
+  "equipment_profiles": [
+    {
+      "profile_id": "EQ-EYE",
+      "label": "Naked Eye",
+      "aperture_mm": 7,
+      "focal_length_mm": 17,
+      "mount_type": "None",
+      "max_safe_wind_kmh": 45,
+      "slew_time_sec": 5
+    },
+    {
+      "profile_id": "EQ-BINO",
+      "label": "10x50 Binoculars",
+      "aperture_mm": 50,
+      "focal_length_mm": 200,
+      "mount_type": "Handheld_Tripod",
+      "max_safe_wind_kmh": 35,
+      "slew_time_sec": 15
+    },
+    {
+      "profile_id": "EQ-REFR",
+      "label": "80mm APO Refractor (Alt-Az)",
+      "aperture_mm": 80,
+      "focal_length_mm": 480,
+      "mount_type": "AltAz",
+      "max_safe_wind_kmh": 28,
+      "slew_time_sec": 30
+    },
+    {
+      "profile_id": "EQ-NEWT",
+      "label": "200mm Newtonian (Equatorial GEM)",
+      "aperture_mm": 200,
+      "focal_length_mm": 1000,
+      "mount_type": "Equatorial_GEM",
+      "meridian_flip_required": true,
+      "max_safe_wind_kmh": 22,
+      "slew_time_sec": 45
+    }
+  ],
+  "visual_bortle_estimator_questions": [
+    {
+      "q_id": "Q1",
+      "question": "Can you see the Milky Way structure overhead?",
+      "options": [
+        {
+          "text": "Casts faint shadows / highly structured",
+          "bortle_score": 1
+        },
+        {
+          "text": "Clearly visible with dark rifts",
+          "bortle_score": 3
+        },
+        {
+          "text": "Faintly visible only near zenith",
+          "bortle_score": 5
+        },
+        {
+          "text": "Completely invisible",
+          "bortle_score": 8
+        }
+      ]
+    },
+    {
+      "q_id": "Q2",
+      "question": "What is the faintest star visible in Ursa Minor (Little Dipper)?",
+      "options": [
+        {
+          "text": "All stars + dozens of faint background stars",
+          "bortle_score": 2
+        },
+        {
+          "text": "All 7 main stars clearly visible",
+          "bortle_score": 4
+        },
+        {
+          "text": "Only the 4 brightest stars visible",
+          "bortle_score": 6
+        },
+        {
+          "text": "Only Polaris is visible",
+          "bortle_score": 8
+        }
+      ]
+    },
+    {
+      "q_id": "Q3",
+      "question": "What does the horizon look like?",
+      "options": [
+        {
+          "text": "Completely dark all 360 degrees",
+          "bortle_score": 1
+        },
+        {
+          "text": "Light domes visible only near distant towns",
+          "bortle_score": 3
+        },
+        {
+          "text": "Bright orange/white glow up to 35 degrees high",
+          "bortle_score": 7
+        }
+      ]
+    }
+  ]
+}

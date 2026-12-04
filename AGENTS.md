@@ -6,11 +6,11 @@ AstroGaze helps observers plan a night of stargazing, compare sites and later re
 
 Before implementing client features or integrating either app with the backend, read the [Flutter and web integration guide](CLIENT_INTEGRATION.md). Update the guide alongside any client-facing contract change.
 
-## References in the repository root
+## Design references and organizer data
 
-- Product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
+- The [conception assets](<conception assets/>) folder contains the product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
 - `AstroGaze_Final_Domain_Classes` and `AstroGaze_Final_Backend_Services` each have a .puml source and a PDF guide. MobileAPI in the diagram serves both clients.
-- Organizer inputs are `bright_stars_catalog_15000.csv`, `deep_sky_objects_5000.csv`, `dark_sky_sites_5000.json`, `hourly_weather_lunar_ephemeris_6000.csv`, and `equipment_and_bortle_quiz.json`. Keep supplied files intact and retain source IDs, units and missing values.
+- Organizer inputs in the repository root are `bright_stars_catalog_15000.csv`, `deep_sky_objects_5000.csv`, `dark_sky_sites_5000.json`, `hourly_weather_lunar_ephemeris_6000.csv`, and `equipment_and_bortle_quiz.json`. Keep supplied files intact and retain source IDs, units and missing values.
 
 ## Rules for changes
 

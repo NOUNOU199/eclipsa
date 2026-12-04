@@ -1,0 +1,111 @@
+@startuml
+title AstroGaze | Backend service diagram
+top to bottom direction
+hide empty members
+skinparam classAttributeIconSize 0
+package "API and assistant" {
+class MobileAPI {
+  validateIdentity()
+  scopeViewerAccess()
+  dispatchConfirmedAction()
+}
+class AssistantService {
+  interpretIntent()
+  explainEvidence()
+  proposeForConfirmation()
+}
+}
+package "Workflow services" {
+class PlanService {
+  validateDraft()
+  freezeRequest()
+  planAgain()
+}
+class TripService {
+  confirmArrival()
+  startWhenReady()
+  getLiveFlightDeck()
+  recordEventOnce()
+  proposeRevision()
+  decideRevision()
+  finishAndSummarize()
+}
+class CommunityService {
+  getProfileAndHistory()
+  discoverAndFollow()
+  previewPublication()
+  publishOrRevoke()
+  getAuthorizedFeed()
+}
+class RecommendationService {
+  compareSites()
+  explainRankAndOmissions()
+}
+}
+package "Scheduling and evidence" {
+class Scheduler {
+  scheduleOneSite()
+  evaluateContinuousWindow()
+  reviseRemaining()
+}
+class SiteAccessService {
+  findReachableSites()
+  routeAndAccess()
+  horizonAt()
+}
+class AtmosphereService {
+  conditionsAt()
+  assessDewAndGusts()
+  labelSourceAndAge()
+}
+class DarknessService {
+  estimateAtPin()
+  interpretVisualQuiz()
+}
+class AstronomyService {
+  positionAt()
+  twilightAt()
+  moonAltitudeAndSeparation()
+}
+class EquipmentService {
+  snapshotGear()
+  evaluateMountAndSlew()
+  buildChecklistAndAdvice()
+}
+}
+RecommendationService ..> SiteAccessService : finds sites
+RecommendationService ..> Scheduler : requests per-site schedule
+Scheduler ..> AtmosphereService : checks weather
+Scheduler ..> DarknessService : obtains baseline
+Scheduler ..> AstronomyService : checks sky geometry
+Scheduler ..> EquipmentService : checks gear limits
+TripService ..> Scheduler : requests revision
+MobileAPI ..> PlanService : manage plans
+MobileAPI ..> DarknessService : lookup a pin
+MobileAPI ..> RecommendationService : compare sites
+MobileAPI ..> TripService : field actions
+MobileAPI ..> CommunityService : profiles and feed
+MobileAPI ..> AssistantService : request assistance
+PlanService ..> EquipmentService : capture gear
+Scheduler ..> SiteAccessService : skyline and approach limits
+TripService ..> EquipmentService : field checklist and advice
+TripService ..> AtmosphereService : refresh live conditions
+legend bottom left
+Reading the model
+Arrows run from the caller to the service it uses. These are modules of one backend. MobileAPI is the server entry point used by Flutter.
+Q1 and Q2 | Conditions and usable hours
+AtmosphereService distinguishes cloud, dew, wind speed, gusts, seeing and transparency. Scheduler combines available evidence with equipment, twilight, lunar contrast and full target durations to determine continuous usable intervals.
+Q3 and Q4 | Site selection and darkness
+RecommendationService requests a schedule per reachable candidate, then ranks the results. SiteAccessService supplies travel, access and skyline evidence. DarknessService supports standalone pin lookup, a dated baseline with uncertainty, and a separate visual quiz interpretation.
+Q5 | Target order
+AstronomyService calculates local pointing, lunar geometry and twilight. Scheduler checks each complete observation against the directional skyline, target priority and event windows. EquipmentService supplies slew and mount-flip limits. Return omissions and their reasons.
+Q6 | Field guidance
+TripService returns Now, Next, pointing, remaining minutes, forecast age, warnings and gear actions. Flutter handles the dim red display, location permission, local caching and offline event queue. Manual arrival and Ready are distinct.
+Q7 | Changes in the field
+Late arrival, new coordinates, a blocked sector, changed gear or weather triggers reassessment. TripService requests a same-site proposal from Scheduler. An explicit site change starts a new comparison. With no feasible target, offer pause or finish.
+Assistant and community
+The assistant proposes typed actions and explains authorized evidence. Confirmed changes use the standard API. CommunityService enforces visibility on search, profiles, feeds and direct activity reads.
+Dataset boundary
+Adapters normalize regional records into dated evidence. Speed and gust are separate inputs. Routing, missing forecasts and moving-body positions need an appropriate source. Optional learned predictors can enter the evidence services after validation.
+endlegend
+@enduml

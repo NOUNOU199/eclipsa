@@ -1,0 +1,315 @@
+@startuml
+title AstroGaze | Domain class diagram
+top to bottom direction
+hide empty members
+skinparam classAttributeIconSize 0
+package "Observer, plan and gear" {
+class ObserverProfile {
+  userId
+  handle
+  communityVisible
+  displayName
+  bio
+  avatar
+  defaultTimeZone
+  fieldDisplayPreference
+}
+class EquipmentPreset {
+  id
+  label
+  configuration
+}
+class EquipmentProfile {
+  id
+  name
+  configuration
+}
+class GearConfiguration {
+  instrumentType
+  apertureMm
+  focalLengthMm
+  mountType
+  tracking
+  slewSeconds
+  setupMinutes
+  windThresholdKmh
+  flipRequired
+  flipMinutes
+  accessories
+}
+class GearSnapshot {
+  id
+  capturedAt
+  /instrumentType
+  /mountType
+  /setupMinutes
+}
+class ObservationPlan {
+  id
+  originCoordinates
+  siteSelectionMode
+  timeZone
+  earliestDepartureAt
+  latestFinishAt
+  latestReturnAt
+  maxTravelMinutes
+  inputVersion
+  accessNeeds
+}
+class PlanTarget {
+  id
+  technique
+  requiredMinutes
+  priority
+  mustSee
+  eventWindowStart
+  eventWindowEnd
+}
+}
+package "Sky catalogue and observing site" {
+abstract class CelestialTarget {
+  id
+  catalogueKey
+  displayName
+  objectType
+}
+class FixedSkyTarget {
+  raDegrees
+  decDegrees
+  referenceFrame
+  referenceEpoch
+  apparentMagnitude
+  angularSizeArcmin
+  spectralType
+  recommendedExposureMinutes
+}
+class SolarSystemTarget {
+  ephemerisKey
+}
+class HorizontalPosition {
+  instant
+  altitudeDegrees
+  azimuthDegrees
+}
+class Site {
+  id
+  name
+  observingCoordinates
+  elevationMeters
+  groundType
+  roadAccessDescription
+  accessStatus
+  verificationDate
+  skylineCoverage
+}
+class AccessPoint {
+  id
+  coordinates
+  kind
+  accessNotes
+  accessHours
+  verificationDate
+}
+class HorizonSector {
+  azimuthFromDeg
+  azimuthToDeg
+  minimumClearAltitudeDeg
+}
+class DarknessEstimate {
+  id
+  estimatedBortle
+  source
+  referenceDate
+  method
+  viewingDirection
+  supportedBortleRange
+  brightnessWithUnits
+  uncertainty
+  coverage
+}
+class WeatherRegion {
+  id
+  coordinates
+  source
+}
+class ConditionSnapshot {
+  id
+  coordinates
+  issuedAt
+  validAt
+  fetchedAt
+  source
+  measurementsWithUnits
+  quality
+  sourceKind
+  cloudCover
+  windSpeed
+  gustSpeed
+  temperature
+  humidity
+  dewPoint
+  seeing
+  transparency
+  precipitation
+  dust
+}
+class VisualDarknessReport {
+  observedAt
+  coordinates
+  quizVersion
+  selectedAnswers
+  reportedBortleRange
+}
+}
+package "Site comparison and scheduling" {
+class RecommendationRun {
+  id
+  createdAt
+  status
+  limitingReasons
+  planInputVersion
+  frozenRequest
+  catalogueVersion
+}
+class SiteOption {
+  id
+  rank
+  routeTime
+  walkTime
+  setupTime
+  coverage
+  tradeOffs
+  departAt
+  readyAt
+  packMinutes
+  returnTravelMinutes
+  routeStatus
+}
+class ScheduleVersion {
+  id
+  version
+  status
+  createdAt
+  changeReason
+  revisionInputSnapshot
+  skylineVersion
+  ephemerisVersion
+  algorithmVersion
+}
+class ScheduleSlot {
+  id
+  kind
+  startsAt
+  endsAt
+  pointingInstructions
+  equipmentAction
+}
+class TargetAssessment {
+  outcome
+  reason
+  usableMinutes
+}
+}
+package "Trip, history and community" {
+class Trip {
+  id
+  state
+  travelStartedAt
+  arrivedAt
+  endedAt
+  arrivalMethod
+  actualObservingPoint
+  observingStartedAt
+}
+class TripEvent {
+  id
+  clientEventId
+  type
+  occurredAt
+  receivedAt
+  payload
+}
+class ObservingSession {
+  id
+  startedAt
+  endedAt
+  activeSeconds
+}
+class SessionPublication {
+  id
+  visibilityState
+  publishedAt
+  caption
+  reviewedSummary
+}
+class Follow {
+  followerId
+  followedId
+  createdAt
+}
+}
+ObserverProfile "1" -- "*" ObservationPlan : owns
+ObserverProfile "1" -- "*" EquipmentProfile : saves
+EquipmentProfile "*" --> "0..1" EquipmentPreset : based on
+EquipmentProfile "0..1" *-- "1" GearConfiguration : settings
+EquipmentPreset "0..1" *-- "1" GearConfiguration : defaults
+GearSnapshot "0..1" *-- "1" GearConfiguration : frozen settings
+FixedSkyTarget --|> CelestialTarget
+SolarSystemTarget --|> CelestialTarget
+PlanTarget "*" --> "1" CelestialTarget : points to
+Site "1" *-- "*" AccessPoint : approaches
+Site "1" *-- "*" HorizonSector : skyline
+Site "*" --> "0..1" WeatherRegion : supplied coverage
+ConditionSnapshot "*" --> "0..1" WeatherRegion : source region
+Site "*" --> "0..1" ObserverProfile : private owner
+RecommendationRun "1" *-- "*" SiteOption : compares
+SiteOption "*" --> "1" Site : candidate
+SiteOption "*" --> "0..1" AccessPoint : arrival point
+SiteOption "1" *-- "1..*" ScheduleVersion : preview and revisions
+ScheduleVersion "*" --> "0..1" ScheduleVersion : parent
+ScheduleVersion "*" --> "1" GearSnapshot : equipment used
+ScheduleVersion "*" --> "*" ConditionSnapshot : evidence used
+ScheduleVersion "*" --> "0..1" DarknessEstimate : baseline used
+ScheduleVersion "1" *-- "*" ScheduleSlot : ordered blocks
+ScheduleSlot "*" --> "0..1" PlanTarget : allocated to
+ScheduleVersion "1" *-- "*" TargetAssessment : explains coverage
+TargetAssessment "*" --> "1" PlanTarget : assessed target
+ObservationPlan "1" -- "*" Trip : executed as
+Trip "*" --> "1" SiteOption : selected site
+Trip "*" --> "1" ScheduleVersion : accepted schedule
+Trip "1" *-- "*" TripEvent : records
+TripEvent "*" --> "0..1" PlanTarget : affected target
+TripEvent "*" --> "0..1" ScheduleVersion : relevant version
+Trip "1" *-- "0..1" ObservingSession : starts when ready
+ObservingSession "1" -- "0..1" SessionPublication : reviewed activity
+SessionPublication "*" --> "1" ObserverProfile : author
+Follow "*" --> "1" ObserverProfile : follower
+Follow "*" --> "1" ObserverProfile : followed observer
+ObservationPlan "1" *-- "0..*" PlanTarget : contains
+ObservationPlan "1" *-- "0..*" GearSnapshot : retains immutable gear
+ObservationPlan "0..*" --> "0..1" Site : fixed observing site
+ObservationPlan "1" -- "0..*" RecommendationRun : evaluated by
+Site "1" -- "0..*" DarknessEstimate : has estimates
+EquipmentPreset ..> GearSnapshot : initializes
+EquipmentProfile ..> GearSnapshot : initializes
+ScheduleSlot "1" *-- "0..*" HorizontalPosition : pointing samples
+ObservationPlan "0..1" --> "0..1" GearSnapshot : current gear from retained set
+VisualDarknessReport "*" --> "1" ObserverProfile : reported by
+VisualDarknessReport "*" --> "1" Site : observed site or pin
+legend bottom left
+Reading the model
+Diamonds mark ownership, triangles mark inheritance, and dashed arrows mark dependencies. A star means zero or more. A slash marks an attribute derived from the captured configuration.
+1. The request survives edits
+The plan directly owns its targets. A draft can be incomplete. Comparing sites freezes the request, target durations and priorities at an input version. Selecting an option requires that version to match the current plan.
+2. Current and historical gear
+Each plan retains immutable snapshots and has at most one current snapshot from that set. Each schedule points to the exact gear it used. Each GearConfiguration value belongs to exactly one preset, profile or snapshot.
+3. A site can be a private pin
+Fixed-site mode accepts a private pin. Nearby search evaluates candidate sites. Unknown skyline coverage, access or routing stays explicit. Darkness estimates describe baseline sky brightness. Visual quiz answers are private field reports; moonlight is evaluated at the observation time.
+4. Evidence and duration
+Each schedule freezes route, gear, time, horizon, catalogue and ephemeris inputs or their version references. Weather carries source, units and validity time; unavailable values remain unknown. Evaluate the entire block, reserve setup and mount transitions, and include packing and return travel for a home-by deadline.
+5. Trip and revision consistency
+A trip selects one option of its plan and an accepted version of that option. Allow one active trip per plan. Replan remaining targets while preserving completed events and ongoing exposures. Apply a proposal only if accepted against the expected version. Declining keeps the accepted version and flags unusable slots.
+6. Arrival, history and publication
+A trip may finish before observing starts. Ready starts the session; pauses exclude inactive time. Deduplicate events by trip and client event ID. Publish a synced, finished session only after preview and consent. Hide precise coordinates and private notes. Unpublishing or disabling discovery revokes shared access.
+endlegend
+@enduml
