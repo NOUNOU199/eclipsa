@@ -14,3 +14,16 @@
 .env
 .env.*
 !.env.example
+
+# VIIRS satellite files
+/*.tif
+/*.tiff
+/*.tgz
+
+# Model 1 satellite data
+/model1/ml-models/data/raw/viirs/
+
+# All large raster archives
+**/*.tif
+**/*.tiff
+**/*.tgz
