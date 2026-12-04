@@ -1,0 +1,16 @@
+# Python environment
+/.venv/
+
+# Large VIIRS satellite files
+/model1/*.tif
+/model1/*.tiff
+/model1/*.tgz
+
+# Python cache
+**/__pycache__/
+**/.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
