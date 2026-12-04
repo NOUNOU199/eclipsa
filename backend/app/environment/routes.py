@@ -30,7 +30,7 @@ class EvidenceRequest(Contract):
     targetId: UUID | None = None
     body: Body | None = None
     gear: Gear | None = None
-    weather: Literal["organizer", "live"] = "organizer"
+    weather: Literal["organizer", "live"] = "live"
 
     @model_validator(mode="after")
     def valid_request(self) -> Self:

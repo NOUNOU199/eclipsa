@@ -20,6 +20,23 @@ In `.env`, set `SUPABASE_ISSUER` to the exact project issuer (normally https://Y
 
 With the server running, open [interactive API documentation](http://127.0.0.1:8000/docs) or fetch the [OpenAPI JSON](http://127.0.0.1:8000/api/v1/openapi.json). The operation examples cover an empty draft, an Algiers night crossing midnight, a partial edit, a validation failure and a version conflict.
 
+## Shared Supabase Auth
+
+The team's hosted project is [AstroGaze in Paris](https://supabase.com/dashboard/project/dwzilrdnttspgknrsgyk). Both clients initialize their Supabase SDK with project URL `https://dwzilrdnttspgknrsgyk.supabase.co` and its **publishable** key from Project Settings → API Keys. In the configured development checkout these are `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the ignored `.env`. Only the client URL and publishable key belong in client settings. The API validates the session access token against the project's ES256 JWKS. Password sign-in issues a separate session per device for the same user UUID.
+
+This hosts identity for both clients. Plan and catalogue data live in the PostgreSQL instance selected by FastAPI's `DATABASE_URL`. Point both clients at the same running FastAPI server to share those records. For email sign-up or recovery in a deployed client, register its actual site URL and allowed redirects in the project's Auth URL Configuration.
+
+### Local Auth for development
+
+Run these commands from `backend/` with Docker and Node installed. Use a trusted development network, as Docker Desktop can publish local Supabase ports on all interfaces. Supabase runs its Auth service, gateway and identity database alongside the separate application database.
+
+```sh
+npx --yes supabase@3.5.0 start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+SUPABASE_ISSUER=http://127.0.0.1:55441/auth/v1 SUPABASE_ALGORITHM=ES256 uv run uvicorn app.main:app --no-access-log
+```
+
+For local clients use `http://127.0.0.1:55441` and the local publishable key from `npx --yes supabase@3.5.0 status`. Local sign-up auto-confirms development emails. To return to hosted Auth, restart FastAPI with the ordinary launch command above. Stop the local Auth services with `npx --yes supabase@3.5.0 stop` from the same directory.
+
 ## Shared API
 
 Paths below are relative to `/api/v1`. API IDs are UUID strings. Catalogue records retain the organizer filename in `source` and its identifier in `sourceId`.
@@ -109,7 +126,7 @@ All paths below use the same /api/v1 prefix. The standalone darkness lookup and 
 | GET /darkness?lat=…&lon=… | Looks up baseline darkness independently of any plan or quiz. An exact, unique organizer site supplies its attributed estimated Bortle class. Otherwise a configured map can supply a dated measurement for the pixel. Missing coverage is explicit. |
 | GET /darkness/quiz | Returns the version, three organizer questions and their ordered choices. |
 | POST /darkness/reports, GET /me/darkness-reports | Submit lat, lon, observedAt, version and answers keyed by question ID with zero-based option indexes. Retrieve your own reports with limit/offset. The low and high values describe the span of the selected organizer scores. This heuristic has no calibrated uncertainty. A report leaves the shared baseline intact. |
-| POST /sites/{siteId}/evidence | Supply at (offset required), optional catalogue targetId or solar-system body, optional gear configuration, and weather (organizer by default, or live). Returns baseline, sky geometry, weather evidence, equipment limits and provisional status. |
+| POST /sites/{siteId}/evidence | Supply at (offset required), optional catalogue targetId or solar-system body, optional gear configuration, and weather (live by default, or organizer). Returns baseline, sky geometry, weather evidence, equipment limits and provisional status. |
 | POST /sites/{siteId}/route | Supply origin and either a site accessPointIndex or an explicit accessPoint with lat/lon. Returns driving distance in metres and time in seconds. Unknown parking, provider outage or missing road coverage yield unavailable. Matching origin and access coordinates give zero travel. Walking, packing and return travel belong to the later scheduler. |
 
 ### Reproduce the Chréa example
@@ -121,7 +138,7 @@ api=http://127.0.0.1:8000/api/v1
 site=$(curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$api/sites?lat=36.4251&lon=2.8782&radiusKm=0.1" | jq -er '.[0].id')
 target=$(curl -fsS "$api/targets?q=Andromeda%20Galaxy" | jq -er '.[0].id')
 curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' \
-  "$api/sites/$site/evidence" -d "$(jq -n --arg id "$target" '{at:"2026-12-01T21:15:00+01:00",targetId:$id,gear:{instrumentType:"telescope",windThresholdKmh:28}}')" \
+  "$api/sites/$site/evidence" -d "$(jq -n --arg id "$target" '{at:"2026-12-01T21:15:00+01:00",targetId:$id,weather:"organizer",gear:{instrumentType:"telescope",windThresholdKmh:28}}')" \
   | jq '{baseline,sky,conditions,equipment,provisional}'
 ```
 
@@ -130,7 +147,7 @@ The 20:00 UTC bucket gives 34.9 km/h sustained wind and a 2 °C temperature–de
 ### Evidence sources and assumptions
 
 - **Organizer weather.** A catalogue site matches by exact name and coordinates. A private pin can match by exact coordinates. Search uses the containing UTC hour. The 1,409 zone-free values align with the ISO UTC sequence and are interpreted as UTC. All 231 Unix timestamps encode an hour earlier than their row positions suggest. Raw strings and absolute instants are preserved. Overlapping matches return ambiguous and missing hours return unavailable. Organizer evidence always carries provisional status.
-- **Live weather.** Setting weather to live sends site coordinates to Open-Meteo and requests hourly UTC data. Forecast responses preserve the matched valid time and fetch time. Unavailable issue time, seeing, transparency and dust stay null. An outage or out-of-window date still returns astronomy and provisional status. No automatic substitution mixes organizer values into live forecasts. [Open-Meteo](https://open-meteo.com/en/docs)
+- **Live weather.** The default live weather request sends site coordinates to Open-Meteo and requests hourly UTC data. Forecast responses preserve the matched valid time and fetch time. Unavailable issue time, seeing, transparency and dust stay null. An outage or out-of-window date still returns astronomy and provisional status. No automatic substitution mixes organizer values into live forecasts. [Open-Meteo](https://open-meteo.com/en/docs)
 - **Astronomy.** PyEphem computes topocentric geometric altitude and azimuth, solar twilight band, next astronomical dawn/dusk, lunar illumination, and target–Moon separation offline. The solar centre crossing −18° defines astronomical dawn/dusk. Polar crossings unavailable on that cycle return null. A catalogue target uses an explicit J2000 assumption because the organizer files omit epoch/frame. Unknown elevation uses zero metres and the response labels the assumption. Supported bodies include the Moon and Mercury through Neptune, excluding Earth. [PyEphem reference](https://rhodesmill.org/pyephem/quick.html)
 - **Baseline atlas.** For arbitrary covered pins, configure DARKNESS_MAP in .env with a local single-band georeferenced raster, dataset attribution and reference date. Band 1 must represent calibrated zenith brightness in mag/arcsec² after scale/offset. The lookup transforms WGS84 coordinates into the raster CRS and respects bounds and nodata. A native brightness result has a null Bortle class. No calibrated map was supplied with the organizer inputs. Raster coverage was tested with a fixture.
-- **Driving.** Set ROUTING_BASE_URL to an OSRM service with an appropriate driving dataset to enable network routing. The adapter sends origin and access coordinates, accepts road snaps within 100 m at each end, and uses a five-second network timeout. It does not infer parking from observing coordinates. The default development configuration leaves the routing host unset. [OSRM route service](https://project-osrm.org/docs/v5.24.0/api/)
+- **Driving.** Set ROUTING_BASE_URL to an OSRM service with an appropriate driving dataset to enable network routing. The adapter sends origin and access coordinates, accepts road snaps within 100 m at each end, and uses a five-second network timeout. It does not infer parking from observing coordinates. The development example uses the public OSRM demo. Configure a dedicated routing host for production. [OSRM route service](https://project-osrm.org/docs/v5.24.0/api/)

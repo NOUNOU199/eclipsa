@@ -1,0 +1,12 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "astrogaze",
+  "api": {"enabled": true, "port": 55441},
+  "db": {"port": 55442, "shadow_port": 55440, "major_version": 17, "seed": {"enabled": false}},
+  "auth": {"enabled": true, "site_url": "http://localhost:3000", "email": {"enable_signup": true, "enable_confirmations": false}},
+  "studio": {"enabled": false},
+  "storage": {"enabled": false},
+  "analytics": {"enabled": false},
+  "realtime": {"enabled": false},
+  "edge_runtime": {"enabled": false}
+}

@@ -96,6 +96,7 @@ def test_site_evidence(clients, imported):
     target = web.get(API + "/targets", params={"q": "Andromeda Galaxy"}).json()[0]
     body = {
         "at": "2026-12-01T21:15+01:00",
+        "weather": "organizer",
         "targetId": target["id"],
         "gear": {"instrumentType": "telescope", "windThresholdKmh": 28},
     }
@@ -121,9 +122,7 @@ def test_site_evidence(clients, imported):
         ]
         == "ambiguous"
     )
-    future = web.post(
-        url, json={"at": "2060-01-01T01:00Z", "body": "Moon", "weather": "live"}
-    ).json()
+    future = web.post(url, json={"at": "2060-01-01T01:00Z", "body": "Moon"}).json()
     assert (
         future["conditions"]["reason"] == "outsideForecastWindow"
         and future["provisional"]
