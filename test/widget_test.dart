@@ -1,5 +1,6 @@
 import 'package:astrogaze/app/app.dart';
 import 'package:astrogaze/features/explore/map_services.dart';
+import 'package:astrogaze/features/landing/landing_page.dart';
 import 'package:astrogaze/shared/demo_catalog.dart';
 import 'package:astrogaze/shared/models.dart';
 import 'package:astrogaze/shared/providers.dart';
@@ -62,6 +63,85 @@ Future<void> reveal(
 }
 
 void main() {
+  testWidgets('first run creates a named local observer at large text size', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.8;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final storage = MemoryStorage();
+    await launch(tester, storage, viewport: const Size(320, 640));
+    expect(find.byType(LandingPage), findsOneWidget);
+    expect(find.byTooltip('Pause scene'), findsNothing);
+    expect(find.text('The night is yours to discover.'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    await tapLabel(tester, 'Begin your journey');
+    expect(find.text('Getting started'), findsOneWidget);
+    await reveal(tester, find.text('Continue'));
+    await tapLabel(tester, 'Continue');
+    await reveal(tester, find.text('Create local profile'));
+    await tapLabel(tester, 'Create local profile');
+    expect(find.text('Enter a display name.'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '  Amira  ');
+    // Home is covered by its own compact layout tests.
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
+    await tapLabel(tester, 'Create local profile');
+    expect(storage.value?.profile.name, 'Amira');
+    expect(storage.value?.signedIn, isTrue);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'scene pauses during navigation and backgrounding, existing login restores the profile',
+    (tester) async {
+      final saved = demoObserver.copyWith(name: 'A returning observer');
+      final storage = MemoryStorage(
+        ObserverWorkspace(profile: saved, signedIn: false),
+      );
+      await launch(tester, storage, viewport: const Size(844, 390));
+      final movingImage = find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName.endsWith(
+              '/observatory.webp',
+            ),
+        skipOffstage: false,
+      );
+      bool playing() =>
+          TickerMode.valuesOf(tester.element(movingImage)).enabled;
+      expect(playing(), isTrue);
+      await tester.tap(find.byTooltip('Pause scene'));
+      await tester.pump();
+      expect(playing(), isFalse);
+      await tester.tap(find.byTooltip('Play scene'));
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(playing(), isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(playing(), isTrue);
+      await tapLabel(tester, 'Begin your journey');
+      expect(playing(), isFalse);
+      await tapLabel(tester, 'Continue');
+      expect(find.text('Welcome back.'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(playing(), isTrue);
+      await tapLabel(tester, 'Already an observer? Sign in');
+      await tapLabel(tester, 'Continue in demo mode');
+      expect(storage.value?.profile, saved);
+      expect(storage.value?.signedIn, isTrue);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    },
+  );
+
   testWidgets('five destinations and Copilot fit a compact phone', (
     tester,
   ) async {
@@ -146,7 +226,9 @@ void main() {
   testWidgets(
     'create, execute and publish a mission without private coordinates',
     (tester) async {
-      final storage = MemoryStorage();
+      final storage = MemoryStorage(
+        const ObserverWorkspace(profile: demoObserver, equipment: demoGear),
+      );
       await launch(tester, storage);
       await tapLabel(tester, 'New Mission');
       await tester.enterText(
@@ -237,7 +319,9 @@ void main() {
   testWidgets('Copilot confirms actions and following persists across tabs', (
     tester,
   ) async {
-    final storage = MemoryStorage();
+    final storage = MemoryStorage(
+      const ObserverWorkspace(profile: demoObserver, equipment: demoGear),
+    );
     await launch(tester, storage);
     await tester.tap(find.byTooltip('Open Observation Copilot'));
     await tester.pumpAndSettle();
@@ -267,7 +351,9 @@ void main() {
   testWidgets(
     'V2 dashboard opens detailed weather and catalog specs are editable',
     (tester) async {
-      final storage = MemoryStorage();
+      final storage = MemoryStorage(
+        const ObserverWorkspace(profile: demoObserver, equipment: demoGear),
+      );
       await launch(tester, storage);
       await reveal(
         tester,

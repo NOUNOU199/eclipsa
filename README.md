@@ -1,6 +1,8 @@
 # AstroGaze
 
-AstroGaze is a Flutter app for planning and logging astronomical observations. The Android and iOS app opens in demo mode, with a local observer workspace and a catalog that works offline.
+AstroGaze is a Flutter app for planning and logging astronomical observations. On first launch, AstroGaze opens on a 12-second, silent mountain observatory scene. Begin your journey creates an on-device demo profile. Sign in opens the local demo workspace. Saved sessions open directly on Home. The catalog and the bundled scene work offline.
+
+The landing artwork combines an original generated night sky and photographic cutouts with an articulated observer pose and a separately pivoted optical tube. Flutter decodes the loop as an animated WebP. A matching still is bundled for reduced motion and playback fallback.
 
 ## Run locally
 

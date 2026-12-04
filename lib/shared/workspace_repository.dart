@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,6 +42,7 @@ class LocalWorkspaceRepository
   Future<ObserverWorkspace> read() async => _workspace ??=
       await storage.load() ??
       ObserverWorkspace(
+        signedIn: false,
         profile: demoObserver,
         equipment: demoGear,
         profiles: const [
@@ -52,9 +54,11 @@ class LocalWorkspaceRepository
         ],
       );
 
-  Future<void> _update(ObserverWorkspace Function(ObserverWorkspace) update) {
+  Future<void> _update(
+    FutureOr<ObserverWorkspace> Function(ObserverWorkspace) update,
+  ) {
     final operation = _pending.then((_) async {
-      final next = update(await read());
+      final next = await update(await read());
       await storage.save(next);
       _workspace = next;
     });
@@ -64,6 +68,21 @@ class LocalWorkspaceRepository
     );
     return operation;
   }
+
+  @override
+  Future<bool> hasLocalObserver() async => await storage.load() != null;
+
+  @override
+  Future<void> createLocalObserver(String displayName) =>
+      _update((store) async {
+        if (await hasLocalObserver()) return store.copyWith(signedIn: true);
+        final name = displayName.trim();
+        if (name.isEmpty) throw ArgumentError('A display name is required.');
+        return store.copyWith(
+          signedIn: true,
+          profile: store.profile.copyWith(name: name),
+        );
+      });
 
   @override
   Future<void> signIn() => _update((store) => store.copyWith(signedIn: true));

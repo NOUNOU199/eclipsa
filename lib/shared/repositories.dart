@@ -1,6 +1,8 @@
 import 'models.dart';
 
 abstract interface class AuthRepository {
+  Future<bool> hasLocalObserver();
+  Future<void> createLocalObserver(String displayName);
   Future<void> signIn();
   Future<void> signOut();
 }
