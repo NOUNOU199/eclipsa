@@ -75,7 +75,7 @@ export default function LatestSession({ session }: LatestSessionProps) {
               cy="64"
               r={radius}
               fill="none"
-              stroke="rgba(148, 178, 255, 0.14)"
+              stroke="rgba(159, 180, 255, 0.16)"
               strokeWidth="7"
             />
             <circle
@@ -93,8 +93,8 @@ export default function LatestSession({ session }: LatestSessionProps) {
             />
             <defs>
               <linearGradient id="session-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#60A5FA" />
-                <stop offset="100%" stopColor="#8B5CF6" />
+                <stop offset="0%" stopColor="#9FB4FF" />
+                <stop offset="100%" stopColor="#52668F" />
               </linearGradient>
             </defs>
           </svg>

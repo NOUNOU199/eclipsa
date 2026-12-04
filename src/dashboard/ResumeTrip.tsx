@@ -29,55 +29,34 @@ function reachedCount(state: TripState): number {
   return 1;
 }
 
-function CelestialArt() {
+function LunarArt() {
   return (
-    <svg
-      className="dash-resume__art"
-      viewBox="0 0 360 320"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id="resume-orb" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="#BFD4FF" stopOpacity="0.9" />
-          <stop offset="55%" stopColor="#5B8DEF" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#1E3A8A" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx="228" cy="150" r="120" fill="url(#resume-orb)" opacity="0.5" />
-      <circle cx="228" cy="150" r="58" stroke="#C7D8FF" strokeOpacity="0.5" />
-      <circle
-        cx="228"
-        cy="150"
-        r="92"
-        stroke="#C7D8FF"
-        strokeOpacity="0.26"
-      />
-      <circle
-        cx="228"
-        cy="150"
-        r="128"
-        stroke="#C7D8FF"
-        strokeOpacity="0.14"
-      />
-      <ellipse
-        cx="228"
-        cy="150"
-        rx="150"
-        ry="44"
-        stroke="#C7D8FF"
-        strokeOpacity="0.22"
-        transform="rotate(-24 228 150)"
-      />
-      <circle cx="228" cy="150" r="36" fill="#0B1524" />
-      <circle cx="228" cy="150" r="36" stroke="#BCD0FF" strokeOpacity="0.7" />
-      <circle cx="214" cy="138" r="10" fill="#1E3A8A" opacity="0.7" />
-      <circle cx="238" cy="162" r="6" fill="#1E3A8A" opacity="0.6" />
-      <circle cx="120" cy="86" r="2.5" fill="#DCE7FF" />
-      <circle cx="86" cy="150" r="1.8" fill="#DCE7FF" opacity="0.8" />
-      <circle cx="300" cy="80" r="1.6" fill="#DCE7FF" opacity="0.7" />
-      <circle cx="316" cy="228" r="2" fill="#DCE7FF" opacity="0.6" />
-    </svg>
+    <div className="dash-resume__visual" aria-hidden="true">
+      <svg
+        className="dash-resume__orbits"
+        viewBox="0 0 360 320"
+        fill="none"
+      >
+        <circle cx="216" cy="158" r="112" stroke="#9FB4FF" strokeOpacity="0.24" />
+        <circle cx="216" cy="158" r="146" stroke="#9FB4FF" strokeOpacity="0.12" />
+        <ellipse
+          cx="216"
+          cy="158"
+          rx="172"
+          ry="50"
+          stroke="#9FB4FF"
+          strokeOpacity="0.22"
+          transform="rotate(-24 216 158)"
+        />
+        <circle cx="104" cy="74" r="2" fill="#FFFFFF" opacity="0.7" />
+        <circle cx="84" cy="196" r="1.6" fill="#FFFFFF" opacity="0.55" />
+        <circle cx="312" cy="86" r="1.5" fill="#FFFFFF" opacity="0.6" />
+        <circle cx="326" cy="232" r="1.8" fill="#FFFFFF" opacity="0.5" />
+      </svg>
+      <div className="dash-resume__moon">
+        <img src="/textures/moon_color_2k.webp" alt="" loading="lazy" />
+      </div>
+    </div>
   );
 }
 
@@ -112,7 +91,7 @@ export default function ResumeTrip({ trip }: ResumeTripProps) {
       aria-label={`Resume trip: ${trip.planName}`}
     >
       <div className="dash-resume__glow" aria-hidden="true" />
-      <CelestialArt />
+      <LunarArt />
 
       <div className="dash-resume__body">
         <p className="dash-eyebrow">

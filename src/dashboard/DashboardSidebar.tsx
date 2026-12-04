@@ -1,6 +1,5 @@
 import { NavLink } from "react-router-dom";
 import {
-  Compass,
   History,
   LayoutDashboard,
   NotebookPen,
@@ -8,6 +7,7 @@ import {
   Telescope,
   Users,
 } from "lucide-react";
+import StarGlyph from "../components/StarGlyph";
 import type { Observer } from "./types";
 
 type DashboardSidebarProps = {
@@ -34,7 +34,7 @@ export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
     <aside className="dash-sidebar" data-anim="sidebar">
       <div className="dash-brand">
         <span className="dash-brand__mark" aria-hidden="true">
-          <Compass size={20} strokeWidth={1.5} />
+          <StarGlyph size={14} />
         </span>
         <span className="dash-brand__copy">
           <span className="dash-brand__name">AstroGaze</span>
