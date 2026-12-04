@@ -85,10 +85,16 @@ class RequirementFields extends StatelessWidget {
   }
 
   Future<void> _deadline(BuildContext context) async {
+    final firstDay = DateTime(
+      value.start.year,
+      value.start.month,
+      value.start.day,
+    );
+    final suggested = value.returnDeadline ?? value.end;
     final date = await showDatePicker(
       context: context,
-      initialDate: value.returnDeadline ?? value.end,
-      firstDate: DateTime(value.start.year, value.start.month, value.start.day),
+      initialDate: suggested.isBefore(firstDay) ? firstDay : suggested,
+      firstDate: firstDay,
       lastDate: DateTime(2101),
     );
     if (date == null || !context.mounted) return;

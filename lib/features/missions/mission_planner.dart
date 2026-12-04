@@ -436,6 +436,12 @@ class _Review extends ConsumerWidget {
               Text(
                 '${requirements.minutes} min · ${namedEnum(requirements.mode)}',
               ),
+              if (requirements.setupMinutes > 0)
+                Text('Setup · ${requirements.setupMinutes} min'),
+              if (requirements.returnDeadline case final DateTime deadline)
+                Text(
+                  'Return by · ${dateLabel(context, deadline)} at ${timeLabel(context, deadline)}',
+                ),
               const Divider(height: 24),
               Text(location?.name ?? 'Selected coordinates'),
               Text(location?.coordinates.label ?? 'Unavailable'),
