@@ -45,24 +45,39 @@ VARIABLES = {
 
 
 def forecast(lat: float, lon: float, hour: datetime) -> Conditions:
+    return forecast_hours(lat, lon, [hour])[0]
+
+
+def forecast_hours(lat: float, lon: float, hours: list[datetime]) -> list[Conditions]:
+    """Fetch a site's hourly series in one request, retaining gaps as unknown."""
     now = datetime.now(UTC)
-    base = Conditions(
-        status="unavailable",
-        sourceKind="liveForecast",
-        source="Open-Meteo",
-        validAt=hour,
-    )
-    if not now.date() <= hour.date() < now.date() + timedelta(days=16):
-        base.reason = "outsideForecastWindow"
-        return base
+    results = [
+        Conditions(
+            status="unavailable",
+            sourceKind="liveForecast",
+            source="Open-Meteo",
+            validAt=h,
+            reason="outsideForecastWindow",
+        )
+        for h in hours
+    ]
+    eligible = [
+        r
+        for r in results
+        if now.date() <= r.validAt.date() < now.date() + timedelta(days=16)
+    ]
+    if not eligible:
+        return results
+    for item in eligible:
+        item.reason = "forecastUnavailable"
     try:
         response = httpx.get(
             "https://api.open-meteo.com/v1/forecast",
             params={
                 "latitude": lat,
                 "longitude": lon,
-                "start_date": hour.date().isoformat(),
-                "end_date": hour.date().isoformat(),
+                "start_date": min(r.validAt for r in eligible).date().isoformat(),
+                "end_date": max(r.validAt for r in eligible).date().isoformat(),
                 "timezone": "GMT",
                 "wind_speed_unit": "kmh",
                 "timeformat": "unixtime",
@@ -72,16 +87,21 @@ def forecast(lat: float, lon: float, hour: datetime) -> Conditions:
         )
         response.raise_for_status()
         hourly = response.json()["hourly"]
-        index = hourly["time"].index(int(hour.timestamp()))
-        base.measurements = Measurements.model_validate(
-            {k: hourly[v][index] for k, v in VARIABLES.items()}
-        )
-        if all(v is None for v in base.measurements.model_dump().values()):
-            base.measurements = None
-            base.reason = "noMeasurements"
-        else:
-            base.status = "available"
-        base.fetchedAt = now
+        indexes = {stamp: i for i, stamp in enumerate(hourly["time"])}
+        for item in eligible:
+            idx = indexes.get(int(item.validAt.timestamp()))
+            if idx is None:
+                continue
+            measurements = Measurements.model_validate(
+                {k: hourly[v][idx] for k, v in VARIABLES.items()}
+            )
+            item.fetchedAt = now
+            if any(v is not None for v in measurements.model_dump().values()):
+                item.measurements = measurements
+                item.status = "available"
+                item.reason = None
+            else:
+                item.reason = "noMeasurements"
     except (
         httpx.HTTPError,
         ValueError,
@@ -90,8 +110,8 @@ def forecast(lat: float, lon: float, hour: datetime) -> Conditions:
         IndexError,
         AttributeError,
     ):
-        base.reason = "forecastUnavailable"
-    return base
+        pass
+    return results
 
 
 class Route(Contract):

@@ -13,6 +13,7 @@ from .db import DB
 from .environment import darkness
 from .environment import routes as environment_routes
 from .plans import routes
+from .scheduling import routes as scheduling_routes
 
 app = FastAPI(
     title="AstroGaze shared API", version="1.0.0", openapi_url="/api/v1/openapi.json"
@@ -86,6 +87,11 @@ router.include_router(darkness.router, tags=["Darkness"])
 router.include_router(
     environment_routes.router,
     tags=["Site evidence"],
+    responses={**private_errors, **lookup_error},
+)
+router.include_router(
+    scheduling_routes.router,
+    tags=["Recommendations"],
     responses={**private_errors, **lookup_error},
 )
 app.include_router(router)

@@ -84,6 +84,18 @@ def sites(
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> list[NearbySite]:
+    return nearby_sites(db, owner, lat, lon, radiusKm, limit, offset)
+
+
+def nearby_sites(
+    db: Session,
+    owner: UUID,
+    lat: float,
+    lon: float,
+    radiusKm: float,
+    limit: int,
+    offset: int = 0,
+) -> list[NearbySite]:
     point = "ST_SetSRID(ST_MakePoint(:lon,:lat),4326)::geography"
     rows = db.execute(
         text(f"""SELECT {SITE_COLUMNS}, ST_Distance(position,{point})/1000 AS "distanceKm"
