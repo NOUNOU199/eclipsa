@@ -5,7 +5,8 @@ from math import ceil
 from uuid import UUID
 
 from app.catalog import Target
-from app.environment.limits import assess
+from app.environment.limits import Limits, assess
+from app.environment.providers import Conditions
 from app.equipment import Gear
 from app.plans.schemas import SavedTarget
 
@@ -52,6 +53,17 @@ def first_fit(
     return None
 
 
+def weather_block(limits: Limits, conditions: Conditions) -> str | None:
+    if limits.wind == "exceedsLimit":
+        return "windLimit"
+    values = conditions.measurements
+    if values and (values.precipitationMm or 0) > 0:
+        return "precipitation"
+    if values and (values.cloudCoverPct or 0) >= 85:
+        return "cloudCover"
+    return None
+
+
 def schedule(
     option: Option,
     targets: list[SavedTarget],
@@ -66,14 +78,7 @@ def schedule(
     warnings = set(option.warnings)
     for hour in option.conditions:
         limits = assess(gear, hour.measurements, [], None, None)
-        reason = None
-        if limits.wind == "exceedsLimit":
-            reason = "windLimit"
-        elif hour.measurements and (hour.measurements.precipitationMm or 0) > 0:
-            reason = "precipitation"
-        elif hour.measurements and (hour.measurements.cloudCoverPct or 0) >= 85:
-            reason = "cloudCover"
-        weather[hour.validAt] = reason
+        weather[hour.validAt] = weather_block(limits, hour)
         if hour.sourceKind != "liveForecast" or hour.status != "available":
             warnings.add("provisionalWeather")
         if limits.wind == "incomplete":

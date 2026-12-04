@@ -170,3 +170,36 @@ Each option contains setup, slew, mount and observation slots in UTC, along with
 **Planning policy.** The first scheduler greedily places must-see targets, then higher priorities, then earlier-closing event windows. It searches gaps between existing slots and preserves the whole requested duration. One-minute geometric intervals use a conservative angular margin around the midpoint to account for motion through a narrow horizon sector. Starts and ends are constrained by the target event window, twilight and the site's usable time. Hourly wind/gusts above the equipment limit, positive precipitation, or cloud cover of at least 85% exclude that hour. Missing forecasts permit a provisional astronomy-only result. Twilight uses −18° solar altitude for deep-sky and imaging targets and −12° for visual stars. Bright Moon proximity is a heuristic for deep-sky objects (Moon above the horizon, approximately half illuminated or brighter, separation below 20°). Fixed targets assume J2000 coordinates.
 
 A flip-enabled mount excludes meridian crossing and recovery, and reserves a conservative flip allowance at each new pointing. Unknown flip duration prevents placement where flips are required. Naked-eye setups and explicitly untracked gear do not produce imaging slots in this version. The policy can omit short opportunities or targets a different ordering might fit. Ranking uses must-see count, total priority, observed minutes, uncertainty warnings, known baseline Bortle estimate, then travel duration. Unverified skyline and access conditions are visible to the observer. Comparisons are previews; selecting and executing one is Milestone 4.
+
+## Milestone 4 · Trip execution, Flight Deck and private history
+
+Both clients can select a comparison option, track the outing and record actual observations with the same observer access token. Apply `uv run alembic upgrade head` from `backend/` and restart FastAPI. The interactive contract is at `/docs`.
+
+| Route under /api/v1 | Client action |
+| --- | --- |
+| POST /plans/{planId}/trips | Send comparisonId, optionId and expectedVersion from the plan. A feasible option from that plan's current input version creates a saved trip with scheduleVersion 1. Each plan can have one open trip. |
+| POST /trips/{tripId}/events | Send clientEventId, kind and occurredAt with a UTC offset. The response carries the resulting phase, session, target outcomes and event count. |
+| GET /trips/{tripId}/live | Read the accepted schedule, Now and Next slots, pointing in degrees, usable minutes, current weather, equipment actions, warnings and pending revision. Optional at sets the evaluation instant for a replay using the trip's current progress. |
+| POST /trips/{tripId}/revisions | Send expectedScheduleVersion, fromAt and reason. Returns a numbered proposal for the remaining observations at this site. |
+| POST /trips/{tripId}/revisions/{version}/decision | Send expectedScheduleVersion and decision (`accept` or `decline`). Acceptance activates that proposal. A newer proposal, later event or competing acceptance makes an older pending proposal stale. |
+| GET /trips/{tripId}/summary | Read the original and accepted schedules, frozen catalogue and gear, chronological events with notes, completed and skipped targets, and revision decisions. |
+| GET /me/trips, GET /me/sessions, GET /me/sessions/{sessionId} | Browse private trips, trips with an observing session, or the detailed record for one session. The lists accept limit and offset. |
+
+**Recording the outing.** Use `depart` to start travel, `reachParking` for the final walk and `arrive` at the observing spot. An observer already there can send `arrive` directly. Only `ready` starts the observing session. Use `pause` and `resume` for breaks. While active, add elapsed time since `activeSince` to `recordedActiveSeconds` for the running timer. Finishing or cancelling before readiness creates a trip-history entry with a null session. A finished session can contain zero completed targets.
+
+**Field actions.** Use the plan's stable planTargetId with `complete`, `skip`, `startExposure` or `interruptExposure`. An exposure stays active until explicitly interrupted or completed. Record `reportObstruction` with a sector containing azimuthFromDeg, azimuthToDeg and minimumClearAltitudeDeg. It applies to this trip for the rest of the session. The Flight Deck uses the reported skyline immediately. Request a revision to see the new feasible schedule. Send a `note` event for a private annotation, or attach note to another event. Use `finish` or `cancel` to close the outing.
+
+**Offline sync.** Create one UUID per action on the device. Replay queued events in chronological order with their original IDs and timestamps. An exact retry returns the current trip state, including after finish. A reused ID with changed fields or an event older than the latest recorded action returns 409. Cache the accepted schedule and pending event queue on the device. The private summary is available from either client once events sync.
+
+**Field evidence.** Live-weather trips refresh the site's forecast. Organizer-data trips use the frozen hourly records. Weather age is measured from the issue time, fetch time or organizer valid hour as indicated by weatherAgeBasis. Missing weather remains unknown. Usable minutes count full continuous minutes for the displayed target within its timing and equipment limits. The Flight Deck warns when an accepted observation has become unusable. Completed and skipped observations stay in the trip record when the remaining schedule changes.
+
+For example, after selecting a trip, set `TRIP_ID`, `API_BASE` (including `/api/v1`) and `ACCESS_TOKEN`. Run these commands once to record manual arrival. Keep the exact body for retries.
+
+```sh
+arrival=$(jq -n --arg id "$(uuidgen)" --arg at "$(date -u +%FT%TZ)" \
+  '{clientEventId:$id,kind:"arrive",occurredAt:$at}')
+curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' \
+  "$API_BASE/trips/$TRIP_ID/events" -d "$arrival" | jq '{id,phase,session}'
+curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "$API_BASE/trips/$TRIP_ID/summary" | jq '{phase:.trip.phase,events}'
+```
