@@ -3,7 +3,7 @@
 | Component | Current evidence | Integration use |
 | --- | --- | --- |
 | Model 1 CatBoost `0.1.0-baseline` | Trained and tested on real SQM readings with a geographic holdout. Experimental. | Exercise the M3 contract in staging. Keep the system's dated darkness map as the user-facing estimate where applicable. |
-| Local VIIRS VNL V1 extractor | Extraction code and GeoTIFF mechanics verified. Official inputs are still needed to generate AstroGaze satellite features. | Offline enrichment. The Model 1 baseline runs independently. |
+| Local VIIRS VNL V1 extractor | Supplied TIFFs audited and sampled. Four records pass coordinate/coverage screens; period provenance is contradictory. | Offline candidate only. Enhanced training blocked; geographic baseline remains experimental. |
 | Model 2 `1.0.0-rule` | Deterministic weather snapshot rule with tested input and output behavior. | M2 can expose a `RULE_BASED` warning with source and valid time. |
 | Model 2 LightGBM | Field-report schema and gated offline training pipeline. Awaits verified labels. | Keep collecting evidence. |
 
@@ -127,3 +127,25 @@ python -m src.viirs --manifest .\data\raw\viirs\eog_manifest.csv
 By default, the script reads the existing interim request CSV and writes `data/processed/viirs_local_features.csv`. It samples each shared `request_id` once and preserves the measurement ID list for the local join. The reference lag defaults to three calendar months and `--lag 0` enables retrospective same-month sampling. A month without files retains the relevant rows with `no_local_month`. A geographically unmatched request reports `no_local_tile`. Supplied paths, tile grids, dates and file pairs are validated before sampling. The script reads windows only, stitches adjacent tile coverage and avoids counting overlapping pixels twice. Arithmetic buffer means include source pixel centers within 1, 5 and 10 km on a sphere.
 
 Local point coverage, supported radiance, buffer coverage means, valid pixel counts, source file names and collection provenance are included. The source masks and the positive cloud-free count gate preserve missing radiance as null. An observed zero count is distinct from a masked coverage pixel. These local outputs preserve their own EOG provenance and are ready for a later join and validation, with no claim of numerical equivalence to other raster distributions. No official GeoTIFF pairs were present in this workspace during this run.
+
+## Supplied local VIIRS finalization
+
+The complete [audit](../reports/viirs_data_audit.md), [extraction report](../reports/viirs_extraction_report.md), executed [notebook](../notebooks/05_viirs_integration.ipynb), and [final status](../reports/model1_final_status.md) document the local inputs. The TIFFs were found in the workspace root, not `model1/`. Checksummed copies are under `data/raw/viirs/supplied_2025_period_unverified/{avg_rade9h,cf_cvg,cvg}/`.
+
+All 1,421 SQM records remain in `sqm_viirs_candidate.csv`. 26 have raster samples; 1,395 are outside the tile. Excluding 21 suspect (0,0) locations and one coordinate/region mismatch leaves four records passing coordinate and coverage screens. These comprise three training records in one geographic group and one test record in one group. This cannot support an enhanced training comparison.
+
+Although every SQM record is from 2025, the TIFF filenames' annual range conflicts with January source directories and February 2025 creation tags. Temporal compatibility is unverified. No `catboost_viirs.cbm/json` is created. The historical ArcGIS retrospective artifact is separate and is not promoted by this work. The original baseline remains experimental, with unchanged artifact and `DarknessEstimate` contract.
+
+Run the following commands from PowerShell. The audit is fully offline and scans all pixels; the notebook repeats it. `src.finalize_model1` performs a genuine refit on the frozen training fold and verifies identical held-out predictions without saving over the original model. `src.train` is the legacy artifact-replacing command; use the preservation-safe finalization command for this workflow.
+
+```powershell
+Set-Location C:\Users\CBBC\Desktop\eclipsa\model1\ml-models
+$python = 'C:\Users\CBBC\Desktop\eclipsa\.venv\Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+& $python -m src.viirs audit-annual --source-dir C:\Users\CBBC\Desktop\eclipsa
+& $python -m src.run_viirs_notebook
+& $python -m src.finalize_model1
+& $python -m src.evaluate
+& $python -m unittest discover -s tests -v
+& $python -m src.predict --input-csv data/processed/real_prediction_inputs.csv
+```

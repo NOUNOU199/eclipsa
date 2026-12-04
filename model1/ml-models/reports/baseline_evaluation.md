@@ -78,3 +78,7 @@ Vietnam                            1       1   0.071   0.071
 ## Limitations
 
 This split does not measure generalization to later years. The test sample is concentrated in a few regions, making group-weighted and unseen-region results important alongside overall MAE. Coordinates and reported elevation can learn broad patterns but do not resolve nearby lighting differences. The month can encode campaign sampling patterns. Station identities, instrument calibration and per-row pointing are unavailable. Quantitative uncertainty and Bortle conversion are unvalidated. The available features support integration testing. Local darkness recommendations require independent lighting data and separate temporal validation.
+
+## Supplied local VIIRS finalization
+
+The local tile produced 26 within-tile samples and 4 coordinate/coverage-screened records. Enhanced training is blocked by insufficient independent groups and conflicting period metadata. No enhanced metrics or geographic improvement can be claimed. The original model and frozen split remain unchanged. See [final status](model1_final_status.md), [audit](viirs_data_audit.md), and [extraction report](viirs_extraction_report.md).

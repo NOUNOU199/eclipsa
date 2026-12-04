@@ -220,6 +220,11 @@ def extract_local(manifest_path, requests_path, output_path, product, lag):
 
 
 if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "audit-annual":
+        from .viirs_annual import main as annual_main
+        annual_main(sys.argv[2:])
+        sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--requests", default=REQUESTS, type=Path)

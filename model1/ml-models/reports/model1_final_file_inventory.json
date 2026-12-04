@@ -1,0 +1,38 @@
+{
+  "modified": [
+    "model1\\ml-models\\README.md",
+    "model1\\ml-models\\requirements.txt",
+    "model1\\ml-models\\docs\\integration.md",
+    "model1\\ml-models\\reports\\baseline_evaluation.md",
+    "model1\\ml-models\\src\\evaluate.py",
+    "model1\\ml-models\\src\\viirs.py",
+    "model1\\ml-models\\data\\processed\\predictions.csv"
+  ],
+  "created": [
+    "model1\\ml-models\\data\\processed\\sqm_viirs_candidate.csv",
+    "model1\\ml-models\\data\\raw\\viirs\\supplied_2025_period_unverified\\avg_rade9h\\SVDNB_npp_20250101-20251231_00N060W_vcmcfg_v10_c202502181200.avg_rade9h.tif",
+    "model1\\ml-models\\data\\raw\\viirs\\supplied_2025_period_unverified\\cf_cvg\\SVDNB_npp_20250101-20251231_00N060W_vcmcfg_v10_c202502181200.cf_cvg.tif",
+    "model1\\ml-models\\data\\raw\\viirs\\supplied_2025_period_unverified\\cvg\\SVDNB_npp_20250101-20251231_00N060W_vcmcfg_v10_c202502181200.cvg.tif",
+    "model1\\ml-models\\notebooks\\05_viirs_integration.ipynb",
+    "model1\\ml-models\\reports\\finalization_initial_hashes.json",
+    "model1\\ml-models\\reports\\finalization_tests.txt",
+    "model1\\ml-models\\reports\\model1_baseline_feature_importance.csv",
+    "model1\\ml-models\\reports\\model1_final_file_inventory.json",
+    "model1\\ml-models\\reports\\model1_final_metrics.json",
+    "model1\\ml-models\\reports\\model1_final_status.md",
+    "model1\\ml-models\\reports\\model1_geographic_errors.csv",
+    "model1\\ml-models\\reports\\model1_holdout_errors.csv",
+    "model1\\ml-models\\reports\\viirs_data_audit.json",
+    "model1\\ml-models\\reports\\viirs_data_audit.md",
+    "model1\\ml-models\\reports\\viirs_extraction_report.md",
+    "model1\\ml-models\\reports\\viirs_extraction_summary.json",
+    "model1\\ml-models\\src\\finalize_model1.py",
+    "model1\\ml-models\\src\\run_viirs_notebook.py",
+    "model1\\ml-models\\src\\viirs_annual.py",
+    "model1\\ml-models\\tests\\test_viirs.py"
+  ],
+  "deleted": [],
+  "protected_inputs_and_original_models_unchanged": true,
+  "backup_unchanged": true,
+  "original_tiffs_and_copies_sha256_verified": true
+}

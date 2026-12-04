@@ -1,6 +1,6 @@
 # AstroGaze ML
 
-Model 1 estimates sky brightness from geographic inputs. It is a trained **experimental** CatBoost baseline. Model 2 returns a **rule-based** dew warning. The optional VIIRS enhancement still needs local EOG GeoTIFFs, and the LightGBM dew candidate awaits verified field reports.
+Model 1 estimates sky brightness from geographic inputs. It is a trained **experimental** CatBoost baseline. Model 2 returns a **rule-based** dew warning. The supplied local VIIRS tile has been audited and sampled; enhanced training is blocked by insufficient spatial support and contradictory period metadata. The LightGBM dew candidate awaits verified field reports.
 
 ## Project folders
 
@@ -21,7 +21,7 @@ From the workspace directory that contains `ml-models`, enter the project and ac
 
 ```powershell
 Set-Location .\ml-models
-& ..\.venv\Scripts\Activate.ps1
+& ..\..\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
@@ -38,7 +38,7 @@ python -m pip install -r requirements.txt
 Run from the `ml-models` root with the environment active.
 
 ```powershell
-python -m src.train
+python -m src.finalize_model1
 python -m src.evaluate
 python -m src.predict --input-csv data/processed/real_prediction_inputs.csv
 python -m unittest discover -s tests -v
@@ -95,3 +95,25 @@ python -m src.prepare clean --output data/interim/regenerated_cleaned.csv
 The preparation commands reproduce the inspection and cleaning reports, audit and plots. The clean command produces a separate CSV and protects the canonical cleaned input. See the [integration contracts](docs/integration.md) for application calls, JSON examples and local VIIRS extraction. Use the [dew field-observation schema](docs/dew_field_observation.schema.json) to collect outcome labels.
 
 Globe at Night provides the campaign data under CC BY 4.0. When sharing derived data, credit the source, link to the license and indicate the changes. [Campaign data](https://globeatnight.org/maps-data/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Supplied local VIIRS finalization
+
+The complete [audit](reports/viirs_data_audit.md), [extraction report](reports/viirs_extraction_report.md), executed [notebook](notebooks/05_viirs_integration.ipynb), and [final status](reports/model1_final_status.md) document the local inputs. The TIFFs were found in the workspace root, not `model1/`. Checksummed copies are under `data/raw/viirs/supplied_2025_period_unverified/{avg_rade9h,cf_cvg,cvg}/`.
+
+All 1,421 SQM records remain in `sqm_viirs_candidate.csv`. 26 have raster samples; 1,395 are outside the tile. Excluding 21 suspect (0,0) locations and one coordinate/region mismatch leaves four records passing coordinate and coverage screens. These comprise three training records in one geographic group and one test record in one group. This cannot support an enhanced training comparison.
+
+Although every SQM record is from 2025, the TIFF filenames' annual range conflicts with January source directories and February 2025 creation tags. Temporal compatibility is unverified. No `catboost_viirs.cbm/json` is created. The historical ArcGIS retrospective artifact is separate and is not promoted by this work. The original baseline remains experimental, with unchanged artifact and `DarknessEstimate` contract.
+
+Run the following commands from PowerShell. The audit is fully offline and scans all pixels; the notebook repeats it. `src.finalize_model1` performs a genuine refit on the frozen training fold and verifies identical held-out predictions without saving over the original model. `src.train` is the legacy artifact-replacing command; use the preservation-safe finalization command for this workflow.
+
+```powershell
+Set-Location C:\Users\CBBC\Desktop\eclipsa\model1\ml-models
+$python = 'C:\Users\CBBC\Desktop\eclipsa\.venv\Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+& $python -m src.viirs audit-annual --source-dir C:\Users\CBBC\Desktop\eclipsa
+& $python -m src.run_viirs_notebook
+& $python -m src.finalize_model1
+& $python -m src.evaluate
+& $python -m unittest discover -s tests -v
+& $python -m src.predict --input-csv data/processed/real_prediction_inputs.csv
+```

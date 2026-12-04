@@ -78,6 +78,20 @@ def evaluate_baseline():
         "independent lighting data and separate temporal validation.\n"
     )
     write_report("baseline_evaluation.md", report)
+    from .sqm import REPORTS
+    if (REPORTS / "viirs_extraction_summary.json").exists():
+        import json
+        summary = json.loads((REPORTS / "viirs_extraction_summary.json").read_text())
+        report += (
+            "\n## Supplied local VIIRS finalization\n\n"
+            f"The local tile produced {summary['in_tile']} within-tile samples and "
+            f"{summary['qc_pass']} coordinate/coverage-screened records. "
+            "Enhanced training is blocked by insufficient independent groups and conflicting period metadata. "
+            "No enhanced metrics or geographic improvement can be claimed. The original model and frozen split "
+            "remain unchanged. See [final status](model1_final_status.md), "
+            "[audit](viirs_data_audit.md), and [extraction report](viirs_extraction_report.md).\n"
+        )
+        write_report("baseline_evaluation.md", report)
     return metrics
 
 
