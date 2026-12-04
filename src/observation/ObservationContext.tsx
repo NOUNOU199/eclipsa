@@ -10,7 +10,12 @@ import {
   type ReactNode,
 } from "react";
 import type { ObservationRequest } from "./types";
-import { createEmptyRequest, createId } from "./defaults";
+import {
+  createEmptyRequest,
+  createId,
+  DEFAULT_EARLIEST_DEPARTURE,
+  DEFAULT_LATEST_RETURN,
+} from "./defaults";
 import { draftService } from "../services/draftService";
 import { AUTOSAVE_DEBOUNCE_MS } from "../config/features";
 
@@ -118,6 +123,14 @@ export function ObservationProvider({
       if (!active) return;
       if (loaded) {
         let next = loaded;
+        if (!next.earliestDeparture || !next.latestReturnHome) {
+          next = {
+            ...next,
+            earliestDeparture:
+              next.earliestDeparture ?? DEFAULT_EARLIEST_DEPARTURE,
+            latestReturnHome: next.latestReturnHome ?? DEFAULT_LATEST_RETURN,
+          };
+        }
         if (duplicate) {
           next = {
             ...loaded,

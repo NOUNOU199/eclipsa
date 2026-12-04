@@ -34,26 +34,16 @@ function reachedCount(state: TripState): number {
 function LunarArt() {
   return (
     <div className="dash-resume__visual" aria-hidden="true">
-      <svg
-        className="dash-resume__orbits"
-        viewBox="0 0 360 320"
-        fill="none"
-      >
-        <circle cx="216" cy="158" r="112" stroke="#9FB4FF" strokeOpacity="0.24" />
-        <circle cx="216" cy="158" r="146" stroke="#9FB4FF" strokeOpacity="0.12" />
+      <svg className="dash-resume__orbits" viewBox="0 0 260 260" fill="none">
         <ellipse
-          cx="216"
-          cy="158"
-          rx="172"
-          ry="50"
+          cx="130"
+          cy="130"
+          rx="118"
+          ry="42"
           stroke="#9FB4FF"
-          strokeOpacity="0.22"
-          transform="rotate(-24 216 158)"
+          strokeOpacity="0.16"
+          transform="rotate(-24 130 130)"
         />
-        <circle cx="104" cy="74" r="2" fill="#FFFFFF" opacity="0.7" />
-        <circle cx="84" cy="196" r="1.6" fill="#FFFFFF" opacity="0.55" />
-        <circle cx="312" cy="86" r="1.5" fill="#FFFFFF" opacity="0.6" />
-        <circle cx="326" cy="232" r="1.8" fill="#FFFFFF" opacity="0.5" />
       </svg>
       <div className="dash-resume__moon">
         <img src="/textures/moon_color_2k.webp" alt="" loading="lazy" />
@@ -68,7 +58,11 @@ export default function ResumeTrip({ trip }: ResumeTripProps) {
 
   if (!trip) {
     return (
-      <section className="dash-card dash-resume" data-anim="resume" ref={cardRef}>
+      <section
+        className="dash-card dash-resume dash-resume--empty"
+        data-anim="resume"
+        ref={cardRef}
+      >
         <div className="dash-section__head">
           <div>
             <p className="dash-eyebrow">Continue your journey</p>

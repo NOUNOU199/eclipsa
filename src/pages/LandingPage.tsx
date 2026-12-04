@@ -4,6 +4,7 @@ import SectionDots from "../components/SectionDots";
 import { SECTION_IDS } from "../components/sectionIds";
 import LoadingOverlay from "../components/LoadingOverlay";
 import SceneStage from "../components/SceneStage";
+import { MilkyWayCursor } from "../components/MilkyWayCursor";
 import Hero from "../sections/Hero";
 import Workflow from "../sections/Workflow";
 import Compare from "../sections/Compare";
@@ -40,6 +41,7 @@ export default function LandingPage() {
         overlayRef={overlayRef}
         dimRef={dimRef}
       />
+      <MilkyWayCursor />
       <Navbar activeSection={activeSection} />
       <SectionDots active={activeSection} />
 

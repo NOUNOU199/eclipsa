@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import StarGlyph from "./StarGlyph";
+import { MilkyWayToggle } from "./MilkyWayCursor";
 import { scrollToSection } from "../hooks/useLenis";
 import { SECTION_IDS } from "./sectionIds";
 
@@ -121,6 +122,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
           <a href="#workflow" onClick={(event) => handleNav(event, "workflow")}>
             Plan a night
           </a>
+          <MilkyWayToggle />
           <div className="navbar__mobile-actions">
             <a className="btn btn--ghost btn--sm" href="/signin">
               Sign in

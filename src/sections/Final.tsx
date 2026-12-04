@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import StarGlyph from "../components/StarGlyph";
+import { MilkyWayToggle } from "../components/MilkyWayCursor";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { useStaggerReveal } from "../hooks/useStaggerReveal";
 import { scrollToSection } from "../hooks/useLenis";
@@ -71,6 +72,8 @@ export default function Final({ reducedMotion }: FinalProps) {
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
         </nav>
+
+        <MilkyWayToggle />
 
         <span className="footer__copy">© 2026 AstroGaze</span>
       </footer>

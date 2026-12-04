@@ -37,11 +37,13 @@ function SummaryRow({
   label,
   section,
   field,
+  onNavigate,
   children,
 }: {
   label: string;
   section: SectionId;
   field?: string;
+  onNavigate?: (section: SectionId) => void;
   children: ReactNode;
 }) {
   return (
@@ -51,7 +53,10 @@ function SummaryRow({
         <button
           type="button"
           className="obs-summary-row__edit"
-          onClick={() => goToField(section, field)}
+          onClick={() => {
+            onNavigate?.(section);
+            goToField(section, field);
+          }}
         >
           {S.review.edit}
         </button>
@@ -63,8 +68,10 @@ function SummaryRow({
 
 export function RequestSummary({
   compact = false,
+  onNavigate,
 }: {
   compact?: boolean;
+  onNavigate?: (section: SectionId) => void;
 }) {
   const { request } = useObservation();
   const unknowns = collectUnknowns(request);
@@ -90,7 +97,7 @@ export function RequestSummary({
 
   return (
     <div className={`obs-summary${compact ? " obs-summary--compact" : ""}`}>
-      <SummaryRow label={S.review.targets} section="targets" field="target-search">
+      <SummaryRow label={S.review.targets} section="targets" field="target-search" onNavigate={onNavigate}>
         {request.targets.length === 0 && !request.beginnerGoalConfirmed ? (
           <span className="obs-summary-empty">{S.review.none}</span>
         ) : (
@@ -125,7 +132,7 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.dates} section="dates" field="dates-calendar">
+      <SummaryRow label={S.review.dates} section="dates" field="dates-calendar" onNavigate={onNavigate}>
         {request.dates.length === 0 ? (
           <span className="obs-summary-empty">{S.review.none}</span>
         ) : (
@@ -140,7 +147,7 @@ export function RequestSummary({
         <p className="obs-summary-note">{timeZoneLabel(request)}</p>
       </SummaryRow>
 
-      <SummaryRow label={S.review.timeWindow} section="dates" field="departure-time">
+      <SummaryRow label={S.review.timeWindow} section="dates" field="departure-time" onNavigate={onNavigate}>
         {request.earliestDeparture && request.latestReturnHome ? (
           <span className="obs-tnum">
             {request.earliestDeparture} → {request.latestReturnHome}
@@ -155,7 +162,7 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.start} section="locations" field="start-location">
+      <SummaryRow label={S.review.start} section="locations" field="start-location" onNavigate={onNavigate}>
         {request.start ? (
           <span>
             {request.start.label}
@@ -168,7 +175,7 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.areas} section="locations" field="areas-list">
+      <SummaryRow label={S.review.areas} section="locations" field="areas-list" onNavigate={onNavigate}>
         <p className="obs-summary-note">
           {SEARCH_MODE_LABELS[request.searchMode]}
         </p>
@@ -194,7 +201,7 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.travel} section="locations" field="max-travel">
+      <SummaryRow label={S.review.travel} section="locations" field="max-travel" onNavigate={onNavigate}>
         {request.maxTravelMinutesOneWay === null ? (
           <span className="obs-summary-empty">{S.review.none}</span>
         ) : (
@@ -204,7 +211,7 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.transport} section="transport" field="transport-mode">
+      <SummaryRow label={S.review.transport} section="transport" field="transport-mode" onNavigate={onNavigate}>
         {transportParts.length === 0 ? (
           <span className="obs-summary-empty">{S.review.none}</span>
         ) : (
@@ -212,7 +219,7 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.equipment} section="equipment" field="equipment-type">
+      <SummaryRow label={S.review.equipment} section="equipment" field="equipment-type" onNavigate={onNavigate}>
         {request.equipment.type ? (
           <span>
             {EQUIPMENT_LABELS[request.equipment.type]}
@@ -230,6 +237,14 @@ export function RequestSummary({
               </span>
             ) : null}
           </span>
+        ) : (
+          <span className="obs-summary-empty">{S.review.none}</span>
+        )}
+      </SummaryRow>
+
+      <SummaryRow label={S.notes.title} section="notes" field="notes-input" onNavigate={onNavigate}>
+        {request.notes.trim() ? (
+          <span>{request.notes}</span>
         ) : (
           <span className="obs-summary-empty">{S.review.none}</span>
         )}
@@ -281,7 +296,10 @@ export function RequestSummary({
         <button
           type="button"
           className="obs-summary-row__edit obs-summary-jump"
-          onClick={() => goToField("review")}
+          onClick={() => {
+            onNavigate?.("review");
+            goToField("review");
+          }}
         >
           Full review <ArrowRightIcon size={13} />
         </button>

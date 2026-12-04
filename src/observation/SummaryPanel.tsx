@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { RequestSummary } from "./RequestSummary";
 import { useObservation } from "./ObservationContext";
 import { S } from "./strings";
@@ -17,6 +18,18 @@ export function SummaryPanel({
 }) {
   const counts = issueCounts(issues);
   const { request } = useObservation();
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   return (
     <>
       {open ? (
@@ -39,6 +52,7 @@ export function SummaryPanel({
           </div>
           <button
             type="button"
+            ref={closeRef}
             className="obs-icon-btn obs-summary-panel__close"
             aria-label={S.actions.summaryClose}
             onClick={onClose}
@@ -47,7 +61,7 @@ export function SummaryPanel({
           </button>
         </div>
         <div className="obs-summary-panel__scroll">
-          <RequestSummary compact />
+          <RequestSummary compact onNavigate={() => onClose()} />
         </div>
         <button
           type="button"

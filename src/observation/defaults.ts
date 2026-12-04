@@ -18,6 +18,8 @@ export function createId(prefix: string): string {
 }
 
 export const DEFAULT_AREA_RADIUS_KM = 30;
+export const DEFAULT_EARLIEST_DEPARTURE = "19:00";
+export const DEFAULT_LATEST_RETURN = "05:00";
 
 export const CATEGORY_LABELS: Record<TargetCategory, string> = {
   planet: "Planet",
@@ -151,8 +153,8 @@ export function createEmptyRequest(): ObservationRequest {
     fixedSite: null,
     maxTravelMinutesOneWay: null,
     dates: [],
-    earliestDeparture: null,
-    latestReturnHome: null,
+    earliestDeparture: DEFAULT_EARLIEST_DEPARTURE,
+    latestReturnHome: DEFAULT_LATEST_RETURN,
     transport: createTransportConfig(),
     equipment: createEquipmentConfig(),
     notes: "",

@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CloudOff, RefreshCw } from "lucide-react";
 import DashboardLayout from "../dashboard/DashboardLayout";
-import DashboardHeader from "../dashboard/DashboardHeader";
 import DashboardSkeleton from "../dashboard/DashboardSkeleton";
 import DashStarfield from "../dashboard/DashStarfield";
 import ResumeTrip from "../dashboard/ResumeTrip";
@@ -54,8 +53,8 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout observer={data.observer}>
-      <DashboardHeader observer={data.observer} />
-      <main className="dash-content">
+      <main className="dash-content" aria-label="Dashboard overview">
+        <h1 className="visually-hidden">Dashboard overview</h1>
         <div className="dash-grid">
           <ResumeTrip trip={data.resumeTrip} />
           <LatestSession session={data.latestSession} />

@@ -7,7 +7,6 @@ import {
   LogOut,
   NotebookPen,
   Plus,
-  Telescope,
   UserRound,
   Users,
 } from "lucide-react";
@@ -125,14 +124,6 @@ export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
           );
         })}
       </nav>
-
-      <div className="dash-sidebar__aside">
-        <span className="dash-sidebar__label">Tonight</span>
-        <div className="dash-sidebar__sky">
-          <Telescope size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span>Dark from 18:41 · Moon 62%</span>
-        </div>
-      </div>
 
       <div className="dash-profile-row">
         <NavLink

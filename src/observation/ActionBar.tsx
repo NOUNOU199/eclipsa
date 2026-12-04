@@ -9,7 +9,7 @@ import type { ValidationIssue } from "./types";
 import { S, fill } from "./strings";
 import { ArrowRightIcon, CheckIcon } from "./Icons";
 
-export function ActionBar({ issues }: { issues: ValidationIssue[] }) {
+export function ActionBar({ issues, onPrevious }: { issues: ValidationIssue[]; onPrevious?: () => void }) {
   const { request, update, saveNow, saveState, notify, readOnly } =
     useObservation();
   const navigate = useNavigate();
@@ -158,16 +158,27 @@ export function ActionBar({ issues }: { issues: ValidationIssue[] }) {
       ) : (
         <div className="obs-actionbar" role="region" aria-label="Request actions">
           <div className="obs-actionbar__inner">
-            <button
-              type="button"
-              className="obs-btn obs-btn--ghost"
-              onClick={handleSave}
-              disabled={saveState === "saving"}
-            >
-              {saveState === "saving"
-                ? S.actions.saving
-                : S.actions.saveDraft}
-            </button>
+            <div className="obs-actionbar__group">
+              {onPrevious ? (
+                <button
+                  type="button"
+                  className="obs-btn obs-btn--ghost"
+                  onClick={onPrevious}
+                >
+                  Previous
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="obs-btn obs-btn--ghost"
+                onClick={handleSave}
+                disabled={saveState === "saving"}
+              >
+                {saveState === "saving"
+                  ? S.actions.saving
+                  : S.actions.saveDraft}
+              </button>
+            </div>
             <button
               type="button"
               className="obs-btn obs-btn--light obs-actionbar__compare"

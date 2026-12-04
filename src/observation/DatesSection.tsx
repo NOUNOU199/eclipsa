@@ -15,8 +15,10 @@ import {
   crossesMidnight,
   formatDateChip,
   formatDateLong,
+  formatMinutes,
   formatZoneOffset,
   toggleSelectedDate,
+  windowMinutes,
 } from "./time";
 
 export function DatesSection() {
@@ -29,6 +31,10 @@ export function DatesSection() {
 
   const selectedDates = [...request.dates].sort();
   const cross = crossesMidnight(
+    request.earliestDeparture,
+    request.latestReturnHome
+  );
+  const windowLength = windowMinutes(
     request.earliestDeparture,
     request.latestReturnHome
   );
@@ -89,138 +95,177 @@ export function DatesSection() {
       helper={S.dates.helper}
     >
       <div className="obs-dates">
-        <div className="obs-dates__calendar" id="dates-calendar" tabIndex={-1}>
-          <MultiDateCalendar
-            selected={request.dates}
-            onToggle={toggleDate}
-            readOnly={readOnly}
-          />
-          <div className="obs-dates__selected">
-            <div className="obs-dates__selected-head">
-              <h3 className="obs-subtitle">
-                <CalendarIcon size={16} />
-                {selectedDates.length === 1
-                  ? S.dates.countOne
-                  : fill(S.dates.countMany, {
-                      count: selectedDates.length,
-                    })}
-              </h3>
-              {selectedDates.length > 0 ? (
-                <button
-                  type="button"
-                  className="obs-text-button obs-text-button--small"
-                  disabled={readOnly}
-                  onClick={() => update({ dates: [] })}
-                >
-                  {S.dates.clearAll}
-                </button>
-              ) : null}
-            </div>
-            {selectedDates.length === 0 ? (
-              <p className="obs-hint">{S.dates.empty}</p>
-            ) : (
-              <ul className="obs-date-chips">
-                {selectedDates.map((date) => (
-                  <li key={date}>
-                    <button
-                      type="button"
-                      className="obs-date-chip"
-                      aria-label={fill(S.dates.removeDate, {
-                        date: formatDateLong(date),
+        <section
+          className="obs-dates-panel"
+          aria-labelledby="dates-nights-title"
+        >
+          <header className="obs-dates-panel__head">
+            <h3 className="obs-subtitle" id="dates-nights-title">
+              <CalendarIcon size={16} />
+              {S.dates.nightsTitle}
+            </h3>
+          </header>
+
+          <div className="obs-dates__calendar" id="dates-calendar" tabIndex={-1}>
+            <MultiDateCalendar
+              selected={request.dates}
+              onToggle={toggleDate}
+              readOnly={readOnly}
+            />
+            <div className="obs-dates__selected">
+              <div className="obs-dates__selected-head">
+                <h3 className="obs-subtitle">
+                  <CalendarIcon size={16} />
+                  {selectedDates.length === 1
+                    ? S.dates.countOne
+                    : fill(S.dates.countMany, {
+                        count: selectedDates.length,
                       })}
-                      disabled={readOnly}
-                      onClick={() => toggleDate(date)}
-                    >
-                      <span>{formatDateChip(date)}</span>
-                      <span aria-hidden="true">×</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-
-        <div className="obs-dates__times">
-          <div className="obs-timezone-chip" role="status">
-            <ClockIcon size={14} />
-            {zonedLabel}
-          </div>
-
-          <div className="obs-time-grid">
-            <div className="obs-field">
-              <label className="obs-label" htmlFor="departure-time">
-                {S.dates.departure}
-              </label>
-              <input
-                id="departure-time"
-                type="time"
-                className="obs-input obs-tnum"
-                value={request.earliestDeparture ?? ""}
-                disabled={readOnly}
-                onChange={(event) =>
-                  update({
-                    earliestDeparture: event.target.value
-                      ? event.target.value
-                      : null,
-                  })
-                }
-              />
-            </div>
-            <div className="obs-field">
-              <label className="obs-label" htmlFor="return-time">
-                {S.dates.return}
-                {cross ? (
-                  <span className="obs-tag obs-tag--accent">
-                    {S.dates.nextDay}
-                  </span>
+                </h3>
+                {selectedDates.length > 0 ? (
+                  <button
+                    type="button"
+                    className="obs-text-button obs-text-button--small"
+                    disabled={readOnly}
+                    onClick={() => update({ dates: [] })}
+                  >
+                    {S.dates.clearAll}
+                  </button>
                 ) : null}
-              </label>
-              <input
-                id="return-time"
-                type="time"
-                className="obs-input obs-tnum"
-                value={request.latestReturnHome ?? ""}
-                disabled={readOnly}
-                onChange={(event) =>
-                  update({
-                    latestReturnHome: event.target.value
-                      ? event.target.value
-                      : null,
-                  })
-                }
-              />
-              <p className="obs-hint">{S.dates.returnHelper}</p>
+              </div>
+              {selectedDates.length === 0 ? (
+                <p className="obs-hint">{S.dates.empty}</p>
+              ) : (
+                <ul className="obs-date-chips">
+                  {selectedDates.map((date) => (
+                    <li key={date}>
+                      <button
+                        type="button"
+                        className="obs-date-chip"
+                        aria-label={fill(S.dates.removeDate, {
+                          date: formatDateLong(date),
+                        })}
+                        disabled={readOnly}
+                        onClick={() => toggleDate(date)}
+                      >
+                        <span>{formatDateChip(date)}</span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
+        </section>
 
-          {cross &&
-          request.earliestDeparture &&
-          request.latestReturnHome &&
-          selectedDates[0] ? (
-            <p className="obs-cross-day obs-tnum">
-              {formatDateLong(selectedDates[0])} {request.earliestDeparture} →{" "}
-              {formatDateLong(
-                (() => {
-                  const date = new Date(
-                    `${selectedDates[0]}T00:00:00`
-                  );
-                  date.setDate(date.getDate() + 1);
-                  const year = date.getFullYear();
-                  const month = String(date.getMonth() + 1).padStart(2, "0");
-                  const day = String(date.getDate()).padStart(2, "0");
-                  return `${year}-${month}-${day}`;
-                })()
-              )}{" "}
-              {request.latestReturnHome}
-            </p>
-          ) : null}
-        </div>
+        <section
+          className="obs-dates-panel"
+          aria-labelledby="dates-window-title"
+        >
+          <header className="obs-dates-panel__head">
+            <h3 className="obs-subtitle" id="dates-window-title">
+              <ClockIcon size={16} />
+              {S.dates.windowTitle}
+            </h3>
+          </header>
+
+          <div className="obs-dates__times">
+            <div className="obs-timezone-chip" role="status">
+              <ClockIcon size={14} />
+              {zonedLabel}
+            </div>
+
+            <div className="obs-time-grid">
+              <div className="obs-field">
+                <label className="obs-label" htmlFor="departure-time">
+                  {S.dates.departure}
+                </label>
+                <input
+                  id="departure-time"
+                  type="time"
+                  className="obs-input obs-tnum"
+                  value={request.earliestDeparture ?? ""}
+                  disabled={readOnly}
+                  onChange={(event) =>
+                    update({
+                      earliestDeparture: event.target.value
+                        ? event.target.value
+                        : null,
+                    })
+                  }
+                />
+              </div>
+              <div className="obs-field">
+                <label className="obs-label" htmlFor="return-time">
+                  {S.dates.return}
+                  {cross ? (
+                    <span className="obs-tag obs-tag--accent">
+                      {S.dates.nextDay}
+                    </span>
+                  ) : null}
+                </label>
+                <input
+                  id="return-time"
+                  type="time"
+                  className="obs-input obs-tnum"
+                  value={request.latestReturnHome ?? ""}
+                  disabled={readOnly}
+                  onChange={(event) =>
+                    update({
+                      latestReturnHome: event.target.value
+                        ? event.target.value
+                        : null,
+                    })
+                  }
+                />
+                <p className="obs-hint">{S.dates.returnHelper}</p>
+              </div>
+            </div>
+
+            {windowLength !== null ? (
+              <p className="obs-window-summary">
+                <span>{S.dates.windowLabel}</span>
+                <strong className="obs-tnum">
+                  {formatMinutes(windowLength)}
+                </strong>
+              </p>
+            ) : null}
+
+            {cross &&
+            request.earliestDeparture &&
+            request.latestReturnHome &&
+            selectedDates[0] ? (
+              <p className="obs-cross-day obs-tnum">
+                {formatDateLong(selectedDates[0])}{" "}
+                {request.earliestDeparture} →{" "}
+                {formatDateLong(
+                  (() => {
+                    const date = new Date(
+                      `${selectedDates[0]}T00:00:00`
+                    );
+                    date.setDate(date.getDate() + 1);
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, "0");
+                    const day = String(date.getDate()).padStart(2, "0");
+                    return `${year}-${month}-${day}`;
+                  })()
+                )}{" "}
+                {request.latestReturnHome}
+              </p>
+            ) : null}
+          </div>
+        </section>
       </div>
 
-      <div className="obs-subblock obs-events">
+      <section
+        className="obs-dates-panel obs-dates-panel--full obs-events"
+        aria-labelledby="dates-events-title"
+      >
         <div className="obs-subblock__head">
-          <h3 className="obs-subtitle">{S.dates.eventsTitle}</h3>
+          <h3 className="obs-subtitle" id="dates-events-title">
+            {S.dates.eventsTitle}
+          </h3>
           <button
             type="button"
             className="obs-text-button obs-text-button--small"
@@ -430,7 +475,7 @@ export function DatesSection() {
               );
             })}
         </ul>
-      </div>
+      </section>
 
       <InfoNote>{S.review.zoneNote}</InfoNote>
     </SectionCard>

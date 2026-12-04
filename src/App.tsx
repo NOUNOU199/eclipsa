@@ -9,10 +9,12 @@ import Placeholder from "./pages/Placeholder";
 import AuthPage from "./pages/AuthPage";
 import ObservationPage from "./observation/ObservationPage";
 import ComparePage from "./pages/ComparePage";
+import { MilkyWayAnnouncer } from "./components/MilkyWayCursor";
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/signin" element={<AuthPage mode="login" />} />
@@ -26,6 +28,8 @@ export default function App() {
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/darkness" element={<Placeholder name="DARKNESS" />} />
       <Route path="/trip/:tripId" element={<Placeholder name="TRIP" />} />
-    </Routes>
+      </Routes>
+      <MilkyWayAnnouncer />
+    </>
   );
 }
