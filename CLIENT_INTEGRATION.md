@@ -1,6 +1,6 @@
 # AstroGaze integration guide for Flutter and web
 
-Read this before implementing a screen that signs in, reads backend data, or changes an observer’s plan, trip, or publication. It covers the shared API through **Milestone 5**. Both apps use Supabase Auth for identity and FastAPI for application data. The backend owns access checks, catalogue data, weather and routing providers, ranking, and schedule calculations. The clients own sign-in UI, display, location permissions, offline storage, and confirmation screens. Notifications, FCM registration, and assistant actions belong to Milestone 6 and have no client API in this version.
+Read this before implementing a screen that signs in, reads backend data, or changes an observer’s plan, trip, or publication. It covers the shared API, including the private notification inbox. Both apps use Supabase Auth for identity and FastAPI for application data. The backend owns access checks, catalogue data, weather and routing providers, ranking, and schedule calculations. The clients own sign-in UI, display, location permissions, offline storage, and confirmation screens. Notifications are delivered through the in-app inbox.
 
 ## Connect to shared staging
 
@@ -116,6 +116,18 @@ Send actions to `POST /trips/{tripId}/events`. Each action includes a fresh clie
 | Publish and revoke | Display the returned card and audience. On explicit confirmation send `{"previewId":"<reviewed UUID>","confirmed":true}` to `PUT /me/sessions/{sessionId}/publication`. `GET /me/sessions/{sessionId}/publication` returns the published activity or null. `DELETE /me/sessions/{sessionId}/publication` revokes it. |
 
 Render shared views from the API’s public card fields. Keep private notes, exact locations, routes, and skipped targets in the owner’s private summary. Render titles, captions and bios as plain text. Refresh community views on return. Hiding a profile revokes its publications even if the owner later re-enables discovery. If an open card becomes unavailable, remove it from view and return to the feed or profile.
+
+## Integrate the notification inbox
+
+| Operation | Client behavior |
+| --- | --- |
+| `GET /me/notifications?limit=50&offset=0&unreadOnly=false` | Returns `items` and the total `unreadCount`. Refresh at sign-in, when the inbox opens, and on foreground resume. While the inbox is open, poll at a reasonable interval and restart pagination after an inbox change. |
+| `PUT /me/notifications/{notificationId}/read` | Marks one item read and returns it. Safe to repeat. A 404 can mean the item expired or was withdrawn, so refresh the inbox. |
+| `POST /me/notifications/read-all` | Marks all currently available items read and returns `markedRead`. Refresh the inbox and badge after either write. |
+
+Each item has `kind`, `tripId`, `availableAt`, and nullable `readAt`, `revisionVersion`, and `sessionId`. Use `departureReminder` to open the trip, `scheduleRevisionReady` to open the Flight Deck and load the current pending revision, and `sessionCompleted` to open the session. Render these labels locally so each app controls wording and locale. Keep cached inbox entries scoped to the signed-in account and clear them on sign-out.
+
+An open trip gets a departure reminder 30 minutes before its scheduled departure, or immediately if it is saved closer to departure. It expires one hour after departure and is withdrawn when the trip starts or closes. Revision notifications disappear when the proposal is accepted, declined, or superseded. Completed sessions notify once, including after an offline event replay. Earlier trips and sessions are not backfilled. Background device delivery through FCM needs a separate integration.
 
 ## Handle responses and test on both clients
 

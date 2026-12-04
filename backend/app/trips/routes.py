@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.auth import Owner
 from app.core.contracts import Limit, Offset
 from app.db import DB
+from app.notifications import enqueue, schedule_departure, withdraw
 from app.plans.service import plan_row
 from app.scheduling.schemas import Comparison, Option
 
@@ -117,6 +118,10 @@ def select(planId: UUID, request: Selection, owner: Owner, db: DB) -> Trip:
                 "opt": opt.model_dump_json(),
             },
         )
+        if run.plan.earliestDepartureAt:
+            schedule_departure(
+                db, owner, trip.id, run.plan.earliestDepartureAt, trip.createdAt
+            )
     return trip
 
 
@@ -155,6 +160,18 @@ def record(tripId: UUID, event: Event, owner: Owner, db: DB) -> Trip:
             },
         )
         supersede(db, tripId)
+        withdraw(db, owner, tripId, "scheduleRevisionReady")
+        if trip.phase != "saved":
+            withdraw(db, owner, tripId, "departureReminder")
+        if event.kind == "finish" and trip.session:
+            enqueue(
+                db,
+                owner,
+                tripId,
+                "sessionCompleted",
+                datetime.now(UTC),
+                session=trip.session.id,
+            )
     return trip
 
 
@@ -214,6 +231,15 @@ def propose(tripId: UUID, request: Revise, owner: Owner, db: DB) -> Revision:
                VALUES(:id,:v,'pending',CAST(:r AS jsonb))"""),
             {"id": tripId, "v": version, "r": rev.model_dump_json()},
         )
+        withdraw(db, owner, tripId, "scheduleRevisionReady")
+        enqueue(
+            db,
+            owner,
+            tripId,
+            "scheduleRevisionReady",
+            datetime.now(UTC),
+            revision=rev.version,
+        )
     return rev
 
 
@@ -261,6 +287,7 @@ def decide(
             ),
             {**key, "status": rev.status},
         )
+        withdraw(db, owner, tripId, "scheduleRevisionReady")
     return rev
 
 

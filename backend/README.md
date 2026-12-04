@@ -237,3 +237,8 @@ curl -fsS "$API_BASE/me/sessions/$SESSION_ID/share-preview" \
   -d '{"title":"Winter sky","caption":"Andromeda after dusk","includeGear":true,"broadRegion":"Blida"}' \
   | jq '{previewId,audience,card}'
 ```
+
+
+## Notification inbox
+
+The authenticated inbox lives under `/api/v1/me/notifications`. Apply Alembic revision `0006_notifications` before deploying the API. Trip writes record reminders, pending schedule revisions and session completions in the same transaction as the trip change. The database makes reminders visible when they are due; the inbox needs no separate worker. Existing trips and sessions remain visible in history. New notifications come from subsequent trip actions. See the [client integration guide](../CLIENT_INTEGRATION.md#integrate-the-notification-inbox) for the three inbox endpoints and the client refresh behavior.

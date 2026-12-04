@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from . import catalog, equipment, profiles, sites
+from . import catalog, equipment, notifications, profiles, sites
 from .community import activities, dashboard, sharing
 from .community import profiles as observer_profiles
 from .core.settings import settings
@@ -120,4 +120,10 @@ for community_router in (
         dependencies=[Depends(private_response)],
         responses={**private_errors, **lookup_error},
     )
+router.include_router(
+    notifications.router,
+    tags=["Notifications"],
+    dependencies=[Depends(private_response)],
+    responses={**private_errors, **lookup_error},
+)
 app.include_router(router)
