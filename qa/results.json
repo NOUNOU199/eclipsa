@@ -1,0 +1,704 @@
+{
+  "summary": {
+    "baseUrl": "http://127.0.0.1:5180/",
+    "screenshots": 32,
+    "geometryRows": 32,
+    "failures": [],
+    "rocketFailures": [],
+    "consoleMessages": []
+  },
+  "results": [
+    {
+      "viewport": "1280x720",
+      "progress": 0,
+      "width": 396,
+      "height": 396,
+      "delta": 0,
+      "diameterVmin": 0.55,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 0.15,
+      "width": 564.14,
+      "height": 564.14,
+      "delta": 0,
+      "diameterVmin": 0.7835,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 0.3,
+      "width": 610.03,
+      "height": 610.03,
+      "delta": 0,
+      "diameterVmin": 0.8473,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 0.45,
+      "width": 576.41,
+      "height": 576.41,
+      "delta": 0,
+      "diameterVmin": 0.8006,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 0.6,
+      "width": 550.14,
+      "height": 550.14,
+      "delta": 0,
+      "diameterVmin": 0.7641,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 0.75,
+      "width": 503.95,
+      "height": 503.95,
+      "delta": 0,
+      "diameterVmin": 0.6999,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 0.9,
+      "width": 432,
+      "height": 432,
+      "delta": 0,
+      "diameterVmin": 0.6,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "progress": 1,
+      "width": 432,
+      "height": 432,
+      "delta": 0,
+      "diameterVmin": 0.6,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1280x720",
+      "rocketChecks": [
+        {
+          "progress": 0.45,
+          "moved": true,
+          "before": [
+            [
+              806.9512939453125,
+              604.651123046875
+            ],
+            [
+              48.778507232666016,
+              446.7520446777344
+            ],
+            [
+              824.5957641601562,
+              320.63818359375
+            ],
+            [
+              386.1346130371094,
+              196.38601684570312
+            ]
+          ],
+          "after": [
+            [
+              871.1409912109375,
+              608.1177978515625
+            ],
+            [
+              89.98497009277344,
+              446.7248229980469
+            ],
+            [
+              784.9851684570312,
+              320.0420837402344
+            ],
+            [
+              417.95556640625,
+              202.59019470214844
+            ]
+          ]
+        },
+        {
+          "progress": 0.9,
+          "moved": true,
+          "before": [
+            [
+              915.4196166992188,
+              610.6824951171875
+            ],
+            [
+              118.42285919189453,
+              446.2548522949219
+            ],
+            [
+              757.6976318359375,
+              318.5657043457031
+            ],
+            [
+              439.9195861816406,
+              211.16651916503906
+            ]
+          ],
+          "after": [
+            [
+              1007.674560546875,
+              607.34375
+            ],
+            [
+              177.68557739257812,
+              438.896728515625
+            ],
+            [
+              700.900146484375,
+              306.7952880859375
+            ],
+            [
+              485.5732727050781,
+              222.27389526367188
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0,
+      "width": 495,
+      "height": 495,
+      "delta": 0,
+      "diameterVmin": 0.55,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0.15,
+      "width": 695.88,
+      "height": 695.87,
+      "delta": 0,
+      "diameterVmin": 0.7732,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0.3,
+      "width": 763.55,
+      "height": 763.55,
+      "delta": 0,
+      "diameterVmin": 0.8484,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0.45,
+      "width": 721.44,
+      "height": 721.44,
+      "delta": 0,
+      "diameterVmin": 0.8016,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0.6,
+      "width": 696.95,
+      "height": 696.95,
+      "delta": 0,
+      "diameterVmin": 0.7744,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0.75,
+      "width": 630,
+      "height": 630,
+      "delta": 0,
+      "diameterVmin": 0.7,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 0.9,
+      "width": 540,
+      "height": 540,
+      "delta": 0,
+      "diameterVmin": 0.6,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "progress": 1,
+      "width": 540,
+      "height": 540,
+      "delta": 0,
+      "diameterVmin": 0.6,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1440x900",
+      "rocketChecks": [
+        {
+          "progress": 0.45,
+          "moved": true,
+          "before": [
+            [
+              307.51416015625,
+              464.108642578125
+            ],
+            [
+              713.6304931640625,
+              698.1270751953125
+            ],
+            [
+              -240.21490478515625,
+              853.8753051757812
+            ],
+            [
+              -78.00801849365234,
+              231.96229553222656
+            ]
+          ],
+          "after": [
+            [
+              360.2349548339844,
+              474.53936767578125
+            ],
+            [
+              756.6305541992188,
+              712.7393188476562
+            ],
+            [
+              -211.43397521972656,
+              856.49267578125
+            ],
+            [
+              -53.508358001708984,
+              216.0926513671875
+            ]
+          ]
+        },
+        {
+          "progress": 0.9,
+          "moved": true,
+          "before": [
+            [
+              401.4839782714844,
+              481.8764953613281
+            ],
+            [
+              790.2633056640625,
+              725.7037963867188
+            ],
+            [
+              -188.88400268554688,
+              857.6890869140625
+            ],
+            [
+              -34.32892608642578,
+              207.01173400878906
+            ]
+          ],
+          "after": [
+            [
+              490.8407287597656,
+              482.79638671875
+            ],
+            [
+              863.0994873046875,
+              736.8639526367188
+            ],
+            [
+              -139.9773406982422,
+              846.8314819335938
+            ],
+            [
+              7.222105979919434,
+              190.02001953125
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0,
+      "width": 594,
+      "height": 594,
+      "delta": 0,
+      "diameterVmin": 0.55,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0.15,
+      "width": 834.92,
+      "height": 834.92,
+      "delta": 0,
+      "diameterVmin": 0.7731,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0.3,
+      "width": 916.28,
+      "height": 916.28,
+      "delta": 0,
+      "diameterVmin": 0.8484,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0.45,
+      "width": 865.7,
+      "height": 865.7,
+      "delta": 0,
+      "diameterVmin": 0.8016,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0.6,
+      "width": 836.3,
+      "height": 836.3,
+      "delta": 0,
+      "diameterVmin": 0.7743,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0.75,
+      "width": 756,
+      "height": 756,
+      "delta": 0,
+      "diameterVmin": 0.7,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 0.9,
+      "width": 648,
+      "height": 648,
+      "delta": 0,
+      "diameterVmin": 0.6,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "progress": 1,
+      "width": 648,
+      "height": 648,
+      "delta": 0,
+      "diameterVmin": 0.6,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "1920x1080",
+      "rocketChecks": [
+        {
+          "progress": 0.45,
+          "moved": true,
+          "before": [
+            [
+              612.0975952148438,
+              901.8186645507812
+            ],
+            [
+              -158.02186584472656,
+              189.83367919921875
+            ],
+            [
+              -223.2256622314453,
+              727.429443359375
+            ],
+            [
+              276.76593017578125,
+              664.38818359375
+            ]
+          ],
+          "after": [
+            [
+              648.8584594726562,
+              900.9376220703125
+            ],
+            [
+              -128.368408203125,
+              187.8563995361328
+            ],
+            [
+              -199.66542053222656,
+              731.634521484375
+            ],
+            [
+              297.32147216796875,
+              659.4375
+            ]
+          ]
+        },
+        {
+          "progress": 0.9,
+          "moved": true,
+          "before": [
+            [
+              685.6317138671875,
+              903.3753662109375
+            ],
+            [
+              -98.72628021240234,
+              191.783935546875
+            ],
+            [
+              -176.10304260253906,
+              737.216796875
+            ],
+            [
+              317.92340087890625,
+              658.5752563476562
+            ]
+          ],
+          "after": [
+            [
+              759.1912231445312,
+              901.0714111328125
+            ],
+            [
+              -39.45295333862305,
+              193.5196990966797
+            ],
+            [
+              -128.97633361816406,
+              735.4487915039062
+            ],
+            [
+              359.17529296875,
+              654.3096923828125
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0,
+      "width": 273,
+      "height": 273,
+      "delta": 0,
+      "diameterVmin": 0.7,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0.15,
+      "width": 259.48,
+      "height": 259.48,
+      "delta": 0,
+      "diameterVmin": 0.6653,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0.3,
+      "width": 255.94,
+      "height": 255.94,
+      "delta": 0,
+      "diameterVmin": 0.6563,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0.45,
+      "width": 242.09,
+      "height": 242.09,
+      "delta": 0,
+      "diameterVmin": 0.6208,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0.6,
+      "width": 241.8,
+      "height": 241.8,
+      "delta": 0,
+      "diameterVmin": 0.62,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0.75,
+      "width": 241.8,
+      "height": 241.8,
+      "delta": 0,
+      "diameterVmin": 0.62,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 0.9,
+      "width": 241.8,
+      "height": 241.8,
+      "delta": 0,
+      "diameterVmin": 0.62,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "progress": 1,
+      "width": 241.8,
+      "height": 241.8,
+      "delta": 0,
+      "diameterVmin": 0.62,
+      "square": true,
+      "diameterOk": true,
+      "noHorizontalScroll": true
+    },
+    {
+      "viewport": "390x844",
+      "rocketChecks": [
+        {
+          "progress": 0.45,
+          "moved": true,
+          "before": [
+            [
+              69.6785888671875,
+              287.6712951660156
+            ],
+            [
+              39.27248764038086,
+              223.93431091308594
+            ],
+            [
+              -104.77601623535156,
+              768.6583251953125
+            ],
+            [
+              419.6109313964844,
+              834.3318481445312
+            ]
+          ],
+          "after": [
+            [
+              101.97868347167969,
+              276.115966796875
+            ],
+            [
+              64.55626678466797,
+              240.03900146484375
+            ],
+            [
+              -84.4811782836914,
+              762.5804443359375
+            ],
+            [
+              401.80816650390625,
+              869.9796142578125
+            ]
+          ]
+        },
+        {
+          "progress": 0.9,
+          "moved": true,
+          "before": [
+            [
+              118.53487396240234,
+              268.1192321777344
+            ],
+            [
+              77.47369384765625,
+              254.87451171875
+            ],
+            [
+              -74.00950622558594,
+              760.4354248046875
+            ],
+            [
+              392.607421875,
+              891.6363525390625
+            ]
+          ],
+          "after": [
+            [
+              150.82867431640625,
+              239.81239318847656
+            ],
+            [
+              102.5929946899414,
+              280.601318359375
+            ],
+            [
+              -53.50537872314453,
+              745.7304077148438
+            ],
+            [
+              374.5411682128906,
+              920.1182861328125
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "results": [
+    {
+      "viewport": "1440x900",
+      "checks": {
+        "noHorizontalScroll": true,
+        "draftUrl": true,
+        "resumeWorks": true,
+        "targets": 1,
+        "areas": 2,
+        "areaMarkers": 2,
+        "startMarker": 1,
+        "noHorizontalScrollFilled": true,
+        "focusIssues": true,
+        "dialog": 1,
+        "compareUrl": true,
+        "frozen": true
+      },
+      "consoleMessages": []
+    },
+    {
+      "viewport": "1920x1080",
+      "checks": {
+        "noHorizontalScroll": true,
+        "draftUrl": true,
+        "resumeWorks": true,
+        "targets": 1,
+        "areas": 2,
+        "areaMarkers": 2,
+        "startMarker": 1,
+        "noHorizontalScrollFilled": true,
+        "focusIssues": true,
+        "dialog": 1,
+        "compareUrl": true,
+        "frozen": true
+      },
+      "consoleMessages": []
+    },
+    {
+      "viewport": "1280x720",
+      "checks": {
+        "noHorizontalScroll": true,
+        "draftUrl": true,
+        "resumeWorks": true,
+        "targets": 1,
+        "areas": 2,
+        "areaMarkers": 2,
+        "startMarker": 1,
+        "noHorizontalScrollFilled": true,
+        "focusIssues": true,
+        "dialog": 1,
+        "compareUrl": true,
+        "frozen": true
+      },
+      "consoleMessages": []
+    },
+    {
+      "viewport": "820x1180",
+      "checks": {
+        "noHorizontalScroll": true,
+        "draftUrl": true,
+        "resumeWorks": true,
+        "targets": 1,
+        "areas": 2,
+        "areaMarkers": 2,
+        "startMarker": 1,
+        "noHorizontalScrollFilled": true,
+        "focusIssues": true,
+        "dialog": 1,
+        "compareUrl": true,
+        "frozen": true
+      },
+      "consoleMessages": []
+    },
+    {
+      "viewport": "390x844",
+      "checks": {
+        "noHorizontalScroll": true,
+        "draftUrl": true,
+        "resumeWorks": true,
+        "targets": 1,
+        "areas": 2,
+        "areaMarkers": 2,
+        "startMarker": 1,
+        "noHorizontalScrollFilled": true,
+        "focusIssues": true,
+        "dialog": 1,
+        "compareUrl": true,
+        "frozen": true
+      },
+      "consoleMessages": []
+    },
+    {
+      "viewport": "map-interactions",
+      "checks": {
+        "startPlaced": 1,
+        "areaCount": 2,
+        "areaMarkers": 2,
+        "radiusHandle": 1,
+        "radiusDragChanged": true,
+        "listSelect": 1,
+        "panMode": "true",
+        "areasKeptInFixed": 2,
+        "blockedFormWorks": true
+      },
+      "consoleMessages": []
+    }
+  ],
+  "consoleMessages": []
+}
