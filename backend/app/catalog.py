@@ -1,0 +1,59 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy import text
+
+from .core.contracts import Contract, Limit, Offset
+from .db import DB, unpack_catalog_data
+
+
+class Target(Contract):
+    id: UUID
+    source: str
+    sourceId: str
+    name: str
+    commonName: str | None
+    objectType: str
+    raDegrees: float
+    decDegrees: float
+    apparentMagnitude: float | None
+    spectralType: str | None = None
+    angularSizeArcmin: float | None = None
+    recommendedExposureMinutes: int | None = None
+
+
+router = APIRouter()
+
+
+@router.get("/targets")
+def targets(
+    db: DB,
+    q: Annotated[str, Query(max_length=200)] = "",
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> list[Target]:
+    rows = db.execute(
+        text("""SELECT id,name,source,source_id AS "sourceId",data FROM targets
+        WHERE strpos(lower(name),lower(:q))>0 OR strpos(lower(source_id),lower(:q))>0
+        ORDER BY name,id LIMIT :limit OFFSET :offset"""),
+        {"q": q, "limit": limit, "offset": offset},
+    ).mappings()
+    return [Target(**unpack_catalog_data(row)) for row in rows]
+
+
+@router.get("/targets/{targetId}")
+def target(targetId: UUID, db: DB) -> Target:
+    row = (
+        db.execute(
+            text(
+                'SELECT id,name,source,source_id AS "sourceId",data FROM targets WHERE id=:id'
+            ),
+            {"id": targetId},
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        raise HTTPException(404, "Target not found")
+    return Target(**unpack_catalog_data(row))

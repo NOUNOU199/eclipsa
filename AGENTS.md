@@ -1,0 +1,21 @@
+# AstroGaze
+
+AstroGaze helps observers plan a night of stargazing, compare sites and later record what happened. Website and Flutter teams own their respective interfaces. Neither client has a directory or README in this checkout. The backend team owns [backend/](backend/README.md), the database schema, migrations, and the shared FastAPI contract under /api/v1. Both clients use the same Supabase identity. Coordinate contract changes with both teams and engine/model work with its owner.
+
+## References in the repository root
+
+- Product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
+- `AstroGaze_Final_Domain_Classes` and `AstroGaze_Final_Backend_Services` each have a .puml source and a PDF guide. MobileAPI in the diagram serves both clients.
+- Organizer inputs are `bright_stars_catalog_15000.csv`, `deep_sky_objects_5000.csv`, `dark_sky_sites_5000.json`, `hourly_weather_lunar_ephemeris_6000.csv`, and `equipment_and_bortle_quiz.json`. Keep supplied files intact and retain source IDs, units and missing values.
+
+## Rules for changes
+
+- Keep feature logic in backend/app and database changes in reviewed Alembic revisions. Derive ownership from verified token subjects, including direct ID lookups. Keep private pins and drafts owner-only.
+- Drafts can be incomplete. Each plan owns stable requested-target IDs and immutable gear snapshots. A schedule references the snapshot it used. Check inputVersion atomically on edits. Validate complete inputs before comparison.
+- Distinguish origin, observing position and access points. Preserve unknown horizon coverage, baseline darkness, dated weather and private field reports separately. Store UTC instants and the observing zone. Account for packing, walking and travel in home-by deadlines.
+- Keep plan, trip, session and opt-in reviewed publication lifecycles separate. Ready to observe starts a session. Freeze inputs for comparisons and require confirmation for proposed schedule or assistant changes.
+- Work on a scoped feature branch. Keep client work and secrets out of backend changes. See the [backend guide](backend/README.md) for setup, checks and API examples.
+
+## Backend checks
+
+From `backend/`, run `uv sync --locked`, then `docker compose up -d --wait db`. Check formatting with `uv run ruff format --check .`, lint with `uv run ruff check .`, type-check with `uv run mypy`, and run the PostgreSQL/PostGIS suite with `uv run pytest -q`. The [backend README](backend/README.md) lists environment settings, migrations, import and server commands.
