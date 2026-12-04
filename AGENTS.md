@@ -2,6 +2,10 @@
 
 AstroGaze helps observers plan a night of stargazing, compare sites and later record what happened. Website and Flutter teams own their respective interfaces. Neither client has a directory or README in this checkout. The backend team owns [backend/](backend/README.md), the database schema, migrations, and the shared FastAPI contract under /api/v1. Both clients use the same Supabase identity. Coordinate contract changes with both teams and engine/model work with its owner.
 
+## Required reading for Flutter and web
+
+Before implementing client features or integrating either app with the backend, read the [Flutter and web integration guide](CLIENT_INTEGRATION.md). Update the guide alongside any client-facing contract change.
+
 ## References in the repository root
 
 - Product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
