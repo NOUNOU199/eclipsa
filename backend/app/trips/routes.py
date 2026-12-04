@@ -309,8 +309,7 @@ def sessions(owner: Owner, db: DB, limit: Limit = 50, offset: Offset = 0) -> lis
     return history(db, owner, limit, offset, sessions=True)
 
 
-@router.get("/me/sessions/{sessionId}")
-def session_detail(sessionId: UUID, owner: Owner, db: DB) -> Summary:
+def owned_session_trip(sessionId: UUID, owner: UUID, db: Session) -> UUID:
     trip_id = db.scalar(
         text("""SELECT t.id FROM trips t JOIN plans p ON p.id=t.plan_id
                               WHERE p.owner_id=:owner AND t.session_id=:id"""),
@@ -318,4 +317,9 @@ def session_detail(sessionId: UUID, owner: Owner, db: DB) -> Summary:
     )
     if trip_id is None:
         raise HTTPException(404, "Observing session not found")
-    return summary(trip_id, owner, db)
+    return trip_id
+
+
+@router.get("/me/sessions/{sessionId}")
+def session_detail(sessionId: UUID, owner: Owner, db: DB) -> Summary:
+    return summary(owned_session_trip(sessionId, owner, db), owner, db)

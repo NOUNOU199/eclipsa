@@ -1,0 +1,58 @@
+from uuid import UUID
+
+from fastapi import APIRouter
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.auth import Owner
+from app.db import DB
+from app.plans.routes import mine
+from app.plans.schemas import PlanSummary
+from app.trips.schemas import Trip
+
+from .activities import page
+from .schemas import Dashboard
+
+router = APIRouter()
+
+
+def latest(
+    db: Session, owner: UUID, *, finished: bool, session_only: bool = False
+) -> Trip | None:
+    condition = "t.finished_at IS NOT NULL" if finished else "t.finished_at IS NULL"
+    if session_only:
+        condition += " AND t.session_id IS NOT NULL"
+    order = "t.finished_at" if finished else "t.created_at"
+    raw = db.scalar(
+        text(f"""SELECT t.progress FROM trips t JOIN plans p ON p.id=t.plan_id
+        WHERE p.owner_id=:owner AND {condition} ORDER BY {order} DESC,t.id DESC LIMIT 1"""),
+        {"owner": owner},
+    )
+    return Trip.model_validate(raw) if raw else None
+
+
+@router.get("/me/dashboard")
+def dashboard(owner: Owner, db: DB) -> Dashboard:
+    db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+    active = latest(db, owner, finished=False)
+    active_plan = None
+    if active:
+        row = (
+            db.execute(
+                text(
+                    'SELECT id,created_at AS "createdAt",input_version AS "inputVersion" FROM plans WHERE id=:id AND owner_id=:owner'
+                ),
+                {"id": active.planId, "owner": owner},
+            )
+            .mappings()
+            .one()
+        )
+        active_plan = PlanSummary.model_validate(row)
+    return Dashboard(
+        activeTrip=active,
+        activePlan=active_plan,
+        savedPlans=mine(owner, db, 10, 0),
+        latestTrip=latest(db, owner, finished=True),
+        latestSession=latest(db, owner, finished=True, session_only=True),
+        followedActivity=page(db, owner, 10, None),
+    )

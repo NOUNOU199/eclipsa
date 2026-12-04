@@ -1,6 +1,6 @@
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -8,6 +8,8 @@ from pydantic import BaseModel
 from sqlalchemy import text
 
 from . import catalog, equipment, profiles, sites
+from .community import activities, dashboard, sharing
+from .community import profiles as observer_profiles
 from .core.settings import settings
 from .db import DB
 from .environment import darkness
@@ -22,7 +24,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings().cors_origins,
-    allow_methods=["GET", "POST", "PATCH", "PUT"],
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -100,4 +102,22 @@ router.include_router(
     tags=["Trips and observing sessions"],
     responses={**private_errors, **lookup_error},
 )
+
+
+def private_response(response: Response) -> None:
+    response.headers["Cache-Control"] = "private, no-store"
+
+
+for community_router in (
+    observer_profiles.router,
+    sharing.router,
+    activities.router,
+    dashboard.router,
+):
+    router.include_router(
+        community_router,
+        tags=["Dashboard and community"],
+        dependencies=[Depends(private_response)],
+        responses={**private_errors, **lookup_error},
+    )
 app.include_router(router)

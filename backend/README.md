@@ -203,3 +203,33 @@ curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application
 curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" \
   "$API_BASE/trips/$TRIP_ID/summary" | jq '{phase:.trip.phase,events}'
 ```
+
+## Milestone 5 · Dashboard, observer profiles and community
+
+Both clients use the same Supabase access token and the routes below under `/api/v1`. Apply `uv run alembic upgrade head` from `backend/` and restart FastAPI. To run the community integration tests, use `uv run pytest -q tests/test_community.py`.
+
+| Route | What the client receives or changes |
+| --- | --- |
+| GET /me/dashboard | The most recently created open trip and its plan, up to ten saved plans, the latest closed trip, the latest closed trip that includes an observing session, and the first ten followed activities. |
+| GET or PATCH /me/profile | Read or update handle, displayName, avatarUrl, bio and discoverable. Profiles start private. Enabling discovery requires a unique handle and a display name. |
+| GET /observers?q= and GET /observers/{handle} | Search discoverable observers by handle or name. The profile detail includes whether the viewer follows that observer. Search supports limit and offset. |
+| PUT or DELETE /me/following/{handle} | Follow or unfollow. Repeating either action returns 204. |
+| GET or POST /me/sessions/{sessionId}/share-preview | Get the current private preview, or submit title, caption, includeGear and broadRegion to review a customized card. The response includes its audience, card and previewId. |
+| GET, PUT or DELETE /me/sessions/{sessionId}/publication | Get the currently published activity (null for a private session), confirm the current preview, or revoke the activity and its preview. |
+| GET /feed and GET /observers/{handle}/activities | Read followed activities or one observer’s activities, newest publication first. Send the returned nextCursor as the next request’s cursor, with the same scope. A null cursor ends the page sequence. |
+| GET /activities/{activityId} | Open a shared card as a signed-in observer. An unavailable activity returns 404. |
+
+Dashboard trip and session records use the existing trip response. Read the nested `latestSession.session` for the observing timer and session ID. Ending an outing before readiness updates the latest trip independently. With no open trip, activePlan and activeTrip are null. The full plan list remains available at `GET /me/plans`.
+
+**Sharing flow.** Wait for the finish event to sync. A preview includes the observing date in the site's time zone, recorded active seconds, distinct completed catalogue targets, and a title. The observer can review a caption, the type of instrument and an optional region from the supported list in OpenAPI. The server never fills a card from private notes, site names, exact coordinates or routes. Clients should render user-authored profile fields, titles and captions as plain text.
+
+Show the preview and its signed-in community audience before confirming. The client sends only `previewId` and `confirmed: true` on publish. A different preview from either client supersedes the old preview. Updating the preview leaves the published card as reviewed until the observer confirms the new version. Repeating a successful confirmation preserves the activity ID and publication time. Turning discovery off revokes the observer's publications and previews together. Re-enabling discovery requires a fresh review and confirmation to share a revoked card. Unfollowing changes only the viewer's feed.
+
+For a finished session, export `API_BASE` (including `/api/v1`), `SESSION_ID` and `ACCESS_TOKEN` for its owner. This example prepares a private preview. After the observer has reviewed it, the publish action in either client is a PUT to the publication route with the returned previewId.
+
+```sh
+curl -fsS "$API_BASE/me/sessions/$SESSION_ID/share-preview" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"title":"Winter sky","caption":"Andromeda after dusk","includeGear":true,"broadRegion":"Blida"}' \
+  | jq '{previewId,audience,card}'
+```
