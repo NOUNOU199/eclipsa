@@ -1,3 +1,5 @@
+import { saveSession, nameFromEmailAddress } from "./session";
+
 export type SignInInput = {
   email: string;
   password: string;
@@ -24,6 +26,7 @@ export const authService = {
     if (!input.email || !input.password) {
       throw new Error("Missing credentials");
     }
+    saveSession(nameFromEmailAddress(input.email), input.email);
     return { ok: true };
   },
 
@@ -32,11 +35,13 @@ export const authService = {
     if (!input.name || !input.email || !input.password) {
       throw new Error("Missing registration fields");
     }
+    saveSession(input.name, input.email);
     return { ok: true };
   },
 
   async signInWithGoogle(): Promise<AuthResult> {
     await wait(800);
+    saveSession("Observer", "observer@astrogaze.app");
     return { ok: true };
   },
 };

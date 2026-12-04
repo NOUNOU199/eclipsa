@@ -61,7 +61,9 @@ export function ObservationBackdrop() {
           />
         ))}
       </div>
-      <div className="obs-backdrop__planet" />
+      <div className="obs-backdrop__moon" aria-hidden="true">
+        <img src="/textures/moon_color_2k.webp" alt="" loading="lazy" />
+      </div>
     </div>
   );
 }

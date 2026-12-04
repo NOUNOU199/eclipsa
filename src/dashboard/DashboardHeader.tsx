@@ -56,7 +56,7 @@ export default function DashboardHeader({ observer }: DashboardHeaderProps) {
         </Link>
         <Link
           className="dash-header__avatar"
-          to="/dashboard"
+          to="/profile"
           aria-label={`${observer.displayName} profile`}
         >
           <span aria-hidden="true">{initials(observer.displayName)}</span>

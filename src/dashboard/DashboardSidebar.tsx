@@ -1,13 +1,16 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   History,
   LayoutDashboard,
+  LogOut,
   NotebookPen,
   Plus,
   Telescope,
+  UserRound,
   Users,
 } from "lucide-react";
 import StarGlyph from "../components/StarGlyph";
+import { clearSession } from "../auth/session";
 import type { Observer } from "./types";
 
 type DashboardSidebarProps = {
@@ -19,6 +22,7 @@ const NAV_ITEMS = [
   { label: "Saved plans", to: "/plans", icon: NotebookPen },
   { label: "Trip log", to: "/history", icon: History },
   { label: "Community", to: "/community", icon: Users },
+  { label: "Profile", to: "/profile", icon: UserRound },
 ];
 
 function initials(name: string) {
@@ -30,6 +34,13 @@ function initials(name: string) {
 }
 
 export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    clearSession();
+    navigate("/");
+  };
+
   return (
     <aside className="dash-sidebar" data-anim="sidebar">
       <div className="dash-brand">
@@ -75,19 +86,30 @@ export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
         </div>
       </div>
 
-      <NavLink
-        className="dash-profile"
-        to="/dashboard"
-        aria-label={`${observer.displayName} profile`}
-      >
-        <span className="dash-profile__avatar" aria-hidden="true">
-          {initials(observer.displayName)}
-        </span>
-        <span className="dash-profile__meta">
-          <span className="dash-profile__name">{observer.displayName}</span>
-          <span className="dash-profile__handle">{observer.handle}</span>
-        </span>
-      </NavLink>
+      <div className="dash-profile-row">
+        <NavLink
+          className="dash-profile"
+          to="/profile"
+          aria-label={`${observer.displayName} profile`}
+        >
+          <span className="dash-profile__avatar" aria-hidden="true">
+            {initials(observer.displayName)}
+          </span>
+          <span className="dash-profile__meta">
+            <span className="dash-profile__name">{observer.displayName}</span>
+            <span className="dash-profile__handle">{observer.handle}</span>
+          </span>
+        </NavLink>
+        <button
+          type="button"
+          className="dash-logout"
+          onClick={handleLogout}
+          aria-label="Log out"
+          title="Log out"
+        >
+          <LogOut size={16} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      </div>
     </aside>
   );
 }

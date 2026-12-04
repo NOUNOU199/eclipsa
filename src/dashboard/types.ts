@@ -78,6 +78,7 @@ export type DashboardData = {
   savedPlans: PlanSummary[];
   totalPlans: number;
   latestTrip: EndedTrip | null;
+  tripHistory?: EndedTrip[];
   latestSession: SessionSummary | null;
   feed: FeedItem[];
   draftProgress: { percent: number; nextStep: string } | null;
