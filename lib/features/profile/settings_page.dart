@@ -161,7 +161,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 context: context,
                 applicationName: 'AstroGaze',
                 applicationVersion: '2.0.0',
-                applicationIcon: const Icon(Icons.blur_circular, size: 38),
+                applicationIcon: const Image(image: AssetImage('assets/brand/astrogaze-mark.png'), width: 38, height: 38, excludeFromSemantics: true),
                 children: [
                   const Text(
                     'Map data © OpenStreetMap contributors. Manrope by the Manrope Project Authors.',

@@ -103,11 +103,7 @@ class _LandingPageState extends State<LandingPage> with WidgetsBindingObserver {
               child: Row(
                 children: [
                   const ExcludeSemantics(
-                    child: Icon(
-                      Icons.blur_circular,
-                      color: Color(0xffedece6),
-                      size: 26,
-                    ),
+                    child: Image(image: AssetImage('assets/brand/astrogaze-mark.png'), width: 26, height: 26, excludeFromSemantics: true),
                   ),
                   const SizedBox(width: 9),
                   const Expanded(

@@ -41,7 +41,7 @@ class HomePage extends ConsumerWidget {
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.blur_circular, size: 27),
+            Image(image: AssetImage('assets/brand/astrogaze-mark.png'), width: 27, height: 27, excludeFromSemantics: true),
             SizedBox(width: 8),
             Flexible(
               child: Text(
