@@ -106,13 +106,15 @@ final deviceLocationProvider = Provider<DeviceLocation>(
   (ref) => GeolocatorDeviceLocation(),
 );
 
-String coordinateRoute(String path, Coordinates point) => Uri(
-  path: path,
-  queryParameters: {
-    'lat': point.latitude.toString(),
-    'lon': point.longitude.toString(),
-  },
-).toString();
+String coordinateRoute(String path, Coordinates point, {DateTime? night}) =>
+    Uri(
+      path: path,
+      queryParameters: {
+        'lat': point.latitude.toString(),
+        'lon': point.longitude.toString(),
+        if (night != null) 'night': night.toIso8601String(),
+      },
+    ).toString();
 
 Coordinates? coordinatesFromUri(Uri uri) {
   final lat = double.tryParse(uri.queryParameters['lat'] ?? '');

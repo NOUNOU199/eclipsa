@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
+import '../weather/forecast_page.dart';
 
 class CandidateCard extends ConsumerWidget {
   const CandidateCard(
@@ -50,6 +51,22 @@ class CandidateCard extends ConsumerWidget {
                 StatusLabel('${candidate.score}/100 · demo'),
             ],
           ),
+          if (candidate.assessment
+              case final SuitabilityAssessment assessment) ...[
+            const SizedBox(height: 9),
+            StatusLabel(
+              namedEnum(assessment.status),
+              icon: switch (assessment.status) {
+                AssessmentStatus.suitable => Icons.check_circle_outline,
+                AssessmentStatus.poorConditions => Icons.cloud_outlined,
+                AssessmentStatus.infeasible => Icons.event_busy_outlined,
+                AssessmentStatus.insufficientData => Icons.info_outline,
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(assessment.summary),
+            _AssessmentDetails(assessment),
+          ],
           const Divider(height: 22),
           Wrap(
             spacing: 19,
@@ -87,6 +104,8 @@ class CandidateCard extends ConsumerWidget {
                 child: Text(
                   [
                     site.terrain ?? 'Terrain unavailable',
+                    'Site access · ${site.access ?? 'Unverified'}',
+                    'Horizon · ${site.horizon ?? 'Unverified'}',
                     if (site.elevationMeters != null)
                       '${site.elevationMeters} m elevation',
                     if (evaluation.darkness.lightPollution != null)
@@ -102,7 +121,11 @@ class CandidateCard extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: schedule.targets.isEmpty ? null : onSelect,
+            onPressed:
+                schedule.targets.isEmpty ||
+                    candidate.assessment?.canUseSchedule == false
+                ? null
+                : onSelect,
             icon: Icon(
               selected
                   ? Icons.check_circle_outline
@@ -114,6 +137,46 @@ class CandidateCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _AssessmentDetails extends ConsumerWidget {
+  const _AssessmentDetails(this.assessment);
+  final SuitabilityAssessment assessment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ExpansionTile(
+    tilePadding: EdgeInsets.zero,
+    title: const Text('Why this assessment?'),
+    subtitle: Text(sourceLabel(assessment.source)),
+    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (assessment.affectedWindow != null)
+        Text(
+          'Evaluated availability · ${observingWindowLabel(context, assessment.affectedWindow)}',
+        ),
+      if (assessment.affectedTargetIds.isNotEmpty)
+        Text(
+          'Affected targets · ${assessment.affectedTargetIds.map((id) => ref.watch(targetProvider(id))?.name ?? id).join(', ')}',
+        ),
+      for (final factor in assessment.factors)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          title: Text(factor.label),
+          subtitle: Text(factor.evidence),
+          trailing: Text(factor.score == null ? '—' : '${factor.score}/100'),
+        ),
+      if (assessment.hours.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        HourlyForecastChart(assessment.hours),
+      ],
+      if (assessment.alternatives.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text('Options to try', style: Theme.of(context).textTheme.titleSmall),
+        for (final option in assessment.alternatives) Text('• $option'),
+      ],
+    ],
+  );
 }
 
 class ScheduleList extends ConsumerWidget {

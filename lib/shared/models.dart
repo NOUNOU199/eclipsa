@@ -9,6 +9,10 @@ enum TargetKind { planet, star, galaxy, nebula, cluster, other }
 
 enum Priority { high, medium, low }
 
+enum AvailabilityMode { fixed, now, flexible, allNight }
+
+enum AssessmentStatus { suitable, poorConditions, infeasible, insufficientData }
+
 enum ObservationMode { visual, astrophotography, both }
 
 enum MissionStatus { draft, upcoming, active, completed }
@@ -21,6 +25,9 @@ enum EquipmentKind {
   filter,
   barlow,
   accessory,
+  lens,
+  binoculars,
+  spottingScope,
 }
 
 enum LocationMode { exact, alternatives }
@@ -82,6 +89,8 @@ abstract class Equipment with _$Equipment {
     required String name,
     required EquipmentKind kind,
     @Default(false) bool optional,
+    String? catalogId,
+    @Default({}) Map<String, String> specifications,
   }) = _Equipment;
   factory Equipment.fromJson(Map<String, dynamic> json) =>
       _$EquipmentFromJson(json);
@@ -135,6 +144,7 @@ abstract class TargetRequest with _$TargetRequest {
     @Default(Priority.medium) Priority priority,
     @Default(20) int minutes,
     @Default('') String preferences,
+    @Default(false) bool mustSee,
   }) = _TargetRequest;
   factory TargetRequest.fromJson(Map<String, dynamic> json) =>
       _$TargetRequestFromJson(json);
@@ -147,6 +157,9 @@ abstract class ObservationRequirements with _$ObservationRequirements {
     required DateTime start,
     required DateTime end,
     @Default(120) int minutes,
+    @Default(AvailabilityMode.fixed) AvailabilityMode availability,
+    @Default(0) int setupMinutes,
+    DateTime? returnDeadline,
     @Default(ObservationMode.visual) ObservationMode mode,
     Coordinates? origin,
     @Default(LocationMode.exact) LocationMode locationMode,
@@ -166,6 +179,9 @@ abstract class ObservationLocation with _$ObservationLocation {
     String? name,
     double? elevationMeters,
     String? terrain,
+    String? access,
+    String? horizon,
+    String? photo,
   }) = _ObservationLocation;
   factory ObservationLocation.fromJson(Map<String, dynamic> json) =>
       _$ObservationLocationFromJson(json);
@@ -246,6 +262,7 @@ abstract class CandidateLocation with _$CandidateLocation {
     required PreliminaryObservationSchedule schedule,
     double? distanceKm,
     int? score,
+    SuitabilityAssessment? assessment,
     @Default([]) List<String> advantages,
     @Default([]) List<String> drawbacks,
   }) = _CandidateLocation;
@@ -441,4 +458,111 @@ abstract class ObserverWorkspace with _$ObserverWorkspace {
   }) = _ObserverWorkspace;
   factory ObserverWorkspace.fromJson(Map<String, dynamic> json) =>
       _$ObserverWorkspaceFromJson(json);
+}
+
+@freezed
+abstract class ObservationWindow with _$ObservationWindow {
+  const factory ObservationWindow({
+    required DateTime start,
+    required DateTime end,
+  }) = _ObservationWindow;
+  factory ObservationWindow.fromJson(Map<String, dynamic> json) =>
+      _$ObservationWindowFromJson(json);
+}
+
+@freezed
+abstract class ForecastReading with _$ForecastReading {
+  const factory ForecastReading({
+    required String label,
+    String? value,
+    String? interpretation,
+    required String impact,
+  }) = _ForecastReading;
+  factory ForecastReading.fromJson(Map<String, dynamic> json) =>
+      _$ForecastReadingFromJson(json);
+}
+
+@freezed
+abstract class HourlyConditions with _$HourlyConditions {
+  const factory HourlyConditions({
+    required DateTime time,
+    int? cloudPercent,
+    int? suitability,
+  }) = _HourlyConditions;
+  factory HourlyConditions.fromJson(Map<String, dynamic> json) =>
+      _$HourlyConditionsFromJson(json);
+}
+
+@freezed
+abstract class ObservationForecast with _$ObservationForecast {
+  const factory ObservationForecast({
+    required Coordinates point,
+    required DataSource source,
+    DateTime? issuedAt,
+    String? provenance,
+    String? summary,
+    String? moonPhase,
+    int? overall,
+    int? atmosphere,
+    ObservationWindow? darkness,
+    ObservationWindow? recommended,
+    @Default([]) List<ForecastReading> readings,
+    @Default([]) List<HourlyConditions> hours,
+  }) = _ObservationForecast;
+  factory ObservationForecast.fromJson(Map<String, dynamic> json) =>
+      _$ObservationForecastFromJson(json);
+}
+
+@freezed
+abstract class SuitabilityFactor with _$SuitabilityFactor {
+  const factory SuitabilityFactor({
+    required String label,
+    int? score,
+    required String evidence,
+  }) = _SuitabilityFactor;
+  factory SuitabilityFactor.fromJson(Map<String, dynamic> json) =>
+      _$SuitabilityFactorFromJson(json);
+}
+
+@freezed
+abstract class SuitabilityAssessment with _$SuitabilityAssessment {
+  const factory SuitabilityAssessment({
+    required AssessmentStatus status,
+    required String summary,
+    @Default(DataSource.demo) DataSource source,
+    int? overall,
+    @Default([]) List<SuitabilityFactor> factors,
+    @Default([]) List<HourlyConditions> hours,
+    @Default([]) List<String> affectedTargetIds,
+    @Default([]) List<String> alternatives,
+    ObservationWindow? affectedWindow,
+    @Default(true) bool canUseSchedule,
+  }) = _SuitabilityAssessment;
+  factory SuitabilityAssessment.fromJson(Map<String, dynamic> json) =>
+      _$SuitabilityAssessmentFromJson(json);
+}
+
+@freezed
+abstract class EquipmentCatalogEntry with _$EquipmentCatalogEntry {
+  const factory EquipmentCatalogEntry({
+    required String id,
+    required String maker,
+    required String model,
+    required EquipmentKind kind,
+    required Map<String, String> specifications,
+    required String manufacturerUrl,
+  }) = _EquipmentCatalogEntry;
+  factory EquipmentCatalogEntry.fromJson(Map<String, dynamic> json) =>
+      _$EquipmentCatalogEntryFromJson(json);
+}
+
+@freezed
+abstract class TargetOutlook with _$TargetOutlook {
+  const factory TargetOutlook({
+    required String targetId,
+    int? observability,
+    ObservationWindow? window,
+  }) = _TargetOutlook;
+  factory TargetOutlook.fromJson(Map<String, dynamic> json) =>
+      _$TargetOutlookFromJson(json);
 }

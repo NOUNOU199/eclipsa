@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
 import '../../shared/models.dart';
+import '../../shared/availability.dart';
 import '../../shared/providers.dart';
 import '../ai_copilot/copilot.dart';
 import 'mission_steps.dart';
@@ -59,6 +60,8 @@ class _MissionPlannerState extends ConsumerState<MissionPlanner> {
   void edit(ObservationMission value) {
     if (busy) return;
     setState(() {
+      evaluationGeneration++;
+      recommendations = const AsyncLoading();
       mission = value.copyWith(
         selectedLocation: null,
         plan: null,
@@ -76,7 +79,14 @@ class _MissionPlannerState extends ConsumerState<MissionPlanner> {
 
   Future<void> _evaluate() async {
     final generation = ++evaluationGeneration;
-    setState(() => recommendations = const AsyncLoading());
+    setState(() {
+      recommendations = const AsyncLoading();
+      mission = mission.copyWith(
+        selectedLocation: null,
+        plan: null,
+        trip: null,
+      );
+    });
     final response = await AsyncValue.guard(
       () => ref.read(recommendationRepositoryProvider).recommend(mission),
     );
@@ -90,7 +100,7 @@ class _MissionPlannerState extends ConsumerState<MissionPlanner> {
     return value.name.trim().isNotEmpty &&
         value.origin != null &&
         value.minutes > 0 &&
-        value.minutes <= value.end.difference(value.start).inMinutes;
+        value.minutes <= value.availableMinutes;
   }
 
   Future<void> _next() async {
@@ -117,7 +127,9 @@ class _MissionPlannerState extends ConsumerState<MissionPlanner> {
     }
     if (step == 4) {
       final selected = mission.selectedLocation;
-      if (selected == null || selected.schedule.targets.isEmpty) {
+      if (selected == null ||
+          selected.schedule.targets.isEmpty ||
+          selected.assessment?.canUseSchedule == false) {
         showMessage(context, 'Select a location with an available schedule.');
         return;
       }
@@ -232,8 +244,9 @@ class _MissionPlannerState extends ConsumerState<MissionPlanner> {
     final stage = switch (step) {
       0 => RequirementFields(
         value: value,
-        update: (requirements) =>
-            edit(mission.copyWith(requirements: requirements)),
+        update: (requirements) => edit(
+          mission.copyWith(requirements: requirements(mission.requirements)),
+        ),
       ),
       1 => TargetFields(
         targets: mission.targets,
@@ -252,6 +265,7 @@ class _MissionPlannerState extends ConsumerState<MissionPlanner> {
         value: recommendations,
         selected: mission.selectedLocation,
         retry: _evaluate,
+        editStep: (index) => busy ? null : () => move(index),
         select: (location) {
           if (!busy) {
             setState(() {

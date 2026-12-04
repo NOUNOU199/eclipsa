@@ -11,6 +11,7 @@ import '../ai_copilot/copilot.dart';
 import 'explore_page.dart';
 import 'map_services.dart';
 import 'observation_map.dart';
+import '../weather/forecast_page.dart';
 
 String targetKindLabel(TargetKind kind) =>
     kind == TargetKind.cluster ? 'Star cluster' : namedEnum(kind);
@@ -120,6 +121,19 @@ class TargetDetails extends ConsumerWidget {
     if (target == null) {
       return const ExploreNotFound(title: 'Target unavailable');
     }
+    final point =
+        ref.watch(selectedPointProvider) ??
+        ref.watch<Coordinates>(initialCoordinatesProvider);
+    final query = forecastQuery(point);
+    final outlook = ref.watch(targetOutlookProvider(query));
+    final sample = outlook.asData?.value
+        .where((item) => item.targetId == id)
+        .firstOrNull;
+    final forecastSource = ref
+        .watch(observationForecastProvider(query))
+        .asData
+        ?.value
+        .source;
     return Scaffold(
       appBar: AppBar(
         title: Text(target.id),
@@ -172,15 +186,44 @@ class TargetDetails extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                StatusLabel(
-                  sourceLabel(
-                    target.visibility?.source ?? DataSource.unavailable,
+                Text(point.label),
+                const SizedBox(height: 6),
+                outlook.when(
+                  loading: () => const LoadingPanel(
+                    label: 'Checking this target’s outlook…',
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  target.visibility?.label ??
-                      'A visibility window is unavailable.',
+                  error: (error, _) => ErrorPanel(
+                    error,
+                    retry: () => ref.invalidate(targetOutlookProvider(query)),
+                  ),
+                  data: (_) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusLabel(
+                        sourceLabel(
+                          sample == null
+                              ? DataSource.unavailable
+                              : forecastSource ?? DataSource.demo,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Metric(
+                        'Observability',
+                        sample?.observability == null
+                            ? 'Unavailable'
+                            : '${sample!.observability}/100',
+                      ),
+                      const SizedBox(height: 6),
+                      Metric(
+                        'Visibility window',
+                        observingWindowLabel(context, sample?.window),
+                      ),
+                      if (sample != null && target.visibility != null) ...[
+                        const SizedBox(height: 6),
+                        Text(target.visibility!.label),
+                      ],
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -27,6 +27,16 @@ Generated Freezed and JSON code is tracked. Regenerate it after editing domain m
 dart run build_runner build
 ```
 
+## What changed in V2
+
+- Home follows the selected observation coordinates and shows tonight’s forecast, targets, nearby sites, active and upcoming missions, equipment status, observing history, and community activity.
+- Mission availability supports observing now, a fixed window, flexible hours, or an all-night window. Setup time reduces the available interval. A return deadline caps the plan, and road travel must be verified separately.
+- Target preferences include duration, priority and a must-see flag. Candidate assessment explains environmental conditions, missing data and schedule feasibility, and retains the preliminary schedule for comparison.
+- The equipment catalog pre-fills editable specifications from manufacturer sources. Custom gear and reusable setups remain available. [Celestron](https://www.celestron.com/products/nexstar-5se-computerized-telescope) · [Sony](https://www.sony.com/electronics/support/e-mount-body-ilce-7-series/ilce-7m3/specifications) · [Sky-Watcher](https://www.skywatcherusa.com/products/star-adventurer-pro-pack)
+- Site details use a map preview unless exact-location imagery is available. The astronomical weather view includes an hourly chart, issue time and provenance, and explanations of each reading’s effect on observing.
+
+The new `ObservationForecastRepository` serves hourly data, target outlook and nearby sites. The bundled equipment catalog implements `EquipmentCatalogRepository`. Integrate the corresponding service adapters through Riverpod. Geographic access, elevation, horizon clearance, compatibility scores, real visibility and atmospheric forecasts require authoritative sources. The demo uses an explicit evening fixture for known sites. Arbitrary coordinates preserve full precision and show unavailable local measurements.
+
 ## Try the observation workflow
 
 1. Open **Explore**, select any point on the map, and choose **Create mission here**. To see the alternative-location demo, use the **Algiers** marker as your origin.

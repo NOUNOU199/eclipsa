@@ -154,13 +154,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           Panel(
             padding: EdgeInsets.zero,
             child: ListTile(
-              title: const Text('AstroGaze 1.0'),
+              title: const Text('AstroGaze 2.0'),
               subtitle: const Text('Frontend demo · Licenses and credits'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => showAboutDialog(
                 context: context,
                 applicationName: 'AstroGaze',
-                applicationVersion: '1.0.0',
+                applicationVersion: '2.0.0',
                 applicationIcon: const Icon(Icons.blur_circular, size: 38),
                 children: [
                   const Text(

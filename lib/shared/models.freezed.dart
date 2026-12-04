@@ -843,7 +843,7 @@ $UserCopyWith<$Res> get user {
 /// @nodoc
 mixin _$Equipment {
 
- String get id; String get name; EquipmentKind get kind; bool get optional;
+ String get id; String get name; EquipmentKind get kind; bool get optional; String? get catalogId; Map<String, String> get specifications;
 /// Create a copy of Equipment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -856,16 +856,16 @@ $EquipmentCopyWith<Equipment> get copyWith => _$EquipmentCopyWithImpl<Equipment>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Equipment&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.optional, optional) || other.optional == optional));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Equipment&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.optional, optional) || other.optional == optional)&&(identical(other.catalogId, catalogId) || other.catalogId == catalogId)&&const DeepCollectionEquality().equals(other.specifications, specifications));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,kind,optional);
+int get hashCode => Object.hash(runtimeType,id,name,kind,optional,catalogId,const DeepCollectionEquality().hash(specifications));
 
 @override
 String toString() {
-  return 'Equipment(id: $id, name: $name, kind: $kind, optional: $optional)';
+  return 'Equipment(id: $id, name: $name, kind: $kind, optional: $optional, catalogId: $catalogId, specifications: $specifications)';
 }
 
 
@@ -876,7 +876,7 @@ abstract mixin class $EquipmentCopyWith<$Res>  {
   factory $EquipmentCopyWith(Equipment value, $Res Function(Equipment) _then) = _$EquipmentCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, EquipmentKind kind, bool optional
+ String id, String name, EquipmentKind kind, bool optional, String? catalogId, Map<String, String> specifications
 });
 
 
@@ -893,13 +893,15 @@ class _$EquipmentCopyWithImpl<$Res>
 
 /// Create a copy of Equipment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? kind = null,Object? optional = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? kind = null,Object? optional = null,Object? catalogId = freezed,Object? specifications = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as EquipmentKind,optional: null == optional ? _self.optional : optional // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,catalogId: freezed == catalogId ? _self.catalogId : catalogId // ignore: cast_nullable_to_non_nullable
+as String?,specifications: null == specifications ? _self.specifications : specifications // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,
   ));
 }
 
@@ -984,10 +986,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  EquipmentKind kind,  bool optional)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  EquipmentKind kind,  bool optional,  String? catalogId,  Map<String, String> specifications)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Equipment() when $default != null:
-return $default(_that.id,_that.name,_that.kind,_that.optional);case _:
+return $default(_that.id,_that.name,_that.kind,_that.optional,_that.catalogId,_that.specifications);case _:
   return orElse();
 
 }
@@ -1005,10 +1007,10 @@ return $default(_that.id,_that.name,_that.kind,_that.optional);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  EquipmentKind kind,  bool optional)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  EquipmentKind kind,  bool optional,  String? catalogId,  Map<String, String> specifications)  $default,) {final _that = this;
 switch (_that) {
 case _Equipment():
-return $default(_that.id,_that.name,_that.kind,_that.optional);case _:
+return $default(_that.id,_that.name,_that.kind,_that.optional,_that.catalogId,_that.specifications);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1025,10 +1027,10 @@ return $default(_that.id,_that.name,_that.kind,_that.optional);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  EquipmentKind kind,  bool optional)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  EquipmentKind kind,  bool optional,  String? catalogId,  Map<String, String> specifications)?  $default,) {final _that = this;
 switch (_that) {
 case _Equipment() when $default != null:
-return $default(_that.id,_that.name,_that.kind,_that.optional);case _:
+return $default(_that.id,_that.name,_that.kind,_that.optional,_that.catalogId,_that.specifications);case _:
   return null;
 
 }
@@ -1040,13 +1042,21 @@ return $default(_that.id,_that.name,_that.kind,_that.optional);case _:
 @JsonSerializable()
 
 class _Equipment implements Equipment {
-  const _Equipment({required this.id, required this.name, required this.kind, this.optional = false});
+  const _Equipment({required this.id, required this.name, required this.kind, this.optional = false, this.catalogId, final  Map<String, String> specifications = const {}}): _specifications = specifications;
   factory _Equipment.fromJson(Map<String, dynamic> json) => _$EquipmentFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override final  EquipmentKind kind;
 @override@JsonKey() final  bool optional;
+@override final  String? catalogId;
+ final  Map<String, String> _specifications;
+@override@JsonKey() Map<String, String> get specifications {
+  if (_specifications is EqualUnmodifiableMapView) return _specifications;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_specifications);
+}
+
 
 /// Create a copy of Equipment
 /// with the given fields replaced by the non-null parameter values.
@@ -1061,16 +1071,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Equipment&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.optional, optional) || other.optional == optional));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Equipment&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.optional, optional) || other.optional == optional)&&(identical(other.catalogId, catalogId) || other.catalogId == catalogId)&&const DeepCollectionEquality().equals(other._specifications, _specifications));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,kind,optional);
+int get hashCode => Object.hash(runtimeType,id,name,kind,optional,catalogId,const DeepCollectionEquality().hash(_specifications));
 
 @override
 String toString() {
-  return 'Equipment(id: $id, name: $name, kind: $kind, optional: $optional)';
+  return 'Equipment(id: $id, name: $name, kind: $kind, optional: $optional, catalogId: $catalogId, specifications: $specifications)';
 }
 
 
@@ -1081,7 +1091,7 @@ abstract mixin class _$EquipmentCopyWith<$Res> implements $EquipmentCopyWith<$Re
   factory _$EquipmentCopyWith(_Equipment value, $Res Function(_Equipment) _then) = __$EquipmentCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, EquipmentKind kind, bool optional
+ String id, String name, EquipmentKind kind, bool optional, String? catalogId, Map<String, String> specifications
 });
 
 
@@ -1098,13 +1108,15 @@ class __$EquipmentCopyWithImpl<$Res>
 
 /// Create a copy of Equipment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? kind = null,Object? optional = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? kind = null,Object? optional = null,Object? catalogId = freezed,Object? specifications = null,}) {
   return _then(_Equipment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as EquipmentKind,optional: null == optional ? _self.optional : optional // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,catalogId: freezed == catalogId ? _self.catalogId : catalogId // ignore: cast_nullable_to_non_nullable
+as String?,specifications: null == specifications ? _self._specifications : specifications // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,
   ));
 }
 
@@ -1982,7 +1994,7 @@ $AstronomicalVisibilityCopyWith<$Res>? get visibility {
 /// @nodoc
 mixin _$TargetRequest {
 
- String get targetId; Priority get priority; int get minutes; String get preferences;
+ String get targetId; Priority get priority; int get minutes; String get preferences; bool get mustSee;
 /// Create a copy of TargetRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1995,16 +2007,16 @@ $TargetRequestCopyWith<TargetRequest> get copyWith => _$TargetRequestCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TargetRequest&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.preferences, preferences) || other.preferences == preferences));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TargetRequest&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.preferences, preferences) || other.preferences == preferences)&&(identical(other.mustSee, mustSee) || other.mustSee == mustSee));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,targetId,priority,minutes,preferences);
+int get hashCode => Object.hash(runtimeType,targetId,priority,minutes,preferences,mustSee);
 
 @override
 String toString() {
-  return 'TargetRequest(targetId: $targetId, priority: $priority, minutes: $minutes, preferences: $preferences)';
+  return 'TargetRequest(targetId: $targetId, priority: $priority, minutes: $minutes, preferences: $preferences, mustSee: $mustSee)';
 }
 
 
@@ -2015,7 +2027,7 @@ abstract mixin class $TargetRequestCopyWith<$Res>  {
   factory $TargetRequestCopyWith(TargetRequest value, $Res Function(TargetRequest) _then) = _$TargetRequestCopyWithImpl;
 @useResult
 $Res call({
- String targetId, Priority priority, int minutes, String preferences
+ String targetId, Priority priority, int minutes, String preferences, bool mustSee
 });
 
 
@@ -2032,13 +2044,14 @@ class _$TargetRequestCopyWithImpl<$Res>
 
 /// Create a copy of TargetRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? targetId = null,Object? priority = null,Object? minutes = null,Object? preferences = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? targetId = null,Object? priority = null,Object? minutes = null,Object? preferences = null,Object? mustSee = null,}) {
   return _then(_self.copyWith(
 targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
 as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as Priority,minutes: null == minutes ? _self.minutes : minutes // ignore: cast_nullable_to_non_nullable
 as int,preferences: null == preferences ? _self.preferences : preferences // ignore: cast_nullable_to_non_nullable
-as String,
+as String,mustSee: null == mustSee ? _self.mustSee : mustSee // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -2123,10 +2136,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetId,  Priority priority,  int minutes,  String preferences)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetId,  Priority priority,  int minutes,  String preferences,  bool mustSee)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TargetRequest() when $default != null:
-return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences);case _:
+return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences,_that.mustSee);case _:
   return orElse();
 
 }
@@ -2144,10 +2157,10 @@ return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetId,  Priority priority,  int minutes,  String preferences)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetId,  Priority priority,  int minutes,  String preferences,  bool mustSee)  $default,) {final _that = this;
 switch (_that) {
 case _TargetRequest():
-return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences);case _:
+return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences,_that.mustSee);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2164,10 +2177,10 @@ return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetId,  Priority priority,  int minutes,  String preferences)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetId,  Priority priority,  int minutes,  String preferences,  bool mustSee)?  $default,) {final _that = this;
 switch (_that) {
 case _TargetRequest() when $default != null:
-return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences);case _:
+return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences,_that.mustSee);case _:
   return null;
 
 }
@@ -2179,13 +2192,14 @@ return $default(_that.targetId,_that.priority,_that.minutes,_that.preferences);c
 @JsonSerializable()
 
 class _TargetRequest implements TargetRequest {
-  const _TargetRequest({required this.targetId, this.priority = Priority.medium, this.minutes = 20, this.preferences = ''});
+  const _TargetRequest({required this.targetId, this.priority = Priority.medium, this.minutes = 20, this.preferences = '', this.mustSee = false});
   factory _TargetRequest.fromJson(Map<String, dynamic> json) => _$TargetRequestFromJson(json);
 
 @override final  String targetId;
 @override@JsonKey() final  Priority priority;
 @override@JsonKey() final  int minutes;
 @override@JsonKey() final  String preferences;
+@override@JsonKey() final  bool mustSee;
 
 /// Create a copy of TargetRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -2200,16 +2214,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TargetRequest&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.preferences, preferences) || other.preferences == preferences));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TargetRequest&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.preferences, preferences) || other.preferences == preferences)&&(identical(other.mustSee, mustSee) || other.mustSee == mustSee));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,targetId,priority,minutes,preferences);
+int get hashCode => Object.hash(runtimeType,targetId,priority,minutes,preferences,mustSee);
 
 @override
 String toString() {
-  return 'TargetRequest(targetId: $targetId, priority: $priority, minutes: $minutes, preferences: $preferences)';
+  return 'TargetRequest(targetId: $targetId, priority: $priority, minutes: $minutes, preferences: $preferences, mustSee: $mustSee)';
 }
 
 
@@ -2220,7 +2234,7 @@ abstract mixin class _$TargetRequestCopyWith<$Res> implements $TargetRequestCopy
   factory _$TargetRequestCopyWith(_TargetRequest value, $Res Function(_TargetRequest) _then) = __$TargetRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String targetId, Priority priority, int minutes, String preferences
+ String targetId, Priority priority, int minutes, String preferences, bool mustSee
 });
 
 
@@ -2237,13 +2251,14 @@ class __$TargetRequestCopyWithImpl<$Res>
 
 /// Create a copy of TargetRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? targetId = null,Object? priority = null,Object? minutes = null,Object? preferences = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? targetId = null,Object? priority = null,Object? minutes = null,Object? preferences = null,Object? mustSee = null,}) {
   return _then(_TargetRequest(
 targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
 as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as Priority,minutes: null == minutes ? _self.minutes : minutes // ignore: cast_nullable_to_non_nullable
 as int,preferences: null == preferences ? _self.preferences : preferences // ignore: cast_nullable_to_non_nullable
-as String,
+as String,mustSee: null == mustSee ? _self.mustSee : mustSee // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -2254,7 +2269,7 @@ as String,
 /// @nodoc
 mixin _$ObservationRequirements {
 
- String get name; DateTime get start; DateTime get end; int get minutes; ObservationMode get mode; Coordinates? get origin; LocationMode get locationMode; double? get maxTravelKm; String get skyPreferences; String get accessibility; String get equipmentRestrictions;
+ String get name; DateTime get start; DateTime get end; int get minutes; AvailabilityMode get availability; int get setupMinutes; DateTime? get returnDeadline; ObservationMode get mode; Coordinates? get origin; LocationMode get locationMode; double? get maxTravelKm; String get skyPreferences; String get accessibility; String get equipmentRestrictions;
 /// Create a copy of ObservationRequirements
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2267,16 +2282,16 @@ $ObservationRequirementsCopyWith<ObservationRequirements> get copyWith => _$Obse
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservationRequirements&&(identical(other.name, name) || other.name == name)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.locationMode, locationMode) || other.locationMode == locationMode)&&(identical(other.maxTravelKm, maxTravelKm) || other.maxTravelKm == maxTravelKm)&&(identical(other.skyPreferences, skyPreferences) || other.skyPreferences == skyPreferences)&&(identical(other.accessibility, accessibility) || other.accessibility == accessibility)&&(identical(other.equipmentRestrictions, equipmentRestrictions) || other.equipmentRestrictions == equipmentRestrictions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservationRequirements&&(identical(other.name, name) || other.name == name)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.availability, availability) || other.availability == availability)&&(identical(other.setupMinutes, setupMinutes) || other.setupMinutes == setupMinutes)&&(identical(other.returnDeadline, returnDeadline) || other.returnDeadline == returnDeadline)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.locationMode, locationMode) || other.locationMode == locationMode)&&(identical(other.maxTravelKm, maxTravelKm) || other.maxTravelKm == maxTravelKm)&&(identical(other.skyPreferences, skyPreferences) || other.skyPreferences == skyPreferences)&&(identical(other.accessibility, accessibility) || other.accessibility == accessibility)&&(identical(other.equipmentRestrictions, equipmentRestrictions) || other.equipmentRestrictions == equipmentRestrictions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,start,end,minutes,mode,origin,locationMode,maxTravelKm,skyPreferences,accessibility,equipmentRestrictions);
+int get hashCode => Object.hash(runtimeType,name,start,end,minutes,availability,setupMinutes,returnDeadline,mode,origin,locationMode,maxTravelKm,skyPreferences,accessibility,equipmentRestrictions);
 
 @override
 String toString() {
-  return 'ObservationRequirements(name: $name, start: $start, end: $end, minutes: $minutes, mode: $mode, origin: $origin, locationMode: $locationMode, maxTravelKm: $maxTravelKm, skyPreferences: $skyPreferences, accessibility: $accessibility, equipmentRestrictions: $equipmentRestrictions)';
+  return 'ObservationRequirements(name: $name, start: $start, end: $end, minutes: $minutes, availability: $availability, setupMinutes: $setupMinutes, returnDeadline: $returnDeadline, mode: $mode, origin: $origin, locationMode: $locationMode, maxTravelKm: $maxTravelKm, skyPreferences: $skyPreferences, accessibility: $accessibility, equipmentRestrictions: $equipmentRestrictions)';
 }
 
 
@@ -2287,7 +2302,7 @@ abstract mixin class $ObservationRequirementsCopyWith<$Res>  {
   factory $ObservationRequirementsCopyWith(ObservationRequirements value, $Res Function(ObservationRequirements) _then) = _$ObservationRequirementsCopyWithImpl;
 @useResult
 $Res call({
- String name, DateTime start, DateTime end, int minutes, ObservationMode mode, Coordinates? origin, LocationMode locationMode, double? maxTravelKm, String skyPreferences, String accessibility, String equipmentRestrictions
+ String name, DateTime start, DateTime end, int minutes, AvailabilityMode availability, int setupMinutes, DateTime? returnDeadline, ObservationMode mode, Coordinates? origin, LocationMode locationMode, double? maxTravelKm, String skyPreferences, String accessibility, String equipmentRestrictions
 });
 
 
@@ -2304,13 +2319,16 @@ class _$ObservationRequirementsCopyWithImpl<$Res>
 
 /// Create a copy of ObservationRequirements
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? start = null,Object? end = null,Object? minutes = null,Object? mode = null,Object? origin = freezed,Object? locationMode = null,Object? maxTravelKm = freezed,Object? skyPreferences = null,Object? accessibility = null,Object? equipmentRestrictions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? start = null,Object? end = null,Object? minutes = null,Object? availability = null,Object? setupMinutes = null,Object? returnDeadline = freezed,Object? mode = null,Object? origin = freezed,Object? locationMode = null,Object? maxTravelKm = freezed,Object? skyPreferences = null,Object? accessibility = null,Object? equipmentRestrictions = null,}) {
   return _then(_self.copyWith(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
 as DateTime,minutes: null == minutes ? _self.minutes : minutes // ignore: cast_nullable_to_non_nullable
-as int,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as int,availability: null == availability ? _self.availability : availability // ignore: cast_nullable_to_non_nullable
+as AvailabilityMode,setupMinutes: null == setupMinutes ? _self.setupMinutes : setupMinutes // ignore: cast_nullable_to_non_nullable
+as int,returnDeadline: freezed == returnDeadline ? _self.returnDeadline : returnDeadline // ignore: cast_nullable_to_non_nullable
+as DateTime?,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as ObservationMode,origin: freezed == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
 as Coordinates?,locationMode: null == locationMode ? _self.locationMode : locationMode // ignore: cast_nullable_to_non_nullable
 as LocationMode,maxTravelKm: freezed == maxTravelKm ? _self.maxTravelKm : maxTravelKm // ignore: cast_nullable_to_non_nullable
@@ -2414,10 +2432,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  DateTime start,  DateTime end,  int minutes,  ObservationMode mode,  Coordinates? origin,  LocationMode locationMode,  double? maxTravelKm,  String skyPreferences,  String accessibility,  String equipmentRestrictions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  DateTime start,  DateTime end,  int minutes,  AvailabilityMode availability,  int setupMinutes,  DateTime? returnDeadline,  ObservationMode mode,  Coordinates? origin,  LocationMode locationMode,  double? maxTravelKm,  String skyPreferences,  String accessibility,  String equipmentRestrictions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ObservationRequirements() when $default != null:
-return $default(_that.name,_that.start,_that.end,_that.minutes,_that.mode,_that.origin,_that.locationMode,_that.maxTravelKm,_that.skyPreferences,_that.accessibility,_that.equipmentRestrictions);case _:
+return $default(_that.name,_that.start,_that.end,_that.minutes,_that.availability,_that.setupMinutes,_that.returnDeadline,_that.mode,_that.origin,_that.locationMode,_that.maxTravelKm,_that.skyPreferences,_that.accessibility,_that.equipmentRestrictions);case _:
   return orElse();
 
 }
@@ -2435,10 +2453,10 @@ return $default(_that.name,_that.start,_that.end,_that.minutes,_that.mode,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  DateTime start,  DateTime end,  int minutes,  ObservationMode mode,  Coordinates? origin,  LocationMode locationMode,  double? maxTravelKm,  String skyPreferences,  String accessibility,  String equipmentRestrictions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  DateTime start,  DateTime end,  int minutes,  AvailabilityMode availability,  int setupMinutes,  DateTime? returnDeadline,  ObservationMode mode,  Coordinates? origin,  LocationMode locationMode,  double? maxTravelKm,  String skyPreferences,  String accessibility,  String equipmentRestrictions)  $default,) {final _that = this;
 switch (_that) {
 case _ObservationRequirements():
-return $default(_that.name,_that.start,_that.end,_that.minutes,_that.mode,_that.origin,_that.locationMode,_that.maxTravelKm,_that.skyPreferences,_that.accessibility,_that.equipmentRestrictions);case _:
+return $default(_that.name,_that.start,_that.end,_that.minutes,_that.availability,_that.setupMinutes,_that.returnDeadline,_that.mode,_that.origin,_that.locationMode,_that.maxTravelKm,_that.skyPreferences,_that.accessibility,_that.equipmentRestrictions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2455,10 +2473,10 @@ return $default(_that.name,_that.start,_that.end,_that.minutes,_that.mode,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  DateTime start,  DateTime end,  int minutes,  ObservationMode mode,  Coordinates? origin,  LocationMode locationMode,  double? maxTravelKm,  String skyPreferences,  String accessibility,  String equipmentRestrictions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  DateTime start,  DateTime end,  int minutes,  AvailabilityMode availability,  int setupMinutes,  DateTime? returnDeadline,  ObservationMode mode,  Coordinates? origin,  LocationMode locationMode,  double? maxTravelKm,  String skyPreferences,  String accessibility,  String equipmentRestrictions)?  $default,) {final _that = this;
 switch (_that) {
 case _ObservationRequirements() when $default != null:
-return $default(_that.name,_that.start,_that.end,_that.minutes,_that.mode,_that.origin,_that.locationMode,_that.maxTravelKm,_that.skyPreferences,_that.accessibility,_that.equipmentRestrictions);case _:
+return $default(_that.name,_that.start,_that.end,_that.minutes,_that.availability,_that.setupMinutes,_that.returnDeadline,_that.mode,_that.origin,_that.locationMode,_that.maxTravelKm,_that.skyPreferences,_that.accessibility,_that.equipmentRestrictions);case _:
   return null;
 
 }
@@ -2470,13 +2488,16 @@ return $default(_that.name,_that.start,_that.end,_that.minutes,_that.mode,_that.
 @JsonSerializable()
 
 class _ObservationRequirements implements ObservationRequirements {
-  const _ObservationRequirements({this.name = '', required this.start, required this.end, this.minutes = 120, this.mode = ObservationMode.visual, this.origin, this.locationMode = LocationMode.exact, this.maxTravelKm, this.skyPreferences = '', this.accessibility = '', this.equipmentRestrictions = ''});
+  const _ObservationRequirements({this.name = '', required this.start, required this.end, this.minutes = 120, this.availability = AvailabilityMode.fixed, this.setupMinutes = 0, this.returnDeadline, this.mode = ObservationMode.visual, this.origin, this.locationMode = LocationMode.exact, this.maxTravelKm, this.skyPreferences = '', this.accessibility = '', this.equipmentRestrictions = ''});
   factory _ObservationRequirements.fromJson(Map<String, dynamic> json) => _$ObservationRequirementsFromJson(json);
 
 @override@JsonKey() final  String name;
 @override final  DateTime start;
 @override final  DateTime end;
 @override@JsonKey() final  int minutes;
+@override@JsonKey() final  AvailabilityMode availability;
+@override@JsonKey() final  int setupMinutes;
+@override final  DateTime? returnDeadline;
 @override@JsonKey() final  ObservationMode mode;
 @override final  Coordinates? origin;
 @override@JsonKey() final  LocationMode locationMode;
@@ -2498,16 +2519,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservationRequirements&&(identical(other.name, name) || other.name == name)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.locationMode, locationMode) || other.locationMode == locationMode)&&(identical(other.maxTravelKm, maxTravelKm) || other.maxTravelKm == maxTravelKm)&&(identical(other.skyPreferences, skyPreferences) || other.skyPreferences == skyPreferences)&&(identical(other.accessibility, accessibility) || other.accessibility == accessibility)&&(identical(other.equipmentRestrictions, equipmentRestrictions) || other.equipmentRestrictions == equipmentRestrictions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservationRequirements&&(identical(other.name, name) || other.name == name)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.minutes, minutes) || other.minutes == minutes)&&(identical(other.availability, availability) || other.availability == availability)&&(identical(other.setupMinutes, setupMinutes) || other.setupMinutes == setupMinutes)&&(identical(other.returnDeadline, returnDeadline) || other.returnDeadline == returnDeadline)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.origin, origin) || other.origin == origin)&&(identical(other.locationMode, locationMode) || other.locationMode == locationMode)&&(identical(other.maxTravelKm, maxTravelKm) || other.maxTravelKm == maxTravelKm)&&(identical(other.skyPreferences, skyPreferences) || other.skyPreferences == skyPreferences)&&(identical(other.accessibility, accessibility) || other.accessibility == accessibility)&&(identical(other.equipmentRestrictions, equipmentRestrictions) || other.equipmentRestrictions == equipmentRestrictions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,start,end,minutes,mode,origin,locationMode,maxTravelKm,skyPreferences,accessibility,equipmentRestrictions);
+int get hashCode => Object.hash(runtimeType,name,start,end,minutes,availability,setupMinutes,returnDeadline,mode,origin,locationMode,maxTravelKm,skyPreferences,accessibility,equipmentRestrictions);
 
 @override
 String toString() {
-  return 'ObservationRequirements(name: $name, start: $start, end: $end, minutes: $minutes, mode: $mode, origin: $origin, locationMode: $locationMode, maxTravelKm: $maxTravelKm, skyPreferences: $skyPreferences, accessibility: $accessibility, equipmentRestrictions: $equipmentRestrictions)';
+  return 'ObservationRequirements(name: $name, start: $start, end: $end, minutes: $minutes, availability: $availability, setupMinutes: $setupMinutes, returnDeadline: $returnDeadline, mode: $mode, origin: $origin, locationMode: $locationMode, maxTravelKm: $maxTravelKm, skyPreferences: $skyPreferences, accessibility: $accessibility, equipmentRestrictions: $equipmentRestrictions)';
 }
 
 
@@ -2518,7 +2539,7 @@ abstract mixin class _$ObservationRequirementsCopyWith<$Res> implements $Observa
   factory _$ObservationRequirementsCopyWith(_ObservationRequirements value, $Res Function(_ObservationRequirements) _then) = __$ObservationRequirementsCopyWithImpl;
 @override @useResult
 $Res call({
- String name, DateTime start, DateTime end, int minutes, ObservationMode mode, Coordinates? origin, LocationMode locationMode, double? maxTravelKm, String skyPreferences, String accessibility, String equipmentRestrictions
+ String name, DateTime start, DateTime end, int minutes, AvailabilityMode availability, int setupMinutes, DateTime? returnDeadline, ObservationMode mode, Coordinates? origin, LocationMode locationMode, double? maxTravelKm, String skyPreferences, String accessibility, String equipmentRestrictions
 });
 
 
@@ -2535,13 +2556,16 @@ class __$ObservationRequirementsCopyWithImpl<$Res>
 
 /// Create a copy of ObservationRequirements
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? start = null,Object? end = null,Object? minutes = null,Object? mode = null,Object? origin = freezed,Object? locationMode = null,Object? maxTravelKm = freezed,Object? skyPreferences = null,Object? accessibility = null,Object? equipmentRestrictions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? start = null,Object? end = null,Object? minutes = null,Object? availability = null,Object? setupMinutes = null,Object? returnDeadline = freezed,Object? mode = null,Object? origin = freezed,Object? locationMode = null,Object? maxTravelKm = freezed,Object? skyPreferences = null,Object? accessibility = null,Object? equipmentRestrictions = null,}) {
   return _then(_ObservationRequirements(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
 as DateTime,minutes: null == minutes ? _self.minutes : minutes // ignore: cast_nullable_to_non_nullable
-as int,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as int,availability: null == availability ? _self.availability : availability // ignore: cast_nullable_to_non_nullable
+as AvailabilityMode,setupMinutes: null == setupMinutes ? _self.setupMinutes : setupMinutes // ignore: cast_nullable_to_non_nullable
+as int,returnDeadline: freezed == returnDeadline ? _self.returnDeadline : returnDeadline // ignore: cast_nullable_to_non_nullable
+as DateTime?,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as ObservationMode,origin: freezed == origin ? _self.origin : origin // ignore: cast_nullable_to_non_nullable
 as Coordinates?,locationMode: null == locationMode ? _self.locationMode : locationMode // ignore: cast_nullable_to_non_nullable
 as LocationMode,maxTravelKm: freezed == maxTravelKm ? _self.maxTravelKm : maxTravelKm // ignore: cast_nullable_to_non_nullable
@@ -2571,7 +2595,7 @@ $CoordinatesCopyWith<$Res>? get origin {
 /// @nodoc
 mixin _$ObservationLocation {
 
- Coordinates get coordinates; String? get name; double? get elevationMeters; String? get terrain;
+ Coordinates get coordinates; String? get name; double? get elevationMeters; String? get terrain; String? get access; String? get horizon; String? get photo;
 /// Create a copy of ObservationLocation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2584,16 +2608,16 @@ $ObservationLocationCopyWith<ObservationLocation> get copyWith => _$ObservationL
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservationLocation&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.name, name) || other.name == name)&&(identical(other.elevationMeters, elevationMeters) || other.elevationMeters == elevationMeters)&&(identical(other.terrain, terrain) || other.terrain == terrain));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservationLocation&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.name, name) || other.name == name)&&(identical(other.elevationMeters, elevationMeters) || other.elevationMeters == elevationMeters)&&(identical(other.terrain, terrain) || other.terrain == terrain)&&(identical(other.access, access) || other.access == access)&&(identical(other.horizon, horizon) || other.horizon == horizon)&&(identical(other.photo, photo) || other.photo == photo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,coordinates,name,elevationMeters,terrain);
+int get hashCode => Object.hash(runtimeType,coordinates,name,elevationMeters,terrain,access,horizon,photo);
 
 @override
 String toString() {
-  return 'ObservationLocation(coordinates: $coordinates, name: $name, elevationMeters: $elevationMeters, terrain: $terrain)';
+  return 'ObservationLocation(coordinates: $coordinates, name: $name, elevationMeters: $elevationMeters, terrain: $terrain, access: $access, horizon: $horizon, photo: $photo)';
 }
 
 
@@ -2604,7 +2628,7 @@ abstract mixin class $ObservationLocationCopyWith<$Res>  {
   factory $ObservationLocationCopyWith(ObservationLocation value, $Res Function(ObservationLocation) _then) = _$ObservationLocationCopyWithImpl;
 @useResult
 $Res call({
- Coordinates coordinates, String? name, double? elevationMeters, String? terrain
+ Coordinates coordinates, String? name, double? elevationMeters, String? terrain, String? access, String? horizon, String? photo
 });
 
 
@@ -2621,12 +2645,15 @@ class _$ObservationLocationCopyWithImpl<$Res>
 
 /// Create a copy of ObservationLocation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? coordinates = null,Object? name = freezed,Object? elevationMeters = freezed,Object? terrain = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? coordinates = null,Object? name = freezed,Object? elevationMeters = freezed,Object? terrain = freezed,Object? access = freezed,Object? horizon = freezed,Object? photo = freezed,}) {
   return _then(_self.copyWith(
 coordinates: null == coordinates ? _self.coordinates : coordinates // ignore: cast_nullable_to_non_nullable
 as Coordinates,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,elevationMeters: freezed == elevationMeters ? _self.elevationMeters : elevationMeters // ignore: cast_nullable_to_non_nullable
 as double?,terrain: freezed == terrain ? _self.terrain : terrain // ignore: cast_nullable_to_non_nullable
+as String?,access: freezed == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
+as String?,horizon: freezed == horizon ? _self.horizon : horizon // ignore: cast_nullable_to_non_nullable
+as String?,photo: freezed == photo ? _self.photo : photo // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -2721,10 +2748,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Coordinates coordinates,  String? name,  double? elevationMeters,  String? terrain)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Coordinates coordinates,  String? name,  double? elevationMeters,  String? terrain,  String? access,  String? horizon,  String? photo)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ObservationLocation() when $default != null:
-return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain);case _:
+return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain,_that.access,_that.horizon,_that.photo);case _:
   return orElse();
 
 }
@@ -2742,10 +2769,10 @@ return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Coordinates coordinates,  String? name,  double? elevationMeters,  String? terrain)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Coordinates coordinates,  String? name,  double? elevationMeters,  String? terrain,  String? access,  String? horizon,  String? photo)  $default,) {final _that = this;
 switch (_that) {
 case _ObservationLocation():
-return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain);case _:
+return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain,_that.access,_that.horizon,_that.photo);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2762,10 +2789,10 @@ return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Coordinates coordinates,  String? name,  double? elevationMeters,  String? terrain)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Coordinates coordinates,  String? name,  double? elevationMeters,  String? terrain,  String? access,  String? horizon,  String? photo)?  $default,) {final _that = this;
 switch (_that) {
 case _ObservationLocation() when $default != null:
-return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain);case _:
+return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain,_that.access,_that.horizon,_that.photo);case _:
   return null;
 
 }
@@ -2777,13 +2804,16 @@ return $default(_that.coordinates,_that.name,_that.elevationMeters,_that.terrain
 @JsonSerializable()
 
 class _ObservationLocation implements ObservationLocation {
-  const _ObservationLocation({required this.coordinates, this.name, this.elevationMeters, this.terrain});
+  const _ObservationLocation({required this.coordinates, this.name, this.elevationMeters, this.terrain, this.access, this.horizon, this.photo});
   factory _ObservationLocation.fromJson(Map<String, dynamic> json) => _$ObservationLocationFromJson(json);
 
 @override final  Coordinates coordinates;
 @override final  String? name;
 @override final  double? elevationMeters;
 @override final  String? terrain;
+@override final  String? access;
+@override final  String? horizon;
+@override final  String? photo;
 
 /// Create a copy of ObservationLocation
 /// with the given fields replaced by the non-null parameter values.
@@ -2798,16 +2828,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservationLocation&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.name, name) || other.name == name)&&(identical(other.elevationMeters, elevationMeters) || other.elevationMeters == elevationMeters)&&(identical(other.terrain, terrain) || other.terrain == terrain));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservationLocation&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.name, name) || other.name == name)&&(identical(other.elevationMeters, elevationMeters) || other.elevationMeters == elevationMeters)&&(identical(other.terrain, terrain) || other.terrain == terrain)&&(identical(other.access, access) || other.access == access)&&(identical(other.horizon, horizon) || other.horizon == horizon)&&(identical(other.photo, photo) || other.photo == photo));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,coordinates,name,elevationMeters,terrain);
+int get hashCode => Object.hash(runtimeType,coordinates,name,elevationMeters,terrain,access,horizon,photo);
 
 @override
 String toString() {
-  return 'ObservationLocation(coordinates: $coordinates, name: $name, elevationMeters: $elevationMeters, terrain: $terrain)';
+  return 'ObservationLocation(coordinates: $coordinates, name: $name, elevationMeters: $elevationMeters, terrain: $terrain, access: $access, horizon: $horizon, photo: $photo)';
 }
 
 
@@ -2818,7 +2848,7 @@ abstract mixin class _$ObservationLocationCopyWith<$Res> implements $Observation
   factory _$ObservationLocationCopyWith(_ObservationLocation value, $Res Function(_ObservationLocation) _then) = __$ObservationLocationCopyWithImpl;
 @override @useResult
 $Res call({
- Coordinates coordinates, String? name, double? elevationMeters, String? terrain
+ Coordinates coordinates, String? name, double? elevationMeters, String? terrain, String? access, String? horizon, String? photo
 });
 
 
@@ -2835,12 +2865,15 @@ class __$ObservationLocationCopyWithImpl<$Res>
 
 /// Create a copy of ObservationLocation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? coordinates = null,Object? name = freezed,Object? elevationMeters = freezed,Object? terrain = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? coordinates = null,Object? name = freezed,Object? elevationMeters = freezed,Object? terrain = freezed,Object? access = freezed,Object? horizon = freezed,Object? photo = freezed,}) {
   return _then(_ObservationLocation(
 coordinates: null == coordinates ? _self.coordinates : coordinates // ignore: cast_nullable_to_non_nullable
 as Coordinates,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,elevationMeters: freezed == elevationMeters ? _self.elevationMeters : elevationMeters // ignore: cast_nullable_to_non_nullable
 as double?,terrain: freezed == terrain ? _self.terrain : terrain // ignore: cast_nullable_to_non_nullable
+as String?,access: freezed == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
+as String?,horizon: freezed == horizon ? _self.horizon : horizon // ignore: cast_nullable_to_non_nullable
+as String?,photo: freezed == photo ? _self.photo : photo // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -4326,7 +4359,7 @@ $SkyDarknessCopyWith<$Res> get darkness {
 /// @nodoc
 mixin _$CandidateLocation {
 
- LocationEvaluation get evaluation; PreliminaryObservationSchedule get schedule; double? get distanceKm; int? get score; List<String> get advantages; List<String> get drawbacks;
+ LocationEvaluation get evaluation; PreliminaryObservationSchedule get schedule; double? get distanceKm; int? get score; SuitabilityAssessment? get assessment; List<String> get advantages; List<String> get drawbacks;
 /// Create a copy of CandidateLocation
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4339,16 +4372,16 @@ $CandidateLocationCopyWith<CandidateLocation> get copyWith => _$CandidateLocatio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CandidateLocation&&(identical(other.evaluation, evaluation) || other.evaluation == evaluation)&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.score, score) || other.score == score)&&const DeepCollectionEquality().equals(other.advantages, advantages)&&const DeepCollectionEquality().equals(other.drawbacks, drawbacks));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CandidateLocation&&(identical(other.evaluation, evaluation) || other.evaluation == evaluation)&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.score, score) || other.score == score)&&(identical(other.assessment, assessment) || other.assessment == assessment)&&const DeepCollectionEquality().equals(other.advantages, advantages)&&const DeepCollectionEquality().equals(other.drawbacks, drawbacks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,evaluation,schedule,distanceKm,score,const DeepCollectionEquality().hash(advantages),const DeepCollectionEquality().hash(drawbacks));
+int get hashCode => Object.hash(runtimeType,evaluation,schedule,distanceKm,score,assessment,const DeepCollectionEquality().hash(advantages),const DeepCollectionEquality().hash(drawbacks));
 
 @override
 String toString() {
-  return 'CandidateLocation(evaluation: $evaluation, schedule: $schedule, distanceKm: $distanceKm, score: $score, advantages: $advantages, drawbacks: $drawbacks)';
+  return 'CandidateLocation(evaluation: $evaluation, schedule: $schedule, distanceKm: $distanceKm, score: $score, assessment: $assessment, advantages: $advantages, drawbacks: $drawbacks)';
 }
 
 
@@ -4359,11 +4392,11 @@ abstract mixin class $CandidateLocationCopyWith<$Res>  {
   factory $CandidateLocationCopyWith(CandidateLocation value, $Res Function(CandidateLocation) _then) = _$CandidateLocationCopyWithImpl;
 @useResult
 $Res call({
- LocationEvaluation evaluation, PreliminaryObservationSchedule schedule, double? distanceKm, int? score, List<String> advantages, List<String> drawbacks
+ LocationEvaluation evaluation, PreliminaryObservationSchedule schedule, double? distanceKm, int? score, SuitabilityAssessment? assessment, List<String> advantages, List<String> drawbacks
 });
 
 
-$LocationEvaluationCopyWith<$Res> get evaluation;$PreliminaryObservationScheduleCopyWith<$Res> get schedule;
+$LocationEvaluationCopyWith<$Res> get evaluation;$PreliminaryObservationScheduleCopyWith<$Res> get schedule;$SuitabilityAssessmentCopyWith<$Res>? get assessment;
 
 }
 /// @nodoc
@@ -4376,13 +4409,14 @@ class _$CandidateLocationCopyWithImpl<$Res>
 
 /// Create a copy of CandidateLocation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? evaluation = null,Object? schedule = null,Object? distanceKm = freezed,Object? score = freezed,Object? advantages = null,Object? drawbacks = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? evaluation = null,Object? schedule = null,Object? distanceKm = freezed,Object? score = freezed,Object? assessment = freezed,Object? advantages = null,Object? drawbacks = null,}) {
   return _then(_self.copyWith(
 evaluation: null == evaluation ? _self.evaluation : evaluation // ignore: cast_nullable_to_non_nullable
 as LocationEvaluation,schedule: null == schedule ? _self.schedule : schedule // ignore: cast_nullable_to_non_nullable
 as PreliminaryObservationSchedule,distanceKm: freezed == distanceKm ? _self.distanceKm : distanceKm // ignore: cast_nullable_to_non_nullable
 as double?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
-as int?,advantages: null == advantages ? _self.advantages : advantages // ignore: cast_nullable_to_non_nullable
+as int?,assessment: freezed == assessment ? _self.assessment : assessment // ignore: cast_nullable_to_non_nullable
+as SuitabilityAssessment?,advantages: null == advantages ? _self.advantages : advantages // ignore: cast_nullable_to_non_nullable
 as List<String>,drawbacks: null == drawbacks ? _self.drawbacks : drawbacks // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
@@ -4404,6 +4438,18 @@ $PreliminaryObservationScheduleCopyWith<$Res> get schedule {
 
   return $PreliminaryObservationScheduleCopyWith<$Res>(_self.schedule, (value) {
     return _then(_self.copyWith(schedule: value));
+  });
+}/// Create a copy of CandidateLocation
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SuitabilityAssessmentCopyWith<$Res>? get assessment {
+    if (_self.assessment == null) {
+    return null;
+  }
+
+  return $SuitabilityAssessmentCopyWith<$Res>(_self.assessment!, (value) {
+    return _then(_self.copyWith(assessment: value));
   });
 }
 }
@@ -4487,10 +4533,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LocationEvaluation evaluation,  PreliminaryObservationSchedule schedule,  double? distanceKm,  int? score,  List<String> advantages,  List<String> drawbacks)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LocationEvaluation evaluation,  PreliminaryObservationSchedule schedule,  double? distanceKm,  int? score,  SuitabilityAssessment? assessment,  List<String> advantages,  List<String> drawbacks)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CandidateLocation() when $default != null:
-return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_that.advantages,_that.drawbacks);case _:
+return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_that.assessment,_that.advantages,_that.drawbacks);case _:
   return orElse();
 
 }
@@ -4508,10 +4554,10 @@ return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LocationEvaluation evaluation,  PreliminaryObservationSchedule schedule,  double? distanceKm,  int? score,  List<String> advantages,  List<String> drawbacks)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LocationEvaluation evaluation,  PreliminaryObservationSchedule schedule,  double? distanceKm,  int? score,  SuitabilityAssessment? assessment,  List<String> advantages,  List<String> drawbacks)  $default,) {final _that = this;
 switch (_that) {
 case _CandidateLocation():
-return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_that.advantages,_that.drawbacks);case _:
+return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_that.assessment,_that.advantages,_that.drawbacks);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4528,10 +4574,10 @@ return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LocationEvaluation evaluation,  PreliminaryObservationSchedule schedule,  double? distanceKm,  int? score,  List<String> advantages,  List<String> drawbacks)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LocationEvaluation evaluation,  PreliminaryObservationSchedule schedule,  double? distanceKm,  int? score,  SuitabilityAssessment? assessment,  List<String> advantages,  List<String> drawbacks)?  $default,) {final _that = this;
 switch (_that) {
 case _CandidateLocation() when $default != null:
-return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_that.advantages,_that.drawbacks);case _:
+return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_that.assessment,_that.advantages,_that.drawbacks);case _:
   return null;
 
 }
@@ -4543,13 +4589,14 @@ return $default(_that.evaluation,_that.schedule,_that.distanceKm,_that.score,_th
 @JsonSerializable()
 
 class _CandidateLocation implements CandidateLocation {
-  const _CandidateLocation({required this.evaluation, required this.schedule, this.distanceKm, this.score, final  List<String> advantages = const [], final  List<String> drawbacks = const []}): _advantages = advantages,_drawbacks = drawbacks;
+  const _CandidateLocation({required this.evaluation, required this.schedule, this.distanceKm, this.score, this.assessment, final  List<String> advantages = const [], final  List<String> drawbacks = const []}): _advantages = advantages,_drawbacks = drawbacks;
   factory _CandidateLocation.fromJson(Map<String, dynamic> json) => _$CandidateLocationFromJson(json);
 
 @override final  LocationEvaluation evaluation;
 @override final  PreliminaryObservationSchedule schedule;
 @override final  double? distanceKm;
 @override final  int? score;
+@override final  SuitabilityAssessment? assessment;
  final  List<String> _advantages;
 @override@JsonKey() List<String> get advantages {
   if (_advantages is EqualUnmodifiableListView) return _advantages;
@@ -4578,16 +4625,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CandidateLocation&&(identical(other.evaluation, evaluation) || other.evaluation == evaluation)&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.score, score) || other.score == score)&&const DeepCollectionEquality().equals(other._advantages, _advantages)&&const DeepCollectionEquality().equals(other._drawbacks, _drawbacks));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CandidateLocation&&(identical(other.evaluation, evaluation) || other.evaluation == evaluation)&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.distanceKm, distanceKm) || other.distanceKm == distanceKm)&&(identical(other.score, score) || other.score == score)&&(identical(other.assessment, assessment) || other.assessment == assessment)&&const DeepCollectionEquality().equals(other._advantages, _advantages)&&const DeepCollectionEquality().equals(other._drawbacks, _drawbacks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,evaluation,schedule,distanceKm,score,const DeepCollectionEquality().hash(_advantages),const DeepCollectionEquality().hash(_drawbacks));
+int get hashCode => Object.hash(runtimeType,evaluation,schedule,distanceKm,score,assessment,const DeepCollectionEquality().hash(_advantages),const DeepCollectionEquality().hash(_drawbacks));
 
 @override
 String toString() {
-  return 'CandidateLocation(evaluation: $evaluation, schedule: $schedule, distanceKm: $distanceKm, score: $score, advantages: $advantages, drawbacks: $drawbacks)';
+  return 'CandidateLocation(evaluation: $evaluation, schedule: $schedule, distanceKm: $distanceKm, score: $score, assessment: $assessment, advantages: $advantages, drawbacks: $drawbacks)';
 }
 
 
@@ -4598,11 +4645,11 @@ abstract mixin class _$CandidateLocationCopyWith<$Res> implements $CandidateLoca
   factory _$CandidateLocationCopyWith(_CandidateLocation value, $Res Function(_CandidateLocation) _then) = __$CandidateLocationCopyWithImpl;
 @override @useResult
 $Res call({
- LocationEvaluation evaluation, PreliminaryObservationSchedule schedule, double? distanceKm, int? score, List<String> advantages, List<String> drawbacks
+ LocationEvaluation evaluation, PreliminaryObservationSchedule schedule, double? distanceKm, int? score, SuitabilityAssessment? assessment, List<String> advantages, List<String> drawbacks
 });
 
 
-@override $LocationEvaluationCopyWith<$Res> get evaluation;@override $PreliminaryObservationScheduleCopyWith<$Res> get schedule;
+@override $LocationEvaluationCopyWith<$Res> get evaluation;@override $PreliminaryObservationScheduleCopyWith<$Res> get schedule;@override $SuitabilityAssessmentCopyWith<$Res>? get assessment;
 
 }
 /// @nodoc
@@ -4615,13 +4662,14 @@ class __$CandidateLocationCopyWithImpl<$Res>
 
 /// Create a copy of CandidateLocation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? evaluation = null,Object? schedule = null,Object? distanceKm = freezed,Object? score = freezed,Object? advantages = null,Object? drawbacks = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? evaluation = null,Object? schedule = null,Object? distanceKm = freezed,Object? score = freezed,Object? assessment = freezed,Object? advantages = null,Object? drawbacks = null,}) {
   return _then(_CandidateLocation(
 evaluation: null == evaluation ? _self.evaluation : evaluation // ignore: cast_nullable_to_non_nullable
 as LocationEvaluation,schedule: null == schedule ? _self.schedule : schedule // ignore: cast_nullable_to_non_nullable
 as PreliminaryObservationSchedule,distanceKm: freezed == distanceKm ? _self.distanceKm : distanceKm // ignore: cast_nullable_to_non_nullable
 as double?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
-as int?,advantages: null == advantages ? _self._advantages : advantages // ignore: cast_nullable_to_non_nullable
+as int?,assessment: freezed == assessment ? _self.assessment : assessment // ignore: cast_nullable_to_non_nullable
+as SuitabilityAssessment?,advantages: null == advantages ? _self._advantages : advantages // ignore: cast_nullable_to_non_nullable
 as List<String>,drawbacks: null == drawbacks ? _self._drawbacks : drawbacks // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
@@ -4644,6 +4692,18 @@ $PreliminaryObservationScheduleCopyWith<$Res> get schedule {
 
   return $PreliminaryObservationScheduleCopyWith<$Res>(_self.schedule, (value) {
     return _then(_self.copyWith(schedule: value));
+  });
+}/// Create a copy of CandidateLocation
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SuitabilityAssessmentCopyWith<$Res>? get assessment {
+    if (_self.assessment == null) {
+    return null;
+  }
+
+  return $SuitabilityAssessmentCopyWith<$Res>(_self.assessment!, (value) {
+    return _then(_self.copyWith(assessment: value));
   });
 }
 }
@@ -8935,6 +8995,2371 @@ $ObserverSettingsCopyWith<$Res> get settings {
 
   return $ObserverSettingsCopyWith<$Res>(_self.settings, (value) {
     return _then(_self.copyWith(settings: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$ObservationWindow {
+
+ DateTime get start; DateTime get end;
+/// Create a copy of ObservationWindow
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<ObservationWindow> get copyWith => _$ObservationWindowCopyWithImpl<ObservationWindow>(this as ObservationWindow, _$identity);
+
+  /// Serializes this ObservationWindow to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservationWindow&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,start,end);
+
+@override
+String toString() {
+  return 'ObservationWindow(start: $start, end: $end)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ObservationWindowCopyWith<$Res>  {
+  factory $ObservationWindowCopyWith(ObservationWindow value, $Res Function(ObservationWindow) _then) = _$ObservationWindowCopyWithImpl;
+@useResult
+$Res call({
+ DateTime start, DateTime end
+});
+
+
+
+
+}
+/// @nodoc
+class _$ObservationWindowCopyWithImpl<$Res>
+    implements $ObservationWindowCopyWith<$Res> {
+  _$ObservationWindowCopyWithImpl(this._self, this._then);
+
+  final ObservationWindow _self;
+  final $Res Function(ObservationWindow) _then;
+
+/// Create a copy of ObservationWindow
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? start = null,Object? end = null,}) {
+  return _then(_self.copyWith(
+start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
+as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ObservationWindow].
+extension ObservationWindowPatterns on ObservationWindow {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ObservationWindow value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ObservationWindow() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ObservationWindow value)  $default,){
+final _that = this;
+switch (_that) {
+case _ObservationWindow():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ObservationWindow value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ObservationWindow() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime start,  DateTime end)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ObservationWindow() when $default != null:
+return $default(_that.start,_that.end);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime start,  DateTime end)  $default,) {final _that = this;
+switch (_that) {
+case _ObservationWindow():
+return $default(_that.start,_that.end);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime start,  DateTime end)?  $default,) {final _that = this;
+switch (_that) {
+case _ObservationWindow() when $default != null:
+return $default(_that.start,_that.end);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ObservationWindow implements ObservationWindow {
+  const _ObservationWindow({required this.start, required this.end});
+  factory _ObservationWindow.fromJson(Map<String, dynamic> json) => _$ObservationWindowFromJson(json);
+
+@override final  DateTime start;
+@override final  DateTime end;
+
+/// Create a copy of ObservationWindow
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ObservationWindowCopyWith<_ObservationWindow> get copyWith => __$ObservationWindowCopyWithImpl<_ObservationWindow>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ObservationWindowToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservationWindow&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,start,end);
+
+@override
+String toString() {
+  return 'ObservationWindow(start: $start, end: $end)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ObservationWindowCopyWith<$Res> implements $ObservationWindowCopyWith<$Res> {
+  factory _$ObservationWindowCopyWith(_ObservationWindow value, $Res Function(_ObservationWindow) _then) = __$ObservationWindowCopyWithImpl;
+@override @useResult
+$Res call({
+ DateTime start, DateTime end
+});
+
+
+
+
+}
+/// @nodoc
+class __$ObservationWindowCopyWithImpl<$Res>
+    implements _$ObservationWindowCopyWith<$Res> {
+  __$ObservationWindowCopyWithImpl(this._self, this._then);
+
+  final _ObservationWindow _self;
+  final $Res Function(_ObservationWindow) _then;
+
+/// Create a copy of ObservationWindow
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? start = null,Object? end = null,}) {
+  return _then(_ObservationWindow(
+start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
+as DateTime,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ForecastReading {
+
+ String get label; String? get value; String? get interpretation; String get impact;
+/// Create a copy of ForecastReading
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ForecastReadingCopyWith<ForecastReading> get copyWith => _$ForecastReadingCopyWithImpl<ForecastReading>(this as ForecastReading, _$identity);
+
+  /// Serializes this ForecastReading to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ForecastReading&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value)&&(identical(other.interpretation, interpretation) || other.interpretation == interpretation)&&(identical(other.impact, impact) || other.impact == impact));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,label,value,interpretation,impact);
+
+@override
+String toString() {
+  return 'ForecastReading(label: $label, value: $value, interpretation: $interpretation, impact: $impact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ForecastReadingCopyWith<$Res>  {
+  factory $ForecastReadingCopyWith(ForecastReading value, $Res Function(ForecastReading) _then) = _$ForecastReadingCopyWithImpl;
+@useResult
+$Res call({
+ String label, String? value, String? interpretation, String impact
+});
+
+
+
+
+}
+/// @nodoc
+class _$ForecastReadingCopyWithImpl<$Res>
+    implements $ForecastReadingCopyWith<$Res> {
+  _$ForecastReadingCopyWithImpl(this._self, this._then);
+
+  final ForecastReading _self;
+  final $Res Function(ForecastReading) _then;
+
+/// Create a copy of ForecastReading
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? label = null,Object? value = freezed,Object? interpretation = freezed,Object? impact = null,}) {
+  return _then(_self.copyWith(
+label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String?,interpretation: freezed == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
+as String?,impact: null == impact ? _self.impact : impact // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ForecastReading].
+extension ForecastReadingPatterns on ForecastReading {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ForecastReading value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ForecastReading() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ForecastReading value)  $default,){
+final _that = this;
+switch (_that) {
+case _ForecastReading():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ForecastReading value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ForecastReading() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String label,  String? value,  String? interpretation,  String impact)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ForecastReading() when $default != null:
+return $default(_that.label,_that.value,_that.interpretation,_that.impact);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String label,  String? value,  String? interpretation,  String impact)  $default,) {final _that = this;
+switch (_that) {
+case _ForecastReading():
+return $default(_that.label,_that.value,_that.interpretation,_that.impact);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String label,  String? value,  String? interpretation,  String impact)?  $default,) {final _that = this;
+switch (_that) {
+case _ForecastReading() when $default != null:
+return $default(_that.label,_that.value,_that.interpretation,_that.impact);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ForecastReading implements ForecastReading {
+  const _ForecastReading({required this.label, this.value, this.interpretation, required this.impact});
+  factory _ForecastReading.fromJson(Map<String, dynamic> json) => _$ForecastReadingFromJson(json);
+
+@override final  String label;
+@override final  String? value;
+@override final  String? interpretation;
+@override final  String impact;
+
+/// Create a copy of ForecastReading
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ForecastReadingCopyWith<_ForecastReading> get copyWith => __$ForecastReadingCopyWithImpl<_ForecastReading>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ForecastReadingToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ForecastReading&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value)&&(identical(other.interpretation, interpretation) || other.interpretation == interpretation)&&(identical(other.impact, impact) || other.impact == impact));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,label,value,interpretation,impact);
+
+@override
+String toString() {
+  return 'ForecastReading(label: $label, value: $value, interpretation: $interpretation, impact: $impact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ForecastReadingCopyWith<$Res> implements $ForecastReadingCopyWith<$Res> {
+  factory _$ForecastReadingCopyWith(_ForecastReading value, $Res Function(_ForecastReading) _then) = __$ForecastReadingCopyWithImpl;
+@override @useResult
+$Res call({
+ String label, String? value, String? interpretation, String impact
+});
+
+
+
+
+}
+/// @nodoc
+class __$ForecastReadingCopyWithImpl<$Res>
+    implements _$ForecastReadingCopyWith<$Res> {
+  __$ForecastReadingCopyWithImpl(this._self, this._then);
+
+  final _ForecastReading _self;
+  final $Res Function(_ForecastReading) _then;
+
+/// Create a copy of ForecastReading
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? label = null,Object? value = freezed,Object? interpretation = freezed,Object? impact = null,}) {
+  return _then(_ForecastReading(
+label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String?,interpretation: freezed == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
+as String?,impact: null == impact ? _self.impact : impact // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$HourlyConditions {
+
+ DateTime get time; int? get cloudPercent; int? get suitability;
+/// Create a copy of HourlyConditions
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HourlyConditionsCopyWith<HourlyConditions> get copyWith => _$HourlyConditionsCopyWithImpl<HourlyConditions>(this as HourlyConditions, _$identity);
+
+  /// Serializes this HourlyConditions to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HourlyConditions&&(identical(other.time, time) || other.time == time)&&(identical(other.cloudPercent, cloudPercent) || other.cloudPercent == cloudPercent)&&(identical(other.suitability, suitability) || other.suitability == suitability));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,time,cloudPercent,suitability);
+
+@override
+String toString() {
+  return 'HourlyConditions(time: $time, cloudPercent: $cloudPercent, suitability: $suitability)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $HourlyConditionsCopyWith<$Res>  {
+  factory $HourlyConditionsCopyWith(HourlyConditions value, $Res Function(HourlyConditions) _then) = _$HourlyConditionsCopyWithImpl;
+@useResult
+$Res call({
+ DateTime time, int? cloudPercent, int? suitability
+});
+
+
+
+
+}
+/// @nodoc
+class _$HourlyConditionsCopyWithImpl<$Res>
+    implements $HourlyConditionsCopyWith<$Res> {
+  _$HourlyConditionsCopyWithImpl(this._self, this._then);
+
+  final HourlyConditions _self;
+  final $Res Function(HourlyConditions) _then;
+
+/// Create a copy of HourlyConditions
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? time = null,Object? cloudPercent = freezed,Object? suitability = freezed,}) {
+  return _then(_self.copyWith(
+time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
+as DateTime,cloudPercent: freezed == cloudPercent ? _self.cloudPercent : cloudPercent // ignore: cast_nullable_to_non_nullable
+as int?,suitability: freezed == suitability ? _self.suitability : suitability // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [HourlyConditions].
+extension HourlyConditionsPatterns on HourlyConditions {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HourlyConditions value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HourlyConditions() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HourlyConditions value)  $default,){
+final _that = this;
+switch (_that) {
+case _HourlyConditions():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HourlyConditions value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HourlyConditions() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime time,  int? cloudPercent,  int? suitability)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HourlyConditions() when $default != null:
+return $default(_that.time,_that.cloudPercent,_that.suitability);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime time,  int? cloudPercent,  int? suitability)  $default,) {final _that = this;
+switch (_that) {
+case _HourlyConditions():
+return $default(_that.time,_that.cloudPercent,_that.suitability);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime time,  int? cloudPercent,  int? suitability)?  $default,) {final _that = this;
+switch (_that) {
+case _HourlyConditions() when $default != null:
+return $default(_that.time,_that.cloudPercent,_that.suitability);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _HourlyConditions implements HourlyConditions {
+  const _HourlyConditions({required this.time, this.cloudPercent, this.suitability});
+  factory _HourlyConditions.fromJson(Map<String, dynamic> json) => _$HourlyConditionsFromJson(json);
+
+@override final  DateTime time;
+@override final  int? cloudPercent;
+@override final  int? suitability;
+
+/// Create a copy of HourlyConditions
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HourlyConditionsCopyWith<_HourlyConditions> get copyWith => __$HourlyConditionsCopyWithImpl<_HourlyConditions>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$HourlyConditionsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HourlyConditions&&(identical(other.time, time) || other.time == time)&&(identical(other.cloudPercent, cloudPercent) || other.cloudPercent == cloudPercent)&&(identical(other.suitability, suitability) || other.suitability == suitability));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,time,cloudPercent,suitability);
+
+@override
+String toString() {
+  return 'HourlyConditions(time: $time, cloudPercent: $cloudPercent, suitability: $suitability)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HourlyConditionsCopyWith<$Res> implements $HourlyConditionsCopyWith<$Res> {
+  factory _$HourlyConditionsCopyWith(_HourlyConditions value, $Res Function(_HourlyConditions) _then) = __$HourlyConditionsCopyWithImpl;
+@override @useResult
+$Res call({
+ DateTime time, int? cloudPercent, int? suitability
+});
+
+
+
+
+}
+/// @nodoc
+class __$HourlyConditionsCopyWithImpl<$Res>
+    implements _$HourlyConditionsCopyWith<$Res> {
+  __$HourlyConditionsCopyWithImpl(this._self, this._then);
+
+  final _HourlyConditions _self;
+  final $Res Function(_HourlyConditions) _then;
+
+/// Create a copy of HourlyConditions
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? time = null,Object? cloudPercent = freezed,Object? suitability = freezed,}) {
+  return _then(_HourlyConditions(
+time: null == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
+as DateTime,cloudPercent: freezed == cloudPercent ? _self.cloudPercent : cloudPercent // ignore: cast_nullable_to_non_nullable
+as int?,suitability: freezed == suitability ? _self.suitability : suitability // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ObservationForecast {
+
+ Coordinates get point; DataSource get source; DateTime? get issuedAt; String? get provenance; String? get summary; String? get moonPhase; int? get overall; int? get atmosphere; ObservationWindow? get darkness; ObservationWindow? get recommended; List<ForecastReading> get readings; List<HourlyConditions> get hours;
+/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ObservationForecastCopyWith<ObservationForecast> get copyWith => _$ObservationForecastCopyWithImpl<ObservationForecast>(this as ObservationForecast, _$identity);
+
+  /// Serializes this ObservationForecast to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObservationForecast&&(identical(other.point, point) || other.point == point)&&(identical(other.source, source) || other.source == source)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.provenance, provenance) || other.provenance == provenance)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.moonPhase, moonPhase) || other.moonPhase == moonPhase)&&(identical(other.overall, overall) || other.overall == overall)&&(identical(other.atmosphere, atmosphere) || other.atmosphere == atmosphere)&&(identical(other.darkness, darkness) || other.darkness == darkness)&&(identical(other.recommended, recommended) || other.recommended == recommended)&&const DeepCollectionEquality().equals(other.readings, readings)&&const DeepCollectionEquality().equals(other.hours, hours));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,point,source,issuedAt,provenance,summary,moonPhase,overall,atmosphere,darkness,recommended,const DeepCollectionEquality().hash(readings),const DeepCollectionEquality().hash(hours));
+
+@override
+String toString() {
+  return 'ObservationForecast(point: $point, source: $source, issuedAt: $issuedAt, provenance: $provenance, summary: $summary, moonPhase: $moonPhase, overall: $overall, atmosphere: $atmosphere, darkness: $darkness, recommended: $recommended, readings: $readings, hours: $hours)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ObservationForecastCopyWith<$Res>  {
+  factory $ObservationForecastCopyWith(ObservationForecast value, $Res Function(ObservationForecast) _then) = _$ObservationForecastCopyWithImpl;
+@useResult
+$Res call({
+ Coordinates point, DataSource source, DateTime? issuedAt, String? provenance, String? summary, String? moonPhase, int? overall, int? atmosphere, ObservationWindow? darkness, ObservationWindow? recommended, List<ForecastReading> readings, List<HourlyConditions> hours
+});
+
+
+$CoordinatesCopyWith<$Res> get point;$ObservationWindowCopyWith<$Res>? get darkness;$ObservationWindowCopyWith<$Res>? get recommended;
+
+}
+/// @nodoc
+class _$ObservationForecastCopyWithImpl<$Res>
+    implements $ObservationForecastCopyWith<$Res> {
+  _$ObservationForecastCopyWithImpl(this._self, this._then);
+
+  final ObservationForecast _self;
+  final $Res Function(ObservationForecast) _then;
+
+/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? point = null,Object? source = null,Object? issuedAt = freezed,Object? provenance = freezed,Object? summary = freezed,Object? moonPhase = freezed,Object? overall = freezed,Object? atmosphere = freezed,Object? darkness = freezed,Object? recommended = freezed,Object? readings = null,Object? hours = null,}) {
+  return _then(_self.copyWith(
+point: null == point ? _self.point : point // ignore: cast_nullable_to_non_nullable
+as Coordinates,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as DataSource,issuedAt: freezed == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,provenance: freezed == provenance ? _self.provenance : provenance // ignore: cast_nullable_to_non_nullable
+as String?,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,moonPhase: freezed == moonPhase ? _self.moonPhase : moonPhase // ignore: cast_nullable_to_non_nullable
+as String?,overall: freezed == overall ? _self.overall : overall // ignore: cast_nullable_to_non_nullable
+as int?,atmosphere: freezed == atmosphere ? _self.atmosphere : atmosphere // ignore: cast_nullable_to_non_nullable
+as int?,darkness: freezed == darkness ? _self.darkness : darkness // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,recommended: freezed == recommended ? _self.recommended : recommended // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,readings: null == readings ? _self.readings : readings // ignore: cast_nullable_to_non_nullable
+as List<ForecastReading>,hours: null == hours ? _self.hours : hours // ignore: cast_nullable_to_non_nullable
+as List<HourlyConditions>,
+  ));
+}
+/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CoordinatesCopyWith<$Res> get point {
+
+  return $CoordinatesCopyWith<$Res>(_self.point, (value) {
+    return _then(_self.copyWith(point: value));
+  });
+}/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get darkness {
+    if (_self.darkness == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.darkness!, (value) {
+    return _then(_self.copyWith(darkness: value));
+  });
+}/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get recommended {
+    if (_self.recommended == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.recommended!, (value) {
+    return _then(_self.copyWith(recommended: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [ObservationForecast].
+extension ObservationForecastPatterns on ObservationForecast {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ObservationForecast value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ObservationForecast() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ObservationForecast value)  $default,){
+final _that = this;
+switch (_that) {
+case _ObservationForecast():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ObservationForecast value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ObservationForecast() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Coordinates point,  DataSource source,  DateTime? issuedAt,  String? provenance,  String? summary,  String? moonPhase,  int? overall,  int? atmosphere,  ObservationWindow? darkness,  ObservationWindow? recommended,  List<ForecastReading> readings,  List<HourlyConditions> hours)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ObservationForecast() when $default != null:
+return $default(_that.point,_that.source,_that.issuedAt,_that.provenance,_that.summary,_that.moonPhase,_that.overall,_that.atmosphere,_that.darkness,_that.recommended,_that.readings,_that.hours);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Coordinates point,  DataSource source,  DateTime? issuedAt,  String? provenance,  String? summary,  String? moonPhase,  int? overall,  int? atmosphere,  ObservationWindow? darkness,  ObservationWindow? recommended,  List<ForecastReading> readings,  List<HourlyConditions> hours)  $default,) {final _that = this;
+switch (_that) {
+case _ObservationForecast():
+return $default(_that.point,_that.source,_that.issuedAt,_that.provenance,_that.summary,_that.moonPhase,_that.overall,_that.atmosphere,_that.darkness,_that.recommended,_that.readings,_that.hours);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Coordinates point,  DataSource source,  DateTime? issuedAt,  String? provenance,  String? summary,  String? moonPhase,  int? overall,  int? atmosphere,  ObservationWindow? darkness,  ObservationWindow? recommended,  List<ForecastReading> readings,  List<HourlyConditions> hours)?  $default,) {final _that = this;
+switch (_that) {
+case _ObservationForecast() when $default != null:
+return $default(_that.point,_that.source,_that.issuedAt,_that.provenance,_that.summary,_that.moonPhase,_that.overall,_that.atmosphere,_that.darkness,_that.recommended,_that.readings,_that.hours);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ObservationForecast implements ObservationForecast {
+  const _ObservationForecast({required this.point, required this.source, this.issuedAt, this.provenance, this.summary, this.moonPhase, this.overall, this.atmosphere, this.darkness, this.recommended, final  List<ForecastReading> readings = const [], final  List<HourlyConditions> hours = const []}): _readings = readings,_hours = hours;
+  factory _ObservationForecast.fromJson(Map<String, dynamic> json) => _$ObservationForecastFromJson(json);
+
+@override final  Coordinates point;
+@override final  DataSource source;
+@override final  DateTime? issuedAt;
+@override final  String? provenance;
+@override final  String? summary;
+@override final  String? moonPhase;
+@override final  int? overall;
+@override final  int? atmosphere;
+@override final  ObservationWindow? darkness;
+@override final  ObservationWindow? recommended;
+ final  List<ForecastReading> _readings;
+@override@JsonKey() List<ForecastReading> get readings {
+  if (_readings is EqualUnmodifiableListView) return _readings;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_readings);
+}
+
+ final  List<HourlyConditions> _hours;
+@override@JsonKey() List<HourlyConditions> get hours {
+  if (_hours is EqualUnmodifiableListView) return _hours;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_hours);
+}
+
+
+/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ObservationForecastCopyWith<_ObservationForecast> get copyWith => __$ObservationForecastCopyWithImpl<_ObservationForecast>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ObservationForecastToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObservationForecast&&(identical(other.point, point) || other.point == point)&&(identical(other.source, source) || other.source == source)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.provenance, provenance) || other.provenance == provenance)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.moonPhase, moonPhase) || other.moonPhase == moonPhase)&&(identical(other.overall, overall) || other.overall == overall)&&(identical(other.atmosphere, atmosphere) || other.atmosphere == atmosphere)&&(identical(other.darkness, darkness) || other.darkness == darkness)&&(identical(other.recommended, recommended) || other.recommended == recommended)&&const DeepCollectionEquality().equals(other._readings, _readings)&&const DeepCollectionEquality().equals(other._hours, _hours));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,point,source,issuedAt,provenance,summary,moonPhase,overall,atmosphere,darkness,recommended,const DeepCollectionEquality().hash(_readings),const DeepCollectionEquality().hash(_hours));
+
+@override
+String toString() {
+  return 'ObservationForecast(point: $point, source: $source, issuedAt: $issuedAt, provenance: $provenance, summary: $summary, moonPhase: $moonPhase, overall: $overall, atmosphere: $atmosphere, darkness: $darkness, recommended: $recommended, readings: $readings, hours: $hours)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ObservationForecastCopyWith<$Res> implements $ObservationForecastCopyWith<$Res> {
+  factory _$ObservationForecastCopyWith(_ObservationForecast value, $Res Function(_ObservationForecast) _then) = __$ObservationForecastCopyWithImpl;
+@override @useResult
+$Res call({
+ Coordinates point, DataSource source, DateTime? issuedAt, String? provenance, String? summary, String? moonPhase, int? overall, int? atmosphere, ObservationWindow? darkness, ObservationWindow? recommended, List<ForecastReading> readings, List<HourlyConditions> hours
+});
+
+
+@override $CoordinatesCopyWith<$Res> get point;@override $ObservationWindowCopyWith<$Res>? get darkness;@override $ObservationWindowCopyWith<$Res>? get recommended;
+
+}
+/// @nodoc
+class __$ObservationForecastCopyWithImpl<$Res>
+    implements _$ObservationForecastCopyWith<$Res> {
+  __$ObservationForecastCopyWithImpl(this._self, this._then);
+
+  final _ObservationForecast _self;
+  final $Res Function(_ObservationForecast) _then;
+
+/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? point = null,Object? source = null,Object? issuedAt = freezed,Object? provenance = freezed,Object? summary = freezed,Object? moonPhase = freezed,Object? overall = freezed,Object? atmosphere = freezed,Object? darkness = freezed,Object? recommended = freezed,Object? readings = null,Object? hours = null,}) {
+  return _then(_ObservationForecast(
+point: null == point ? _self.point : point // ignore: cast_nullable_to_non_nullable
+as Coordinates,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as DataSource,issuedAt: freezed == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,provenance: freezed == provenance ? _self.provenance : provenance // ignore: cast_nullable_to_non_nullable
+as String?,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,moonPhase: freezed == moonPhase ? _self.moonPhase : moonPhase // ignore: cast_nullable_to_non_nullable
+as String?,overall: freezed == overall ? _self.overall : overall // ignore: cast_nullable_to_non_nullable
+as int?,atmosphere: freezed == atmosphere ? _self.atmosphere : atmosphere // ignore: cast_nullable_to_non_nullable
+as int?,darkness: freezed == darkness ? _self.darkness : darkness // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,recommended: freezed == recommended ? _self.recommended : recommended // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,readings: null == readings ? _self._readings : readings // ignore: cast_nullable_to_non_nullable
+as List<ForecastReading>,hours: null == hours ? _self._hours : hours // ignore: cast_nullable_to_non_nullable
+as List<HourlyConditions>,
+  ));
+}
+
+/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CoordinatesCopyWith<$Res> get point {
+
+  return $CoordinatesCopyWith<$Res>(_self.point, (value) {
+    return _then(_self.copyWith(point: value));
+  });
+}/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get darkness {
+    if (_self.darkness == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.darkness!, (value) {
+    return _then(_self.copyWith(darkness: value));
+  });
+}/// Create a copy of ObservationForecast
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get recommended {
+    if (_self.recommended == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.recommended!, (value) {
+    return _then(_self.copyWith(recommended: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$SuitabilityFactor {
+
+ String get label; int? get score; String get evidence;
+/// Create a copy of SuitabilityFactor
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SuitabilityFactorCopyWith<SuitabilityFactor> get copyWith => _$SuitabilityFactorCopyWithImpl<SuitabilityFactor>(this as SuitabilityFactor, _$identity);
+
+  /// Serializes this SuitabilityFactor to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuitabilityFactor&&(identical(other.label, label) || other.label == label)&&(identical(other.score, score) || other.score == score)&&(identical(other.evidence, evidence) || other.evidence == evidence));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,label,score,evidence);
+
+@override
+String toString() {
+  return 'SuitabilityFactor(label: $label, score: $score, evidence: $evidence)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SuitabilityFactorCopyWith<$Res>  {
+  factory $SuitabilityFactorCopyWith(SuitabilityFactor value, $Res Function(SuitabilityFactor) _then) = _$SuitabilityFactorCopyWithImpl;
+@useResult
+$Res call({
+ String label, int? score, String evidence
+});
+
+
+
+
+}
+/// @nodoc
+class _$SuitabilityFactorCopyWithImpl<$Res>
+    implements $SuitabilityFactorCopyWith<$Res> {
+  _$SuitabilityFactorCopyWithImpl(this._self, this._then);
+
+  final SuitabilityFactor _self;
+  final $Res Function(SuitabilityFactor) _then;
+
+/// Create a copy of SuitabilityFactor
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? label = null,Object? score = freezed,Object? evidence = null,}) {
+  return _then(_self.copyWith(
+label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as int?,evidence: null == evidence ? _self.evidence : evidence // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SuitabilityFactor].
+extension SuitabilityFactorPatterns on SuitabilityFactor {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SuitabilityFactor value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SuitabilityFactor() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SuitabilityFactor value)  $default,){
+final _that = this;
+switch (_that) {
+case _SuitabilityFactor():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SuitabilityFactor value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SuitabilityFactor() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String label,  int? score,  String evidence)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SuitabilityFactor() when $default != null:
+return $default(_that.label,_that.score,_that.evidence);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String label,  int? score,  String evidence)  $default,) {final _that = this;
+switch (_that) {
+case _SuitabilityFactor():
+return $default(_that.label,_that.score,_that.evidence);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String label,  int? score,  String evidence)?  $default,) {final _that = this;
+switch (_that) {
+case _SuitabilityFactor() when $default != null:
+return $default(_that.label,_that.score,_that.evidence);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SuitabilityFactor implements SuitabilityFactor {
+  const _SuitabilityFactor({required this.label, this.score, required this.evidence});
+  factory _SuitabilityFactor.fromJson(Map<String, dynamic> json) => _$SuitabilityFactorFromJson(json);
+
+@override final  String label;
+@override final  int? score;
+@override final  String evidence;
+
+/// Create a copy of SuitabilityFactor
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SuitabilityFactorCopyWith<_SuitabilityFactor> get copyWith => __$SuitabilityFactorCopyWithImpl<_SuitabilityFactor>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SuitabilityFactorToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SuitabilityFactor&&(identical(other.label, label) || other.label == label)&&(identical(other.score, score) || other.score == score)&&(identical(other.evidence, evidence) || other.evidence == evidence));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,label,score,evidence);
+
+@override
+String toString() {
+  return 'SuitabilityFactor(label: $label, score: $score, evidence: $evidence)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SuitabilityFactorCopyWith<$Res> implements $SuitabilityFactorCopyWith<$Res> {
+  factory _$SuitabilityFactorCopyWith(_SuitabilityFactor value, $Res Function(_SuitabilityFactor) _then) = __$SuitabilityFactorCopyWithImpl;
+@override @useResult
+$Res call({
+ String label, int? score, String evidence
+});
+
+
+
+
+}
+/// @nodoc
+class __$SuitabilityFactorCopyWithImpl<$Res>
+    implements _$SuitabilityFactorCopyWith<$Res> {
+  __$SuitabilityFactorCopyWithImpl(this._self, this._then);
+
+  final _SuitabilityFactor _self;
+  final $Res Function(_SuitabilityFactor) _then;
+
+/// Create a copy of SuitabilityFactor
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? label = null,Object? score = freezed,Object? evidence = null,}) {
+  return _then(_SuitabilityFactor(
+label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as int?,evidence: null == evidence ? _self.evidence : evidence // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SuitabilityAssessment {
+
+ AssessmentStatus get status; String get summary; DataSource get source; int? get overall; List<SuitabilityFactor> get factors; List<HourlyConditions> get hours; List<String> get affectedTargetIds; List<String> get alternatives; ObservationWindow? get affectedWindow; bool get canUseSchedule;
+/// Create a copy of SuitabilityAssessment
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SuitabilityAssessmentCopyWith<SuitabilityAssessment> get copyWith => _$SuitabilityAssessmentCopyWithImpl<SuitabilityAssessment>(this as SuitabilityAssessment, _$identity);
+
+  /// Serializes this SuitabilityAssessment to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SuitabilityAssessment&&(identical(other.status, status) || other.status == status)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.source, source) || other.source == source)&&(identical(other.overall, overall) || other.overall == overall)&&const DeepCollectionEquality().equals(other.factors, factors)&&const DeepCollectionEquality().equals(other.hours, hours)&&const DeepCollectionEquality().equals(other.affectedTargetIds, affectedTargetIds)&&const DeepCollectionEquality().equals(other.alternatives, alternatives)&&(identical(other.affectedWindow, affectedWindow) || other.affectedWindow == affectedWindow)&&(identical(other.canUseSchedule, canUseSchedule) || other.canUseSchedule == canUseSchedule));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,status,summary,source,overall,const DeepCollectionEquality().hash(factors),const DeepCollectionEquality().hash(hours),const DeepCollectionEquality().hash(affectedTargetIds),const DeepCollectionEquality().hash(alternatives),affectedWindow,canUseSchedule);
+
+@override
+String toString() {
+  return 'SuitabilityAssessment(status: $status, summary: $summary, source: $source, overall: $overall, factors: $factors, hours: $hours, affectedTargetIds: $affectedTargetIds, alternatives: $alternatives, affectedWindow: $affectedWindow, canUseSchedule: $canUseSchedule)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SuitabilityAssessmentCopyWith<$Res>  {
+  factory $SuitabilityAssessmentCopyWith(SuitabilityAssessment value, $Res Function(SuitabilityAssessment) _then) = _$SuitabilityAssessmentCopyWithImpl;
+@useResult
+$Res call({
+ AssessmentStatus status, String summary, DataSource source, int? overall, List<SuitabilityFactor> factors, List<HourlyConditions> hours, List<String> affectedTargetIds, List<String> alternatives, ObservationWindow? affectedWindow, bool canUseSchedule
+});
+
+
+$ObservationWindowCopyWith<$Res>? get affectedWindow;
+
+}
+/// @nodoc
+class _$SuitabilityAssessmentCopyWithImpl<$Res>
+    implements $SuitabilityAssessmentCopyWith<$Res> {
+  _$SuitabilityAssessmentCopyWithImpl(this._self, this._then);
+
+  final SuitabilityAssessment _self;
+  final $Res Function(SuitabilityAssessment) _then;
+
+/// Create a copy of SuitabilityAssessment
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? summary = null,Object? source = null,Object? overall = freezed,Object? factors = null,Object? hours = null,Object? affectedTargetIds = null,Object? alternatives = null,Object? affectedWindow = freezed,Object? canUseSchedule = null,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AssessmentStatus,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as DataSource,overall: freezed == overall ? _self.overall : overall // ignore: cast_nullable_to_non_nullable
+as int?,factors: null == factors ? _self.factors : factors // ignore: cast_nullable_to_non_nullable
+as List<SuitabilityFactor>,hours: null == hours ? _self.hours : hours // ignore: cast_nullable_to_non_nullable
+as List<HourlyConditions>,affectedTargetIds: null == affectedTargetIds ? _self.affectedTargetIds : affectedTargetIds // ignore: cast_nullable_to_non_nullable
+as List<String>,alternatives: null == alternatives ? _self.alternatives : alternatives // ignore: cast_nullable_to_non_nullable
+as List<String>,affectedWindow: freezed == affectedWindow ? _self.affectedWindow : affectedWindow // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,canUseSchedule: null == canUseSchedule ? _self.canUseSchedule : canUseSchedule // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+/// Create a copy of SuitabilityAssessment
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get affectedWindow {
+    if (_self.affectedWindow == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.affectedWindow!, (value) {
+    return _then(_self.copyWith(affectedWindow: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [SuitabilityAssessment].
+extension SuitabilityAssessmentPatterns on SuitabilityAssessment {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SuitabilityAssessment value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SuitabilityAssessment() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SuitabilityAssessment value)  $default,){
+final _that = this;
+switch (_that) {
+case _SuitabilityAssessment():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SuitabilityAssessment value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SuitabilityAssessment() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AssessmentStatus status,  String summary,  DataSource source,  int? overall,  List<SuitabilityFactor> factors,  List<HourlyConditions> hours,  List<String> affectedTargetIds,  List<String> alternatives,  ObservationWindow? affectedWindow,  bool canUseSchedule)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SuitabilityAssessment() when $default != null:
+return $default(_that.status,_that.summary,_that.source,_that.overall,_that.factors,_that.hours,_that.affectedTargetIds,_that.alternatives,_that.affectedWindow,_that.canUseSchedule);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AssessmentStatus status,  String summary,  DataSource source,  int? overall,  List<SuitabilityFactor> factors,  List<HourlyConditions> hours,  List<String> affectedTargetIds,  List<String> alternatives,  ObservationWindow? affectedWindow,  bool canUseSchedule)  $default,) {final _that = this;
+switch (_that) {
+case _SuitabilityAssessment():
+return $default(_that.status,_that.summary,_that.source,_that.overall,_that.factors,_that.hours,_that.affectedTargetIds,_that.alternatives,_that.affectedWindow,_that.canUseSchedule);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AssessmentStatus status,  String summary,  DataSource source,  int? overall,  List<SuitabilityFactor> factors,  List<HourlyConditions> hours,  List<String> affectedTargetIds,  List<String> alternatives,  ObservationWindow? affectedWindow,  bool canUseSchedule)?  $default,) {final _that = this;
+switch (_that) {
+case _SuitabilityAssessment() when $default != null:
+return $default(_that.status,_that.summary,_that.source,_that.overall,_that.factors,_that.hours,_that.affectedTargetIds,_that.alternatives,_that.affectedWindow,_that.canUseSchedule);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SuitabilityAssessment implements SuitabilityAssessment {
+  const _SuitabilityAssessment({required this.status, required this.summary, this.source = DataSource.demo, this.overall, final  List<SuitabilityFactor> factors = const [], final  List<HourlyConditions> hours = const [], final  List<String> affectedTargetIds = const [], final  List<String> alternatives = const [], this.affectedWindow, this.canUseSchedule = true}): _factors = factors,_hours = hours,_affectedTargetIds = affectedTargetIds,_alternatives = alternatives;
+  factory _SuitabilityAssessment.fromJson(Map<String, dynamic> json) => _$SuitabilityAssessmentFromJson(json);
+
+@override final  AssessmentStatus status;
+@override final  String summary;
+@override@JsonKey() final  DataSource source;
+@override final  int? overall;
+ final  List<SuitabilityFactor> _factors;
+@override@JsonKey() List<SuitabilityFactor> get factors {
+  if (_factors is EqualUnmodifiableListView) return _factors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_factors);
+}
+
+ final  List<HourlyConditions> _hours;
+@override@JsonKey() List<HourlyConditions> get hours {
+  if (_hours is EqualUnmodifiableListView) return _hours;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_hours);
+}
+
+ final  List<String> _affectedTargetIds;
+@override@JsonKey() List<String> get affectedTargetIds {
+  if (_affectedTargetIds is EqualUnmodifiableListView) return _affectedTargetIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_affectedTargetIds);
+}
+
+ final  List<String> _alternatives;
+@override@JsonKey() List<String> get alternatives {
+  if (_alternatives is EqualUnmodifiableListView) return _alternatives;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_alternatives);
+}
+
+@override final  ObservationWindow? affectedWindow;
+@override@JsonKey() final  bool canUseSchedule;
+
+/// Create a copy of SuitabilityAssessment
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SuitabilityAssessmentCopyWith<_SuitabilityAssessment> get copyWith => __$SuitabilityAssessmentCopyWithImpl<_SuitabilityAssessment>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SuitabilityAssessmentToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SuitabilityAssessment&&(identical(other.status, status) || other.status == status)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.source, source) || other.source == source)&&(identical(other.overall, overall) || other.overall == overall)&&const DeepCollectionEquality().equals(other._factors, _factors)&&const DeepCollectionEquality().equals(other._hours, _hours)&&const DeepCollectionEquality().equals(other._affectedTargetIds, _affectedTargetIds)&&const DeepCollectionEquality().equals(other._alternatives, _alternatives)&&(identical(other.affectedWindow, affectedWindow) || other.affectedWindow == affectedWindow)&&(identical(other.canUseSchedule, canUseSchedule) || other.canUseSchedule == canUseSchedule));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,status,summary,source,overall,const DeepCollectionEquality().hash(_factors),const DeepCollectionEquality().hash(_hours),const DeepCollectionEquality().hash(_affectedTargetIds),const DeepCollectionEquality().hash(_alternatives),affectedWindow,canUseSchedule);
+
+@override
+String toString() {
+  return 'SuitabilityAssessment(status: $status, summary: $summary, source: $source, overall: $overall, factors: $factors, hours: $hours, affectedTargetIds: $affectedTargetIds, alternatives: $alternatives, affectedWindow: $affectedWindow, canUseSchedule: $canUseSchedule)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SuitabilityAssessmentCopyWith<$Res> implements $SuitabilityAssessmentCopyWith<$Res> {
+  factory _$SuitabilityAssessmentCopyWith(_SuitabilityAssessment value, $Res Function(_SuitabilityAssessment) _then) = __$SuitabilityAssessmentCopyWithImpl;
+@override @useResult
+$Res call({
+ AssessmentStatus status, String summary, DataSource source, int? overall, List<SuitabilityFactor> factors, List<HourlyConditions> hours, List<String> affectedTargetIds, List<String> alternatives, ObservationWindow? affectedWindow, bool canUseSchedule
+});
+
+
+@override $ObservationWindowCopyWith<$Res>? get affectedWindow;
+
+}
+/// @nodoc
+class __$SuitabilityAssessmentCopyWithImpl<$Res>
+    implements _$SuitabilityAssessmentCopyWith<$Res> {
+  __$SuitabilityAssessmentCopyWithImpl(this._self, this._then);
+
+  final _SuitabilityAssessment _self;
+  final $Res Function(_SuitabilityAssessment) _then;
+
+/// Create a copy of SuitabilityAssessment
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? summary = null,Object? source = null,Object? overall = freezed,Object? factors = null,Object? hours = null,Object? affectedTargetIds = null,Object? alternatives = null,Object? affectedWindow = freezed,Object? canUseSchedule = null,}) {
+  return _then(_SuitabilityAssessment(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AssessmentStatus,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as DataSource,overall: freezed == overall ? _self.overall : overall // ignore: cast_nullable_to_non_nullable
+as int?,factors: null == factors ? _self._factors : factors // ignore: cast_nullable_to_non_nullable
+as List<SuitabilityFactor>,hours: null == hours ? _self._hours : hours // ignore: cast_nullable_to_non_nullable
+as List<HourlyConditions>,affectedTargetIds: null == affectedTargetIds ? _self._affectedTargetIds : affectedTargetIds // ignore: cast_nullable_to_non_nullable
+as List<String>,alternatives: null == alternatives ? _self._alternatives : alternatives // ignore: cast_nullable_to_non_nullable
+as List<String>,affectedWindow: freezed == affectedWindow ? _self.affectedWindow : affectedWindow // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,canUseSchedule: null == canUseSchedule ? _self.canUseSchedule : canUseSchedule // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+/// Create a copy of SuitabilityAssessment
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get affectedWindow {
+    if (_self.affectedWindow == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.affectedWindow!, (value) {
+    return _then(_self.copyWith(affectedWindow: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$EquipmentCatalogEntry {
+
+ String get id; String get maker; String get model; EquipmentKind get kind; Map<String, String> get specifications; String get manufacturerUrl;
+/// Create a copy of EquipmentCatalogEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$EquipmentCatalogEntryCopyWith<EquipmentCatalogEntry> get copyWith => _$EquipmentCatalogEntryCopyWithImpl<EquipmentCatalogEntry>(this as EquipmentCatalogEntry, _$identity);
+
+  /// Serializes this EquipmentCatalogEntry to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EquipmentCatalogEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.maker, maker) || other.maker == maker)&&(identical(other.model, model) || other.model == model)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.specifications, specifications)&&(identical(other.manufacturerUrl, manufacturerUrl) || other.manufacturerUrl == manufacturerUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,maker,model,kind,const DeepCollectionEquality().hash(specifications),manufacturerUrl);
+
+@override
+String toString() {
+  return 'EquipmentCatalogEntry(id: $id, maker: $maker, model: $model, kind: $kind, specifications: $specifications, manufacturerUrl: $manufacturerUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $EquipmentCatalogEntryCopyWith<$Res>  {
+  factory $EquipmentCatalogEntryCopyWith(EquipmentCatalogEntry value, $Res Function(EquipmentCatalogEntry) _then) = _$EquipmentCatalogEntryCopyWithImpl;
+@useResult
+$Res call({
+ String id, String maker, String model, EquipmentKind kind, Map<String, String> specifications, String manufacturerUrl
+});
+
+
+
+
+}
+/// @nodoc
+class _$EquipmentCatalogEntryCopyWithImpl<$Res>
+    implements $EquipmentCatalogEntryCopyWith<$Res> {
+  _$EquipmentCatalogEntryCopyWithImpl(this._self, this._then);
+
+  final EquipmentCatalogEntry _self;
+  final $Res Function(EquipmentCatalogEntry) _then;
+
+/// Create a copy of EquipmentCatalogEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? maker = null,Object? model = null,Object? kind = null,Object? specifications = null,Object? manufacturerUrl = null,}) {
+  return _then(_self.copyWith(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,maker: null == maker ? _self.maker : maker // ignore: cast_nullable_to_non_nullable
+as String,model: null == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as EquipmentKind,specifications: null == specifications ? _self.specifications : specifications // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,manufacturerUrl: null == manufacturerUrl ? _self.manufacturerUrl : manufacturerUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [EquipmentCatalogEntry].
+extension EquipmentCatalogEntryPatterns on EquipmentCatalogEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _EquipmentCatalogEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _EquipmentCatalogEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _EquipmentCatalogEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _EquipmentCatalogEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _EquipmentCatalogEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _EquipmentCatalogEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String maker,  String model,  EquipmentKind kind,  Map<String, String> specifications,  String manufacturerUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _EquipmentCatalogEntry() when $default != null:
+return $default(_that.id,_that.maker,_that.model,_that.kind,_that.specifications,_that.manufacturerUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String maker,  String model,  EquipmentKind kind,  Map<String, String> specifications,  String manufacturerUrl)  $default,) {final _that = this;
+switch (_that) {
+case _EquipmentCatalogEntry():
+return $default(_that.id,_that.maker,_that.model,_that.kind,_that.specifications,_that.manufacturerUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String maker,  String model,  EquipmentKind kind,  Map<String, String> specifications,  String manufacturerUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _EquipmentCatalogEntry() when $default != null:
+return $default(_that.id,_that.maker,_that.model,_that.kind,_that.specifications,_that.manufacturerUrl);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _EquipmentCatalogEntry implements EquipmentCatalogEntry {
+  const _EquipmentCatalogEntry({required this.id, required this.maker, required this.model, required this.kind, required final  Map<String, String> specifications, required this.manufacturerUrl}): _specifications = specifications;
+  factory _EquipmentCatalogEntry.fromJson(Map<String, dynamic> json) => _$EquipmentCatalogEntryFromJson(json);
+
+@override final  String id;
+@override final  String maker;
+@override final  String model;
+@override final  EquipmentKind kind;
+ final  Map<String, String> _specifications;
+@override Map<String, String> get specifications {
+  if (_specifications is EqualUnmodifiableMapView) return _specifications;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_specifications);
+}
+
+@override final  String manufacturerUrl;
+
+/// Create a copy of EquipmentCatalogEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$EquipmentCatalogEntryCopyWith<_EquipmentCatalogEntry> get copyWith => __$EquipmentCatalogEntryCopyWithImpl<_EquipmentCatalogEntry>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$EquipmentCatalogEntryToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EquipmentCatalogEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.maker, maker) || other.maker == maker)&&(identical(other.model, model) || other.model == model)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other._specifications, _specifications)&&(identical(other.manufacturerUrl, manufacturerUrl) || other.manufacturerUrl == manufacturerUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,maker,model,kind,const DeepCollectionEquality().hash(_specifications),manufacturerUrl);
+
+@override
+String toString() {
+  return 'EquipmentCatalogEntry(id: $id, maker: $maker, model: $model, kind: $kind, specifications: $specifications, manufacturerUrl: $manufacturerUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$EquipmentCatalogEntryCopyWith<$Res> implements $EquipmentCatalogEntryCopyWith<$Res> {
+  factory _$EquipmentCatalogEntryCopyWith(_EquipmentCatalogEntry value, $Res Function(_EquipmentCatalogEntry) _then) = __$EquipmentCatalogEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String maker, String model, EquipmentKind kind, Map<String, String> specifications, String manufacturerUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$EquipmentCatalogEntryCopyWithImpl<$Res>
+    implements _$EquipmentCatalogEntryCopyWith<$Res> {
+  __$EquipmentCatalogEntryCopyWithImpl(this._self, this._then);
+
+  final _EquipmentCatalogEntry _self;
+  final $Res Function(_EquipmentCatalogEntry) _then;
+
+/// Create a copy of EquipmentCatalogEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? maker = null,Object? model = null,Object? kind = null,Object? specifications = null,Object? manufacturerUrl = null,}) {
+  return _then(_EquipmentCatalogEntry(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,maker: null == maker ? _self.maker : maker // ignore: cast_nullable_to_non_nullable
+as String,model: null == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as EquipmentKind,specifications: null == specifications ? _self._specifications : specifications // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,manufacturerUrl: null == manufacturerUrl ? _self.manufacturerUrl : manufacturerUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$TargetOutlook {
+
+ String get targetId; int? get observability; ObservationWindow? get window;
+/// Create a copy of TargetOutlook
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TargetOutlookCopyWith<TargetOutlook> get copyWith => _$TargetOutlookCopyWithImpl<TargetOutlook>(this as TargetOutlook, _$identity);
+
+  /// Serializes this TargetOutlook to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TargetOutlook&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.observability, observability) || other.observability == observability)&&(identical(other.window, window) || other.window == window));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,targetId,observability,window);
+
+@override
+String toString() {
+  return 'TargetOutlook(targetId: $targetId, observability: $observability, window: $window)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TargetOutlookCopyWith<$Res>  {
+  factory $TargetOutlookCopyWith(TargetOutlook value, $Res Function(TargetOutlook) _then) = _$TargetOutlookCopyWithImpl;
+@useResult
+$Res call({
+ String targetId, int? observability, ObservationWindow? window
+});
+
+
+$ObservationWindowCopyWith<$Res>? get window;
+
+}
+/// @nodoc
+class _$TargetOutlookCopyWithImpl<$Res>
+    implements $TargetOutlookCopyWith<$Res> {
+  _$TargetOutlookCopyWithImpl(this._self, this._then);
+
+  final TargetOutlook _self;
+  final $Res Function(TargetOutlook) _then;
+
+/// Create a copy of TargetOutlook
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? targetId = null,Object? observability = freezed,Object? window = freezed,}) {
+  return _then(_self.copyWith(
+targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
+as String,observability: freezed == observability ? _self.observability : observability // ignore: cast_nullable_to_non_nullable
+as int?,window: freezed == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,
+  ));
+}
+/// Create a copy of TargetOutlook
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get window {
+    if (_self.window == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.window!, (value) {
+    return _then(_self.copyWith(window: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [TargetOutlook].
+extension TargetOutlookPatterns on TargetOutlook {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TargetOutlook value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TargetOutlook() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TargetOutlook value)  $default,){
+final _that = this;
+switch (_that) {
+case _TargetOutlook():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TargetOutlook value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TargetOutlook() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String targetId,  int? observability,  ObservationWindow? window)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TargetOutlook() when $default != null:
+return $default(_that.targetId,_that.observability,_that.window);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String targetId,  int? observability,  ObservationWindow? window)  $default,) {final _that = this;
+switch (_that) {
+case _TargetOutlook():
+return $default(_that.targetId,_that.observability,_that.window);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String targetId,  int? observability,  ObservationWindow? window)?  $default,) {final _that = this;
+switch (_that) {
+case _TargetOutlook() when $default != null:
+return $default(_that.targetId,_that.observability,_that.window);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TargetOutlook implements TargetOutlook {
+  const _TargetOutlook({required this.targetId, this.observability, this.window});
+  factory _TargetOutlook.fromJson(Map<String, dynamic> json) => _$TargetOutlookFromJson(json);
+
+@override final  String targetId;
+@override final  int? observability;
+@override final  ObservationWindow? window;
+
+/// Create a copy of TargetOutlook
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TargetOutlookCopyWith<_TargetOutlook> get copyWith => __$TargetOutlookCopyWithImpl<_TargetOutlook>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TargetOutlookToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TargetOutlook&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.observability, observability) || other.observability == observability)&&(identical(other.window, window) || other.window == window));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,targetId,observability,window);
+
+@override
+String toString() {
+  return 'TargetOutlook(targetId: $targetId, observability: $observability, window: $window)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TargetOutlookCopyWith<$Res> implements $TargetOutlookCopyWith<$Res> {
+  factory _$TargetOutlookCopyWith(_TargetOutlook value, $Res Function(_TargetOutlook) _then) = __$TargetOutlookCopyWithImpl;
+@override @useResult
+$Res call({
+ String targetId, int? observability, ObservationWindow? window
+});
+
+
+@override $ObservationWindowCopyWith<$Res>? get window;
+
+}
+/// @nodoc
+class __$TargetOutlookCopyWithImpl<$Res>
+    implements _$TargetOutlookCopyWith<$Res> {
+  __$TargetOutlookCopyWithImpl(this._self, this._then);
+
+  final _TargetOutlook _self;
+  final $Res Function(_TargetOutlook) _then;
+
+/// Create a copy of TargetOutlook
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? targetId = null,Object? observability = freezed,Object? window = freezed,}) {
+  return _then(_TargetOutlook(
+targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
+as String,observability: freezed == observability ? _self.observability : observability // ignore: cast_nullable_to_non_nullable
+as int?,window: freezed == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
+as ObservationWindow?,
+  ));
+}
+
+/// Create a copy of TargetOutlook
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ObservationWindowCopyWith<$Res>? get window {
+    if (_self.window == null) {
+    return null;
+  }
+
+  return $ObservationWindowCopyWith<$Res>(_self.window!, (value) {
+    return _then(_self.copyWith(window: value));
   });
 }
 }

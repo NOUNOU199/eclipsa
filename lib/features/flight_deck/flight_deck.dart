@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../ai_copilot/copilot.dart';
+import '../explore/map_services.dart';
 import '../missions/missions_page.dart';
 import '../missions/plan_widgets.dart';
 import 'flight_controller.dart';
@@ -273,6 +274,20 @@ class _FlightDeckState extends ConsumerState<FlightDeck> {
                     ref.invalidate(flightConditionsProvider(mission.id)),
               ),
               _Conditions(mission.id),
+              if (mission.selectedLocation?.evaluation.location.coordinates
+                  case final Coordinates point)
+                TextButton.icon(
+                  onPressed: () => context.push(
+                    coordinateRoute(
+                      '/weather',
+                      point,
+                      night: mission.startedAt ?? mission.requirements.start,
+                    ),
+                  ),
+                  icon: const Icon(Icons.cloud_outlined),
+                  label: const Text('Detailed astronomical weather'),
+                ),
+
               const SectionHeading('Schedule'),
               PlanVersions(plan),
               const SizedBox(height: 10),

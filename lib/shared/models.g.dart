@@ -50,6 +50,12 @@ _Equipment _$EquipmentFromJson(Map<String, dynamic> json) => _Equipment(
   name: json['name'] as String,
   kind: $enumDecode(_$EquipmentKindEnumMap, json['kind']),
   optional: json['optional'] as bool? ?? false,
+  catalogId: json['catalogId'] as String?,
+  specifications:
+      (json['specifications'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as String),
+      ) ??
+      const {},
 );
 
 Map<String, dynamic> _$EquipmentToJson(_Equipment instance) =>
@@ -58,6 +64,8 @@ Map<String, dynamic> _$EquipmentToJson(_Equipment instance) =>
       'name': instance.name,
       'kind': _$EquipmentKindEnumMap[instance.kind]!,
       'optional': instance.optional,
+      'catalogId': instance.catalogId,
+      'specifications': instance.specifications,
     };
 
 const _$EquipmentKindEnumMap = {
@@ -68,6 +76,9 @@ const _$EquipmentKindEnumMap = {
   EquipmentKind.filter: 'filter',
   EquipmentKind.barlow: 'barlow',
   EquipmentKind.accessory: 'accessory',
+  EquipmentKind.lens: 'lens',
+  EquipmentKind.binoculars: 'binoculars',
+  EquipmentKind.spottingScope: 'spottingScope',
 };
 
 _EquipmentProfile _$EquipmentProfileFromJson(Map<String, dynamic> json) =>
@@ -170,6 +181,7 @@ _TargetRequest _$TargetRequestFromJson(Map<String, dynamic> json) =>
           Priority.medium,
       minutes: (json['minutes'] as num?)?.toInt() ?? 20,
       preferences: json['preferences'] as String? ?? '',
+      mustSee: json['mustSee'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$TargetRequestToJson(_TargetRequest instance) =>
@@ -178,6 +190,7 @@ Map<String, dynamic> _$TargetRequestToJson(_TargetRequest instance) =>
       'priority': _$PriorityEnumMap[instance.priority]!,
       'minutes': instance.minutes,
       'preferences': instance.preferences,
+      'mustSee': instance.mustSee,
     };
 
 const _$PriorityEnumMap = {
@@ -193,6 +206,13 @@ _ObservationRequirements _$ObservationRequirementsFromJson(
   start: DateTime.parse(json['start'] as String),
   end: DateTime.parse(json['end'] as String),
   minutes: (json['minutes'] as num?)?.toInt() ?? 120,
+  availability:
+      $enumDecodeNullable(_$AvailabilityModeEnumMap, json['availability']) ??
+      AvailabilityMode.fixed,
+  setupMinutes: (json['setupMinutes'] as num?)?.toInt() ?? 0,
+  returnDeadline: json['returnDeadline'] == null
+      ? null
+      : DateTime.parse(json['returnDeadline'] as String),
   mode:
       $enumDecodeNullable(_$ObservationModeEnumMap, json['mode']) ??
       ObservationMode.visual,
@@ -215,6 +235,9 @@ Map<String, dynamic> _$ObservationRequirementsToJson(
   'start': instance.start.toIso8601String(),
   'end': instance.end.toIso8601String(),
   'minutes': instance.minutes,
+  'availability': _$AvailabilityModeEnumMap[instance.availability]!,
+  'setupMinutes': instance.setupMinutes,
+  'returnDeadline': instance.returnDeadline?.toIso8601String(),
   'mode': _$ObservationModeEnumMap[instance.mode]!,
   'origin': instance.origin?.toJson(),
   'locationMode': _$LocationModeEnumMap[instance.locationMode]!,
@@ -222,6 +245,13 @@ Map<String, dynamic> _$ObservationRequirementsToJson(
   'skyPreferences': instance.skyPreferences,
   'accessibility': instance.accessibility,
   'equipmentRestrictions': instance.equipmentRestrictions,
+};
+
+const _$AvailabilityModeEnumMap = {
+  AvailabilityMode.fixed: 'fixed',
+  AvailabilityMode.now: 'now',
+  AvailabilityMode.flexible: 'flexible',
+  AvailabilityMode.allNight: 'allNight',
 };
 
 const _$ObservationModeEnumMap = {
@@ -243,6 +273,9 @@ _ObservationLocation _$ObservationLocationFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String?,
       elevationMeters: (json['elevationMeters'] as num?)?.toDouble(),
       terrain: json['terrain'] as String?,
+      access: json['access'] as String?,
+      horizon: json['horizon'] as String?,
+      photo: json['photo'] as String?,
     );
 
 Map<String, dynamic> _$ObservationLocationToJson(
@@ -252,6 +285,9 @@ Map<String, dynamic> _$ObservationLocationToJson(
   'name': instance.name,
   'elevationMeters': instance.elevationMeters,
   'terrain': instance.terrain,
+  'access': instance.access,
+  'horizon': instance.horizon,
+  'photo': instance.photo,
 };
 
 _AtmosphericConditions _$AtmosphericConditionsFromJson(
@@ -379,6 +415,11 @@ _CandidateLocation _$CandidateLocationFromJson(Map<String, dynamic> json) =>
       ),
       distanceKm: (json['distanceKm'] as num?)?.toDouble(),
       score: (json['score'] as num?)?.toInt(),
+      assessment: json['assessment'] == null
+          ? null
+          : SuitabilityAssessment.fromJson(
+              json['assessment'] as Map<String, dynamic>,
+            ),
       advantages:
           (json['advantages'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -397,6 +438,7 @@ Map<String, dynamic> _$CandidateLocationToJson(_CandidateLocation instance) =>
       'schedule': instance.schedule.toJson(),
       'distanceKm': instance.distanceKm,
       'score': instance.score,
+      'assessment': instance.assessment?.toJson(),
       'advantages': instance.advantages,
       'drawbacks': instance.drawbacks,
     };
@@ -789,4 +831,205 @@ Map<String, dynamic> _$ObserverWorkspaceToJson(_ObserverWorkspace instance) =>
       'missions': instance.missions.map((e) => e.toJson()).toList(),
       'posts': instance.posts.map((e) => e.toJson()).toList(),
       'follows': instance.follows.map((e) => e.toJson()).toList(),
+    };
+
+_ObservationWindow _$ObservationWindowFromJson(Map<String, dynamic> json) =>
+    _ObservationWindow(
+      start: DateTime.parse(json['start'] as String),
+      end: DateTime.parse(json['end'] as String),
+    );
+
+Map<String, dynamic> _$ObservationWindowToJson(_ObservationWindow instance) =>
+    <String, dynamic>{
+      'start': instance.start.toIso8601String(),
+      'end': instance.end.toIso8601String(),
+    };
+
+_ForecastReading _$ForecastReadingFromJson(Map<String, dynamic> json) =>
+    _ForecastReading(
+      label: json['label'] as String,
+      value: json['value'] as String?,
+      interpretation: json['interpretation'] as String?,
+      impact: json['impact'] as String,
+    );
+
+Map<String, dynamic> _$ForecastReadingToJson(_ForecastReading instance) =>
+    <String, dynamic>{
+      'label': instance.label,
+      'value': instance.value,
+      'interpretation': instance.interpretation,
+      'impact': instance.impact,
+    };
+
+_HourlyConditions _$HourlyConditionsFromJson(Map<String, dynamic> json) =>
+    _HourlyConditions(
+      time: DateTime.parse(json['time'] as String),
+      cloudPercent: (json['cloudPercent'] as num?)?.toInt(),
+      suitability: (json['suitability'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$HourlyConditionsToJson(_HourlyConditions instance) =>
+    <String, dynamic>{
+      'time': instance.time.toIso8601String(),
+      'cloudPercent': instance.cloudPercent,
+      'suitability': instance.suitability,
+    };
+
+_ObservationForecast _$ObservationForecastFromJson(
+  Map<String, dynamic> json,
+) => _ObservationForecast(
+  point: Coordinates.fromJson(json['point'] as Map<String, dynamic>),
+  source: $enumDecode(_$DataSourceEnumMap, json['source']),
+  issuedAt: json['issuedAt'] == null
+      ? null
+      : DateTime.parse(json['issuedAt'] as String),
+  provenance: json['provenance'] as String?,
+  summary: json['summary'] as String?,
+  moonPhase: json['moonPhase'] as String?,
+  overall: (json['overall'] as num?)?.toInt(),
+  atmosphere: (json['atmosphere'] as num?)?.toInt(),
+  darkness: json['darkness'] == null
+      ? null
+      : ObservationWindow.fromJson(json['darkness'] as Map<String, dynamic>),
+  recommended: json['recommended'] == null
+      ? null
+      : ObservationWindow.fromJson(json['recommended'] as Map<String, dynamic>),
+  readings:
+      (json['readings'] as List<dynamic>?)
+          ?.map((e) => ForecastReading.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  hours:
+      (json['hours'] as List<dynamic>?)
+          ?.map((e) => HourlyConditions.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+);
+
+Map<String, dynamic> _$ObservationForecastToJson(
+  _ObservationForecast instance,
+) => <String, dynamic>{
+  'point': instance.point.toJson(),
+  'source': _$DataSourceEnumMap[instance.source]!,
+  'issuedAt': instance.issuedAt?.toIso8601String(),
+  'provenance': instance.provenance,
+  'summary': instance.summary,
+  'moonPhase': instance.moonPhase,
+  'overall': instance.overall,
+  'atmosphere': instance.atmosphere,
+  'darkness': instance.darkness?.toJson(),
+  'recommended': instance.recommended?.toJson(),
+  'readings': instance.readings.map((e) => e.toJson()).toList(),
+  'hours': instance.hours.map((e) => e.toJson()).toList(),
+};
+
+_SuitabilityFactor _$SuitabilityFactorFromJson(Map<String, dynamic> json) =>
+    _SuitabilityFactor(
+      label: json['label'] as String,
+      score: (json['score'] as num?)?.toInt(),
+      evidence: json['evidence'] as String,
+    );
+
+Map<String, dynamic> _$SuitabilityFactorToJson(_SuitabilityFactor instance) =>
+    <String, dynamic>{
+      'label': instance.label,
+      'score': instance.score,
+      'evidence': instance.evidence,
+    };
+
+_SuitabilityAssessment _$SuitabilityAssessmentFromJson(
+  Map<String, dynamic> json,
+) => _SuitabilityAssessment(
+  status: $enumDecode(_$AssessmentStatusEnumMap, json['status']),
+  summary: json['summary'] as String,
+  source:
+      $enumDecodeNullable(_$DataSourceEnumMap, json['source']) ??
+      DataSource.demo,
+  overall: (json['overall'] as num?)?.toInt(),
+  factors:
+      (json['factors'] as List<dynamic>?)
+          ?.map((e) => SuitabilityFactor.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  hours:
+      (json['hours'] as List<dynamic>?)
+          ?.map((e) => HourlyConditions.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  affectedTargetIds:
+      (json['affectedTargetIds'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  alternatives:
+      (json['alternatives'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  affectedWindow: json['affectedWindow'] == null
+      ? null
+      : ObservationWindow.fromJson(
+          json['affectedWindow'] as Map<String, dynamic>,
+        ),
+  canUseSchedule: json['canUseSchedule'] as bool? ?? true,
+);
+
+Map<String, dynamic> _$SuitabilityAssessmentToJson(
+  _SuitabilityAssessment instance,
+) => <String, dynamic>{
+  'status': _$AssessmentStatusEnumMap[instance.status]!,
+  'summary': instance.summary,
+  'source': _$DataSourceEnumMap[instance.source]!,
+  'overall': instance.overall,
+  'factors': instance.factors.map((e) => e.toJson()).toList(),
+  'hours': instance.hours.map((e) => e.toJson()).toList(),
+  'affectedTargetIds': instance.affectedTargetIds,
+  'alternatives': instance.alternatives,
+  'affectedWindow': instance.affectedWindow?.toJson(),
+  'canUseSchedule': instance.canUseSchedule,
+};
+
+const _$AssessmentStatusEnumMap = {
+  AssessmentStatus.suitable: 'suitable',
+  AssessmentStatus.poorConditions: 'poorConditions',
+  AssessmentStatus.infeasible: 'infeasible',
+  AssessmentStatus.insufficientData: 'insufficientData',
+};
+
+_EquipmentCatalogEntry _$EquipmentCatalogEntryFromJson(
+  Map<String, dynamic> json,
+) => _EquipmentCatalogEntry(
+  id: json['id'] as String,
+  maker: json['maker'] as String,
+  model: json['model'] as String,
+  kind: $enumDecode(_$EquipmentKindEnumMap, json['kind']),
+  specifications: Map<String, String>.from(json['specifications'] as Map),
+  manufacturerUrl: json['manufacturerUrl'] as String,
+);
+
+Map<String, dynamic> _$EquipmentCatalogEntryToJson(
+  _EquipmentCatalogEntry instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'maker': instance.maker,
+  'model': instance.model,
+  'kind': _$EquipmentKindEnumMap[instance.kind]!,
+  'specifications': instance.specifications,
+  'manufacturerUrl': instance.manufacturerUrl,
+};
+
+_TargetOutlook _$TargetOutlookFromJson(Map<String, dynamic> json) =>
+    _TargetOutlook(
+      targetId: json['targetId'] as String,
+      observability: (json['observability'] as num?)?.toInt(),
+      window: json['window'] == null
+          ? null
+          : ObservationWindow.fromJson(json['window'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$TargetOutlookToJson(_TargetOutlook instance) =>
+    <String, dynamic>{
+      'targetId': instance.targetId,
+      'observability': instance.observability,
+      'window': instance.window?.toJson(),
     };

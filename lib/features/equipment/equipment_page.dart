@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
 import '../../shared/models.dart';
@@ -37,6 +38,22 @@ class EquipmentPage extends ConsumerWidget {
       context,
       ref,
       ref.read(equipmentRepositoryProvider).saveEquipment(result),
+    );
+  }
+
+  Future<void> _browse(BuildContext context, WidgetRef ref) async {
+    final entry = await context.push<EquipmentCatalogEntry>('/gear-catalog');
+    if (entry == null || !context.mounted) return;
+    await _editItem(
+      context,
+      ref,
+      Equipment(
+        id: 'gear-${DateTime.now().microsecondsSinceEpoch}',
+        name: '${entry.maker} ${entry.model}',
+        kind: entry.kind,
+        catalogId: entry.id,
+        specifications: entry.specifications,
+      ),
     );
   }
 
@@ -125,9 +142,14 @@ class EquipmentPage extends ConsumerWidget {
                 },
               ),
             ),
+          OutlinedButton.icon(
+            onPressed: () => _browse(context, ref),
+            icon: const Icon(Icons.search),
+            label: const Text('Browse equipment catalog'),
+          ),
           SectionHeading(
             'Inventory',
-            action: 'Add gear',
+            action: 'Add custom gear',
             onAction: () => _editItem(context, ref),
           ),
           if (workspace.equipment.isEmpty)
@@ -186,6 +208,18 @@ class _ItemDialogState extends State<_ItemDialog> {
   late String name = widget.initial?.name ?? '';
   late EquipmentKind kind = widget.initial?.kind ?? EquipmentKind.telescope;
   late bool optional = widget.initial?.optional ?? false;
+  late String specificationText =
+      (widget.initial?.specifications ?? const <String, String>{}).entries
+          .map((field) => '${field.key}: ${field.value}')
+          .join('\n');
+
+  Map<String, String> get specifications => {
+    for (final line in specificationText.split('\n'))
+      if (line.indexOf(':') > 0)
+        line.substring(0, line.indexOf(':')).trim(): line
+            .substring(line.indexOf(':') + 1)
+            .trim(),
+  };
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
@@ -215,6 +249,32 @@ class _ItemDialogState extends State<_ItemDialog> {
               if (entry != null) setState(() => kind = entry);
             },
           ),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Specifications'),
+            subtitle: const Text('Optional'),
+            children: [
+              TextFormField(
+                initialValue: specificationText,
+                minLines: 2,
+                maxLines: 6,
+                decoration: const InputDecoration(
+                  labelText: 'One specification per line',
+                  hintText: 'Aperture: 80 mm',
+                ),
+                onChanged: (text) => specificationText = text,
+                validator: (text) =>
+                    (text ?? '')
+                        .split('\n')
+                        .any(
+                          (line) =>
+                              line.trim().isNotEmpty && line.indexOf(':') <= 0,
+                        )
+                    ? 'Use a name and value separated by a colon.'
+                    : null,
+              ),
+            ],
+          ),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Optional on checklists'),
@@ -241,6 +301,8 @@ class _ItemDialogState extends State<_ItemDialog> {
               name: name,
               kind: kind,
               optional: optional,
+              catalogId: widget.initial?.catalogId,
+              specifications: specifications,
             ),
           );
         },

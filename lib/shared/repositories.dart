@@ -89,3 +89,13 @@ class FeatureException implements Exception {
   @override
   String toString() => message;
 }
+
+abstract interface class ObservationForecastRepository {
+  Future<ObservationForecast> forecast(Coordinates point, DateTime night);
+  Future<List<TargetOutlook>> outlook(Coordinates point, DateTime night);
+  Future<List<ObservationLocation>> nearby(Coordinates origin);
+}
+
+abstract interface class EquipmentCatalogRepository {
+  List<EquipmentCatalogEntry> search(String query, {EquipmentKind? kind});
+}

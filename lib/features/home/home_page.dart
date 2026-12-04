@@ -2,21 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/theme.dart';
 import '../../core/widgets.dart';
 import '../../core/image_credits.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../explore/catalog_page.dart';
+import '../explore/map_services.dart';
+import 'home_insights.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final workspace = ref.watch(workspaceProvider).requireValue;
-    final astronomy = ref.watch(astronomyRepositoryProvider);
-    final weather = astronomy.tonight;
-    final darkness = astronomy.tonightDarkness;
+    final point =
+        ref.watch(selectedPointProvider) ??
+        ref.watch<Coordinates>(initialCoordinatesProvider);
+    final outlook = ref.watch(targetOutlookProvider(forecastQuery(point)));
+    final previewTargets = outlook.asData?.value ?? [];
     final active = workspace.missions
         .where((mission) => mission.status == MissionStatus.active)
         .firstOrNull;
@@ -25,7 +28,13 @@ class HomePage extends ConsumerWidget {
             .where((mission) => mission.status == MissionStatus.completed)
             .toList()
           ..sort((a, b) => b.session!.endedAt.compareTo(a.session!.endedAt));
-    final targets = ref.watch(catalogProvider);
+    final catalog = ref.watch(catalogProvider);
+    final targets = [
+      for (final item in previewTargets)
+        if (catalog.where((target) => target.id == item.targetId).firstOrNull
+            case final CelestialTarget target)
+          target,
+    ];
     final heroImage = ref.watch(featuredImageProvider);
     return Scaffold(
       appBar: AppBar(
@@ -93,8 +102,9 @@ class HomePage extends ConsumerWidget {
               ],
             ),
           ),
-          _HomeHero(image: heroImage),
+          _HomeHero(image: heroImage, point: point),
           ImageCredit(heroImage),
+          TonightOverview(point),
           SectionHeading(
             'Active mission',
             action: 'All missions',
@@ -108,138 +118,75 @@ class HomePage extends ConsumerWidget {
             )
           else
             _ActiveMission(active),
-          const SectionHeading('Tonight’s overview'),
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.nights_stay_outlined,
-                      size: 21,
-                      color: AstroColors.amber,
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        weather.summary ?? 'Conditions unavailable',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    StatusLabel(sourceLabel(weather.source)),
-                  ],
-                ),
-                const Divider(height: 24),
-                Wrap(
-                  spacing: 23,
-                  runSpacing: 14,
-                  children: [
-                    Metric(
-                      'Cloud cover',
-                      weather.cloudPercent == null
-                          ? '—'
-                          : '${weather.cloudPercent}%',
-                    ),
-                    Metric(
-                      'Sky darkness',
-                      darkness.bortle == null
-                          ? '—'
-                          : 'Bortle ${darkness.bortle}',
-                    ),
-                    Metric(
-                      'Moon lit',
-                      weather.moonPercent == null
-                          ? '—'
-                          : '${weather.moonPercent}%',
-                    ),
-                    Metric('Visibility', weather.transparency ?? '—'),
-                  ],
-                ),
-              ],
-            ),
-          ),
           SectionHeading(
             'Discover tonight',
             action: 'View catalog',
             onAction: () => context.push('/catalog'),
           ),
-          SizedBox(
-            height: 224,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: targets.take(3).length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final target = targets[index];
-                return SizedBox(
-                  width: 170,
-                  child: Panel(
-                    padding: EdgeInsets.zero,
-                    onTap: () => context.push('/target/${target.id}'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(height: 94, child: AstroImage(target.image)),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                targetKindLabel(target.kind),
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              Text(
-                                target.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              Text(
-                                target.description,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                target.visibility?.label ??
-                                    'Visibility unavailable',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SectionHeading('Recent activity'),
-          if (recent.isEmpty)
+          if (targets.isEmpty)
             const EmptyPanel(
-              title: 'Your observing log is empty',
+              title: 'Visibility outlook unavailable',
               description:
-                  'Completed sessions and observed targets will appear here.',
-              icon: Icons.history,
+                  'The offline catalog still has object data and equipment suggestions.',
             )
           else
-            for (final mission in recent.take(3))
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.check_circle_outline),
-                title: Text(mission.requirements.name),
-                subtitle: Text(
-                  '${dateLabel(context, mission.session!.endedAt)} · ${mission.results.where((result) => result.outcome == TargetOutcome.observed).length} observed',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/session/${mission.id}'),
+            SizedBox(
+              height: 224,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: targets.take(3).length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final target = targets[index];
+                  return SizedBox(
+                    width: 170,
+                    child: Panel(
+                      padding: EdgeInsets.zero,
+                      onTap: () => context.push('/target/${target.id}'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(height: 94, child: AstroImage(target.image)),
+                          Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  targetKindLabel(target.kind),
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                                Text(
+                                  target.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                Text(
+                                  target.description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'Observability · ${previewTargets.where((item) => item.targetId == target.id).firstOrNull?.observability ?? '—'}/100',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelSmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
+            ),
+          NearbySites(point),
+          HomeActivity(recent),
         ],
       ),
     );
@@ -247,8 +194,9 @@ class HomePage extends ConsumerWidget {
 }
 
 class _HomeHero extends StatelessWidget {
-  const _HomeHero({required this.image});
+  const _HomeHero({required this.image, required this.point});
   final String image;
+  final Coordinates point;
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(20),
@@ -275,7 +223,7 @@ class _HomeHero extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 100, 18, 18),
+          padding: const EdgeInsets.fromLTRB(18, 67, 18, 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -290,7 +238,8 @@ class _HomeHero extends StatelessWidget {
               ),
               const SizedBox(height: 17),
               FilledButton.icon(
-                onPressed: () => context.push('/planner'),
+                onPressed: () =>
+                    context.push(coordinateRoute('/planner', point)),
                 icon: const Icon(Icons.add, size: 19),
                 label: const Text('New Mission'),
               ),

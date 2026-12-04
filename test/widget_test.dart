@@ -164,6 +164,7 @@ void main() {
       );
       await tapLabel(tester, 'Use coordinates');
       await tapLabel(tester, 'Continue');
+      expect(find.text('Celestial targets'), findsOneWidget);
       await tapLabel(tester, 'Andromeda Galaxy');
       await tapLabel(tester, 'Orion Nebula');
       await tapLabel(tester, 'Continue');
@@ -263,4 +264,54 @@ void main() {
     await tapLabel(tester, 'Unfollow');
     expect(storage.value!.follows, isEmpty);
   });
+  testWidgets(
+    'V2 dashboard opens detailed weather and catalog specs are editable',
+    (tester) async {
+      final storage = MemoryStorage();
+      await launch(tester, storage);
+      await reveal(
+        tester,
+        find.text('Weather'),
+        scroller: find.byType(Scrollable).first,
+      );
+      await tapLabel(tester, 'Weather');
+      expect(find.text('Astronomical weather'), findsOneWidget);
+      await tapLabel(tester, 'Hourly values');
+      expect(find.textContaining('Clouds 26%'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Profile'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapLabel(tester, 'My equipment');
+      await reveal(tester, find.text('Browse equipment catalog'));
+      await tapLabel(tester, 'Browse equipment catalog');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search manufacturer or model'),
+        'Sony 20',
+      );
+      await tester.pumpAndSettle();
+      await tapLabel(tester, 'FE 20 mm F1.8 G');
+      await tapLabel(tester, 'Use this equipment');
+      await tapLabel(tester, 'Specifications');
+      final specs = find.widgetWithText(
+        TextFormField,
+        'One specification per line',
+      );
+      final field = tester.widget<TextFormField>(specs);
+      expect(field.initialValue, contains('Focal length: 20 mm'));
+      await tester.enterText(specs, 'Focal length: 20 mm\nNotes: My setup');
+      await tapLabel(tester, 'Save gear');
+      expect(
+        storage.value!.equipment.first.specifications['Notes'],
+        'My setup',
+      );
+      expect(storage.value!.equipment.first.catalogId, 'sony-sel20f18g');
+    },
+  );
 }

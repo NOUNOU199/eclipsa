@@ -13,6 +13,7 @@ import 'map_services.dart';
 final locationEvaluationProvider = FutureProvider.autoDispose
     .family<LocationEvaluation, Coordinates>(
       (ref, point) => ref.watch(locationRepositoryProvider).evaluate(point),
+      retry: serviceRetry,
     );
 
 class ObservationMap extends ConsumerStatefulWidget {
@@ -26,6 +27,7 @@ class _ObservationMapState extends ConsumerState<ObservationMap> {
   final controller = MapController();
   final searchController = TextEditingController();
   Coordinates? device;
+  Coordinates? pickerSelection;
   List<ObservationLocation>? results;
   Object? searchError;
   bool searching = false;
@@ -45,7 +47,11 @@ class _ObservationMapState extends ConsumerState<ObservationMap> {
   LatLng _point(Coordinates point) => LatLng(point.latitude, point.longitude);
 
   void _choose(Coordinates point) {
-    ref.read(selectedPointProvider.notifier).select(point);
+    if (widget.picker) {
+      setState(() => pickerSelection = point);
+    } else {
+      ref.read(selectedPointProvider.notifier).select(point);
+    }
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -88,7 +94,7 @@ class _ObservationMapState extends ConsumerState<ObservationMap> {
   @override
   Widget build(BuildContext context) {
     final origin = ref.watch(initialCoordinatesProvider);
-    final selection = ref.watch(selectedPointProvider);
+    final selection = pickerSelection ?? ref.watch(selectedPointProvider);
     final tiles = ref.watch(mapProvider);
     final offline = ref.watch(demoScenarioProvider) == DemoScenario.offline;
     return Column(
@@ -389,7 +395,7 @@ class _LocationSheet extends ConsumerWidget {
                 onPressed: () {
                   final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  router.push(coordinateRoute('/darkness', point));
+                  router.push(coordinateRoute('/location', point));
                 },
                 child: const Text('Evaluate location'),
               ),

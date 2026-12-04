@@ -6,9 +6,12 @@ import '../core/widgets.dart';
 import '../features/ai_copilot/copilot.dart';
 import '../features/community/community_page.dart';
 import '../features/equipment/equipment_page.dart';
+import '../features/equipment/equipment_catalog_page.dart';
 import '../features/explore/catalog_page.dart';
 import '../features/explore/explore_page.dart';
 import '../features/explore/map_services.dart';
+import '../features/explore/location_details.dart';
+import '../features/weather/forecast_page.dart';
 import '../features/flight_deck/flight_deck.dart';
 import '../features/home/home_page.dart';
 import '../features/missions/mission_planner.dart';
@@ -57,6 +60,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/gear-catalog',
+        builder: (_, _) => const EquipmentCatalogPage(),
+      ),
       GoRoute(path: '/catalog', builder: (_, _) => const CatalogPage()),
       GoRoute(
         path: '/target/:id',
@@ -65,6 +72,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/pick-location',
         builder: (_, _) => const LocationPickerPage(),
+      ),
+      GoRoute(
+        path: '/location',
+        builder: (_, state) {
+          final point = coordinatesFromUri(state.uri);
+          return point == null
+              ? const ExploreNotFound(title: 'Coordinates unavailable')
+              : LocationDetailsPage(point);
+        },
+      ),
+      GoRoute(
+        path: '/weather',
+        builder: (_, state) {
+          final point = coordinatesFromUri(state.uri);
+          final date = DateTime.tryParse(
+            state.uri.queryParameters['night'] ?? '',
+          );
+          return point == null
+              ? const ExploreNotFound(title: 'Forecast location unavailable')
+              : ForecastPage(forecastQuery(point, date));
+        },
       ),
       GoRoute(
         path: '/darkness',
@@ -194,8 +222,9 @@ class _MainShell extends ConsumerWidget {
             context,
             CopilotContext(
               section,
-              coordinates: section == 'Explore'
-                  ? ref.read(selectedPointProvider)
+              coordinates: section == 'Explore' || section == 'Home'
+                  ? ref.read(selectedPointProvider) ??
+                        ref.read(initialCoordinatesProvider)
                   : null,
             ),
           );

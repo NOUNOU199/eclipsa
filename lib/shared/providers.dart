@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'demo_catalog.dart';
+import 'equipment_catalog.dart';
 import 'demo_services.dart';
 import 'models.dart';
 import 'repositories.dart';
@@ -122,3 +123,43 @@ ObservationMission newMission(
     targets: [if (targetId != null) TargetRequest(targetId: targetId)],
   );
 }
+
+final forecastRepositoryProvider = Provider<ObservationForecastRepository>(
+  (ref) => ref.watch(_demoServiceProvider),
+);
+final equipmentCatalogRepositoryProvider = Provider<EquipmentCatalogRepository>(
+  (ref) => const BundledEquipmentCatalog(),
+);
+
+typedef ForecastQuery = ({Coordinates point, DateTime night});
+final observationForecastProvider = FutureProvider.autoDispose
+    .family<ObservationForecast, ForecastQuery>(
+      (ref, query) => ref
+          .watch(forecastRepositoryProvider)
+          .forecast(query.point, query.night),
+      retry: serviceRetry,
+    );
+final targetOutlookProvider = FutureProvider.autoDispose
+    .family<List<TargetOutlook>, ForecastQuery>(
+      (ref, query) => ref
+          .watch(forecastRepositoryProvider)
+          .outlook(query.point, query.night),
+      retry: serviceRetry,
+    );
+final nearbyLocationsProvider = FutureProvider.autoDispose
+    .family<List<ObservationLocation>, Coordinates>(
+      (ref, point) => ref.watch(forecastRepositoryProvider).nearby(point),
+      retry: serviceRetry,
+    );
+
+ForecastQuery forecastQuery(Coordinates point, [DateTime? date]) {
+  final now = date ?? DateTime.now();
+  final night = date == null && now.hour < 7
+      ? now.subtract(const Duration(days: 1))
+      : now;
+  return (point: point, night: DateTime(night.year, night.month, night.day));
+}
+
+Duration? serviceRetry(int attempt, Object error) => error is FeatureException
+    ? null
+    : ProviderContainer.defaultRetry(attempt, error);

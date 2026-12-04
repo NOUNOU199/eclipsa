@@ -1,3 +1,5 @@
+import 'availability.dart';
+import 'demo_forecast.dart';
 import 'demo_catalog.dart';
 import 'models.dart';
 import 'repositories.dart';
@@ -9,7 +11,8 @@ class DemoServices
         RecommendationRepository,
         ObservationPlanRepository,
         FlightDeckRepository,
-        AICopilotRepository {
+        AICopilotRepository,
+        ObservationForecastRepository {
   DemoServices(this.scenario);
   final DemoScenario scenario;
 
@@ -91,14 +94,25 @@ class DemoServices
   PreliminaryObservationSchedule _schedule(
     ObservationMission mission, {
     required bool partial,
+    ObservationWindow? sampleWindow,
   }) {
     final requirements = mission.requirements;
-    final allowedEnd = requirements.start.add(
-      Duration(minutes: requirements.minutes),
-    );
-    final end = allowedEnd.isBefore(requirements.end)
-        ? allowedEnd
-        : requirements.end;
+    final canShift =
+        requirements.availability == AvailabilityMode.flexible ||
+        requirements.availability == AvailabilityMode.allNight;
+    final proposedStart = sampleWindow?.start;
+    final length = Duration(minutes: requirements.minutes);
+    final fitsPreferredSlot =
+        proposedStart != null &&
+        proposedStart.isAfter(requirements.readyAt) &&
+        !proposedStart.add(length).isAfter(requirements.hardEnd);
+    final start = canShift && fitsPreferredSlot
+        ? proposedStart
+        : requirements.readyAt;
+    final requestedEnd = start.add(length);
+    final end = requestedEnd.isBefore(requirements.hardEnd)
+        ? requestedEnd
+        : requirements.hardEnd;
     final fixtureOrder = partial ? demoCatalog.reversed : demoCatalog;
     final equipment =
         mission.equipment?.items
@@ -106,7 +120,7 @@ class DemoServices
             .map((item) => item.name)
             .toList() ??
         <String>[];
-    var slotStart = requirements.start;
+    var slotStart = start;
     final slots = <ScheduledTarget>[];
     for (final target in fixtureOrder) {
       final request = mission.targets
@@ -123,7 +137,7 @@ class DemoServices
           priority: request.priority,
           visibility: AstronomicalVisibility(
             label: 'Illustrative window',
-            start: requirements.start,
+            start: start,
             end: end,
           ),
           equipment: equipment,
@@ -169,31 +183,7 @@ class DemoServices
     };
     final candidates = [
       for (final (index, site) in sites.indexed)
-        CandidateLocation(
-          evaluation: _evaluation(site),
-          schedule: unavailable
-              ? PreliminaryObservationSchedule(
-                  requestedCount: mission.targets.length,
-                )
-              : _schedule(
-                  mission,
-                  partial:
-                      index > 0 || scenario == DemoScenario.partialVisibility,
-                ),
-          score: mode == LocationMode.alternatives
-              ? (index == 0 ? 88 : 73)
-              : null,
-          advantages: [
-            if (mode == LocationMode.exact)
-              'Uses your exact selection'
-            else
-              'Included in the Algiers-area demo',
-          ],
-          drawbacks: [
-            'Road access and travel time unavailable',
-            if (unavailable) 'Demo scenario has no usable observing window',
-          ],
-        ),
+        _candidate(mission, site, index: index, unavailable: unavailable),
     ];
     // Ranking consumes the candidates only after each carries its own fixture schedule.
     if (mode == LocationMode.alternatives) {
@@ -204,6 +194,173 @@ class DemoServices
       mode: mode,
       candidates: candidates,
     );
+  }
+
+  CandidateLocation _candidate(
+    ObservationMission mission,
+    ObservationLocation site, {
+    required int index,
+    required bool unavailable,
+  }) {
+    final requirements = mission.requirements;
+    final evaluation = _evaluation(site);
+    final forecast = demoForecast(
+      site.coordinates,
+      requirements.start,
+      tonight,
+    );
+    final schedule = unavailable
+        ? PreliminaryObservationSchedule(requestedCount: mission.targets.length)
+        : _schedule(
+            mission,
+            partial: index > 0 || scenario == DemoScenario.partialVisibility,
+            sampleWindow: forecast.recommended,
+          );
+    final included = schedule.targets.map((slot) => slot.targetId).toSet();
+    final missing = mission.targets
+        .where((target) => !included.contains(target.targetId))
+        .toList();
+    final missingMustSee = missing.any((target) => target.mustSee);
+    final weather = scenario == DemoScenario.unfavorableWeather;
+    final status = switch ((
+      weather,
+      schedule.targets.isEmpty || missingMustSee,
+      forecast.overall == null,
+    )) {
+      (true, _, _) => AssessmentStatus.poorConditions,
+      (_, true, _) => AssessmentStatus.infeasible,
+      (_, _, true) => AssessmentStatus.insufficientData,
+      _ => AssessmentStatus.suitable,
+    };
+    final demoScore = switch (status) {
+      AssessmentStatus.suitable => index == 0 ? 88 : 73,
+      AssessmentStatus.poorConditions => forecast.overall,
+      _ => null,
+    };
+    final known = site.name != null;
+    final equipment = mission.equipment;
+    final assessment = SuitabilityAssessment(
+      status: status,
+      overall: demoScore,
+      summary: switch (status) {
+        AssessmentStatus.suitable =>
+          missing.isEmpty
+              ? 'The fixture schedule fits all requested targets.'
+              : 'The fixture schedule fits only part of your target list.',
+        AssessmentStatus.poorConditions =>
+          known
+              ? 'The overcast fixture closes this observation window.'
+              : 'The scenario simulates an overcast window. Forecast coverage at these coordinates is unavailable.',
+        AssessmentStatus.infeasible =>
+          missingMustSee
+              ? 'At least one must-see target is missing from the preliminary schedule.'
+              : 'The fixture has no usable slots in the requested window.',
+        AssessmentStatus.insufficientData =>
+          'Local atmosphere and darkness data are unavailable. You can still use the illustrative schedule.',
+      },
+      canUseSchedule: schedule.targets.isNotEmpty && !missingMustSee,
+      affectedTargetIds: missing.map((target) => target.targetId).toList(),
+      affectedWindow: ObservationWindow(
+        start: requirements.readyAt,
+        end: requirements.hardEnd,
+      ),
+      hours: forecast.hours,
+      factors: [
+        SuitabilityFactor(
+          label: 'Atmospheric quality',
+          score: forecast.atmosphere,
+          evidence: known
+              ? '${evaluation.atmosphere.cloudPercent ?? 'Unknown'}% cloud cover in the fixture.'
+              : 'Local readings unavailable.',
+        ),
+        SuitabilityFactor(
+          label: 'Sky darkness',
+          score: known ? 79 : null,
+          evidence: known
+              ? 'Illustrative Bortle ${evaluation.darkness.bortle}.'
+              : 'No local darkness measurement or estimate.',
+        ),
+        SuitabilityFactor(
+          label: 'Target observability',
+          score: known ? (missing.isEmpty ? 87 : 57) : null,
+          evidence:
+              '${schedule.targets.length} of ${schedule.requestedCount} targets fit the illustrative schedule.',
+        ),
+        SuitabilityFactor(
+          label: 'Equipment compatibility',
+          evidence: equipment == null || equipment.items.isEmpty
+              ? 'No equipment setup is selected. Review the target requirements.'
+              : 'Setup: ${equipment.name}. Optical compatibility has not been evaluated.',
+        ),
+        SuitabilityFactor(
+          label: 'Geographical suitability',
+          evidence:
+              '${site.terrain ?? 'Terrain unavailable'}. Routing, site access and horizon clearance are unverified.',
+        ),
+      ],
+      alternatives: [
+        if (weather || !known)
+          'Compare another location or choose a different observing night.',
+        if (missing.isNotEmpty)
+          'Extend availability, shorten individual target durations or revise the target list.',
+        if (missingMustSee || equipment == null)
+          'Review target equipment and select a suitable setup before confirming.',
+        if (requirements.returnDeadline != null)
+          'Verify a route and allow time to return before your deadline.',
+      ],
+    );
+    return CandidateLocation(
+      evaluation: evaluation,
+      schedule: schedule,
+      score: demoScore,
+      assessment: assessment,
+      advantages: [
+        if (requirements.locationMode == LocationMode.exact)
+          'Uses your exact selection'
+        else
+          'Included in the Algiers-area demo',
+      ],
+      drawbacks: const ['Road access and travel time unavailable'],
+    );
+  }
+
+  @override
+  Future<ObservationForecast> forecast(
+    Coordinates point,
+    DateTime night,
+  ) async {
+    await _request();
+    return demoForecast(point, night, tonight);
+  }
+
+  @override
+  Future<List<TargetOutlook>> outlook(Coordinates point, DateTime night) async {
+    final sample = await forecast(point, night);
+    final window = sample.recommended;
+    if (window == null) return [];
+    return [
+      TargetOutlook(targetId: 'M31', observability: 88, window: window),
+      TargetOutlook(targetId: 'M42', observability: 81, window: window),
+      TargetOutlook(targetId: 'JUP', observability: 76, window: window),
+      const TargetOutlook(targetId: 'M45', observability: 72),
+    ];
+  }
+
+  @override
+  Future<List<ObservationLocation>> nearby(Coordinates origin) async {
+    await _request();
+    if (scenario == DemoScenario.noLocations ||
+        scenario == DemoScenario.unfavorableWeather) {
+      return [];
+    }
+    if (origin != homeOrigin && origin != demoLocations[1].coordinates) {
+      return [];
+    }
+    return demoLocations
+        .skip(1)
+        .take(2)
+        .where((site) => site.coordinates != origin)
+        .toList();
   }
 
   @override

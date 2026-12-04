@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
 import '../../shared/models.dart';
+import '../../shared/availability.dart';
 import '../../shared/providers.dart';
 import '../explore/catalog_page.dart';
 import 'plan_widgets.dart';
@@ -18,7 +19,8 @@ class RequirementFields extends StatelessWidget {
     required this.update,
   });
   final ObservationRequirements value;
-  final ValueChanged<ObservationRequirements> update;
+  final ValueChanged<ObservationRequirements Function(ObservationRequirements)>
+  update;
 
   Future<void> _date(BuildContext context) async {
     final date = await showDatePicker(
@@ -36,9 +38,12 @@ class RequirementFields extends StatelessWidget {
       value.start.minute,
     );
     update(
-      value.copyWith(
+      (current) => current.copyWith(
         start: start,
-        end: start.add(value.end.difference(value.start)),
+        end: start.add(current.end.difference(current.start)),
+        returnDeadline: current.returnDeadline?.add(
+          start.difference(current.start),
+        ),
       ),
     );
   }
@@ -76,7 +81,44 @@ class RequirementFields extends StatelessWidget {
         finish.minute,
       );
     }
-    update(value.copyWith(start: start, end: finish));
+    update((current) => current.copyWith(start: start, end: finish));
+  }
+
+  Future<void> _deadline(BuildContext context) async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: value.returnDeadline ?? value.end,
+      firstDate: DateTime(value.start.year, value.start.month, value.start.day),
+      lastDate: DateTime(2101),
+    );
+    if (date == null || !context.mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(value.returnDeadline ?? value.end),
+    );
+    if (time == null || !context.mounted) return;
+    update(
+      (current) => current.copyWith(
+        returnDeadline: DateTime(
+          date.year,
+          date.month,
+          date.day,
+          time.hour,
+          time.minute,
+        ),
+      ),
+    );
+  }
+
+  void _updateDuration(
+    ObservationRequirements Function(ObservationRequirements) adjust,
+  ) {
+    update((current) {
+      final next = adjust(current);
+      return next.availability == AvailabilityMode.now
+          ? selectAvailability(next, AvailabilityMode.now, current.start)
+          : next;
+    });
   }
 
   @override
@@ -90,79 +132,12 @@ class RequirementFields extends StatelessWidget {
           hintText: 'e.g. Orion after dusk',
         ),
         textCapitalization: TextCapitalization.sentences,
-        onChanged: (name) => update(value.copyWith(name: name)),
+        onChanged: (name) => update((current) => current.copyWith(name: name)),
         validator: (name) => name == null || name.trim().isEmpty
             ? 'Enter a mission name.'
             : null,
       ),
       const SizedBox(height: 13),
-      Panel(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            ListTile(
-              title: const Text('Observation date'),
-              subtitle: Text(dateLabel(context, value.start)),
-              leading: const Icon(Icons.calendar_today_outlined),
-              trailing: const Icon(Icons.edit_outlined),
-              onTap: () => _date(context),
-            ),
-            const Divider(height: 1),
-            Row(
-              children: [
-                Expanded(
-                  child: ListTile(
-                    title: const Text('Starts'),
-                    subtitle: Text(timeLabel(context, value.start)),
-                    onTap: () => _time(context, end: false),
-                  ),
-                ),
-                Expanded(
-                  child: ListTile(
-                    title: const Text('Ends'),
-                    subtitle: Text(
-                      '${timeLabel(context, value.end)}${value.end.day != value.start.day ? ' +1 day' : ''}',
-                    ),
-                    onTap: () => _time(context, end: true),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 13),
-      TextFormField(
-        initialValue: value.minutes == 0 ? '' : '${value.minutes}',
-        decoration: const InputDecoration(
-          labelText: 'Observation duration (min)',
-        ),
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        validator: (text) {
-          final minutes = int.tryParse(text ?? '') ?? 0;
-          if (minutes <= 0) return 'Enter a positive duration.';
-          if (minutes > value.end.difference(value.start).inMinutes) {
-            return 'Duration exceeds the selected window.';
-          }
-          return null;
-        },
-        onChanged: (text) =>
-            update(value.copyWith(minutes: int.tryParse(text) ?? 0)),
-      ),
-      const SizedBox(height: 13),
-      DropdownButtonFormField<ObservationMode>(
-        initialValue: value.mode,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Observation mode'),
-        items: [
-          for (final mode in ObservationMode.values)
-            DropdownMenuItem(value: mode, child: Text(namedEnum(mode))),
-        ],
-        onChanged: (mode) {
-          if (mode != null) update(value.copyWith(mode: mode));
-        },
-      ),
       const SectionHeading('Observation location'),
       Panel(
         padding: EdgeInsets.zero,
@@ -176,7 +151,7 @@ class RequirementFields extends StatelessWidget {
           onTap: () async {
             final point = await context.push<Coordinates>('/pick-location');
             if (point != null && context.mounted) {
-              update(value.copyWith(origin: point));
+              update((current) => current.copyWith(origin: point));
             }
           },
         ),
@@ -189,10 +164,180 @@ class RequirementFields extends StatelessWidget {
             builder: (_) => _CoordinateDialog(value.origin),
           );
           if (point != null && context.mounted) {
-            update(value.copyWith(origin: point));
+            update((current) => current.copyWith(origin: point));
           }
         },
         child: const Text('Enter coordinates'),
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<AvailabilityMode>(
+        initialValue: value.availability,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'When can you observe?'),
+        items: const [
+          DropdownMenuItem(
+            value: AvailabilityMode.now,
+            child: Text('Observe now'),
+          ),
+          DropdownMenuItem(
+            value: AvailabilityMode.fixed,
+            child: Text('Fixed time window'),
+          ),
+          DropdownMenuItem(
+            value: AvailabilityMode.flexible,
+            child: Text('Flexible hours'),
+          ),
+          DropdownMenuItem(
+            value: AvailabilityMode.allNight,
+            child: Text('All night'),
+          ),
+        ],
+        onChanged: (mode) {
+          if (mode != null) {
+            update(
+              (current) => selectAvailability(current, mode, DateTime.now()),
+            );
+          }
+        },
+      ),
+      const SizedBox(height: 12),
+      Panel(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            ListTile(
+              title: Text(
+                value.availability == AvailabilityMode.now
+                    ? 'Observing now'
+                    : 'Observation date',
+              ),
+              subtitle: Text(dateLabel(context, value.start)),
+              leading: const Icon(Icons.calendar_today_outlined),
+              trailing: value.availability == AvailabilityMode.now
+                  ? null
+                  : const Icon(Icons.edit_outlined),
+              onTap: value.availability == AvailabilityMode.now
+                  ? null
+                  : () => _date(context),
+            ),
+            const Divider(height: 1),
+            Row(
+              children: [
+                Expanded(
+                  child: ListTile(
+                    title: const Text('Starts'),
+                    subtitle: Text(timeLabel(context, value.start)),
+                    onTap:
+                        value.availability == AvailabilityMode.fixed ||
+                            value.availability == AvailabilityMode.flexible
+                        ? () => _time(context, end: false)
+                        : null,
+                  ),
+                ),
+                Expanded(
+                  child: ListTile(
+                    title: const Text('Ends'),
+                    subtitle: Text(
+                      '${timeLabel(context, value.end)}${value.end.day != value.start.day ? ' +1 day' : ''}',
+                    ),
+                    onTap:
+                        value.availability == AvailabilityMode.fixed ||
+                            value.availability == AvailabilityMode.flexible
+                        ? () => _time(context, end: true)
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      if (value.availability == AvailabilityMode.flexible ||
+          value.availability == AvailabilityMode.allNight)
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Text(
+            value.availability == AvailabilityMode.allNight
+                ? 'All-night availability covers 19:00 to 07:00. Astronomical darkness is listed separately.'
+                : 'Set the widest window you can make. Your scheduled session can start anywhere within it.',
+          ),
+        ),
+      const SizedBox(height: 13),
+      TextFormField(
+        initialValue: value.minutes == 0 ? '' : '${value.minutes}',
+        decoration: const InputDecoration(
+          labelText: 'Observation duration (min)',
+        ),
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        validator: (text) {
+          final minutes = int.tryParse(text ?? '') ?? 0;
+          if (minutes <= 0) return 'Enter a positive duration.';
+          if (minutes > value.availableMinutes) {
+            return 'Duration does not fit after setup and before your deadline.';
+          }
+          return null;
+        },
+        onChanged: (text) => _updateDuration(
+          (current) => current.copyWith(minutes: int.tryParse(text) ?? 0),
+        ),
+      ),
+      const SizedBox(height: 13),
+      DropdownButtonFormField<ObservationMode>(
+        initialValue: value.mode,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Observation mode'),
+        items: [
+          for (final mode in ObservationMode.values)
+            DropdownMenuItem(value: mode, child: Text(namedEnum(mode))),
+        ],
+        onChanged: (mode) {
+          if (mode != null) update((current) => current.copyWith(mode: mode));
+        },
+      ),
+      ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: const Text('Setup and return deadline'),
+        subtitle: const Text('Optional'),
+        children: [
+          TextFormField(
+            initialValue: value.setupMinutes > 0 ? '${value.setupMinutes}' : '',
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            decoration: const InputDecoration(labelText: 'Setup time (min)'),
+            onChanged: (text) => _updateDuration(
+              (current) =>
+                  current.copyWith(setupMinutes: int.tryParse(text) ?? 0),
+            ),
+          ),
+          ListTile(
+            title: const Text('Return by'),
+            subtitle: Text(
+              value.returnDeadline == null
+                  ? 'No deadline'
+                  : '${dateLabel(context, value.returnDeadline!)} · ${timeLabel(context, value.returnDeadline!)}',
+            ),
+            onTap: () => _deadline(context),
+            trailing: value.returnDeadline == null
+                ? const Icon(Icons.schedule)
+                : IconButton(
+                    tooltip: 'Remove return deadline',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => update(
+                      (current) => current.copyWith(returnDeadline: null),
+                    ),
+                  ),
+          ),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Travel time requires a routing source. Leave time to return when choosing your window.',
+            ),
+          ),
+        ],
       ),
     ],
   );
@@ -279,10 +424,20 @@ class TargetFields extends ConsumerStatefulWidget {
 
 class _TargetFieldsState extends ConsumerState<TargetFields> {
   String query = '';
+  TargetKind? kind;
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(catalogProvider);
     final targets = widget.targets;
+    final matches = catalog
+        .where(
+          (item) =>
+              (kind == null || kind == item.kind) &&
+              '${item.name} ${item.id} ${item.constellation}'
+                  .toLowerCase()
+                  .contains(query),
+        )
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -294,17 +449,33 @@ class _TargetFieldsState extends ConsumerState<TargetFields> {
             prefixIcon: Icon(Icons.search),
           ),
         ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<TargetKind>(
+          initialValue: kind,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Target category'),
+          items: [
+            const DropdownMenuItem(child: Text('All targets')),
+            for (final item in TargetKind.values)
+              DropdownMenuItem(value: item, child: Text(targetKindLabel(item))),
+          ],
+          onChanged: (value) => setState(() => kind = value),
+        ),
         const SectionHeading('Catalog'),
         Panel(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              for (final target in catalog.where(
-                (item) =>
-                    '${item.name} ${item.id}'.toLowerCase().contains(query),
-              ))
+              for (final target in matches)
                 CheckboxListTile(
                   title: Text(target.name),
+                  secondary: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox.square(
+                      dimension: 39,
+                      child: AstroImage(target.image),
+                    ),
+                  ),
                   subtitle: Text(
                     '${target.id} · ${targetKindLabel(target.kind)}',
                   ),
@@ -314,10 +485,7 @@ class _TargetFieldsState extends ConsumerState<TargetFields> {
                     if (checked == true) TargetRequest(targetId: target.id),
                   ]),
                 ),
-              if (!catalog.any(
-                (item) =>
-                    '${item.name} ${item.id}'.toLowerCase().contains(query),
-              ))
+              if (matches.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(15),
                   child: Text('No matching targets.'),
@@ -343,7 +511,7 @@ class _TargetFieldsState extends ConsumerState<TargetFields> {
                       choice.targetId,
                 ),
                 subtitle: Text(
-                  '${namedEnum(choice.priority)} priority · ${choice.minutes} min${choice.preferences.isEmpty ? '' : '\n${choice.preferences}'}',
+                  '${namedEnum(choice.priority)} priority · ${choice.minutes} min${choice.mustSee ? ' · Must see' : ''}${choice.preferences.isEmpty ? '' : '\n${choice.preferences}'}',
                 ),
                 trailing: IconButton(
                   tooltip: 'Remove ${choice.targetId}',
@@ -436,6 +604,14 @@ class _TargetOptionsState extends State<_TargetOptions> {
                   value = value.copyWith(minutes: int.tryParse(text) ?? 0),
             ),
             const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Must-see target'),
+              subtitle: const Text('Flag plans that cannot fit this target.'),
+              value: value.mustSee,
+              onChanged: (enabled) =>
+                  setState(() => value = value.copyWith(mustSee: enabled)),
+            ),
             TextFormField(
               initialValue: value.preferences,
               decoration: const InputDecoration(
@@ -522,6 +698,44 @@ class EquipmentFields extends ConsumerWidget {
                     ...items.where((entry) => entry.id != item.id),
                     if (selected == true) item,
                   ],
+                ),
+              ),
+            ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final entry = await context.push<EquipmentCatalogEntry>(
+                '/gear-catalog',
+              );
+              if (entry == null || !context.mounted) return;
+              final gear = Equipment(
+                id: 'catalog-${entry.id}',
+                catalogId: entry.id,
+                name: '${entry.maker} ${entry.model}',
+                kind: entry.kind,
+                specifications: entry.specifications,
+              );
+              update(
+                value!.copyWith(
+                  items: [...items.where((item) => item.id != gear.id), gear],
+                ),
+              );
+            },
+            icon: const Icon(Icons.search),
+            label: const Text('Choose from equipment catalog'),
+          ),
+          for (final item in items.where(
+            (item) => !workspace.equipment.any((saved) => saved.id == item.id),
+          ))
+            ListTile(
+              title: Text(item.name),
+              subtitle: Text(namedEnum(item.kind)),
+              trailing: IconButton(
+                tooltip: 'Remove ${item.name}',
+                icon: const Icon(Icons.close),
+                onPressed: () => update(
+                  value!.copyWith(
+                    items: items.where((gear) => gear.id != item.id).toList(),
+                  ),
                 ),
               ),
             ),
@@ -634,7 +848,7 @@ class ConstraintFields extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Observation duration · ${value.minutes} minutes within a ${math.max(0, value.end.difference(value.start).inMinutes)}-minute window',
+          'Observation duration · ${value.minutes} minutes within a ${math.max(0, value.availableMinutes)}-minute window',
         ),
       ],
     );
@@ -648,7 +862,9 @@ class EvaluationFields extends StatelessWidget {
     required this.selected,
     required this.select,
     required this.retry,
+    required this.editStep,
   });
+  final VoidCallback? Function(int) editStep;
   final AsyncValue<LocationRecommendation> value;
   final CandidateLocation? selected;
   final ValueChanged<CandidateLocation> select;
@@ -673,6 +889,34 @@ class EvaluationFields extends StatelessWidget {
             description:
                 'Try Observe here, or use the Algiers marker to see the alternative-location fixture.',
           ),
+        if (result.candidates.isEmpty ||
+            result.candidates.any(
+              (item) =>
+                  item.assessment?.status != AssessmentStatus.suitable ||
+                  item.assessment!.affectedTargetIds.isNotEmpty,
+            )) ...[
+          Wrap(
+            spacing: 5,
+            children: [
+              TextButton(
+                onPressed: editStep(0),
+                child: const Text('Edit availability'),
+              ),
+              TextButton(
+                onPressed: editStep(1),
+                child: const Text('Edit targets'),
+              ),
+              TextButton(
+                onPressed: editStep(2),
+                child: const Text('Edit equipment'),
+              ),
+              TextButton(
+                onPressed: editStep(3),
+                child: const Text('Change location mode'),
+              ),
+            ],
+          ),
+        ],
         for (final candidate in result.candidates)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
