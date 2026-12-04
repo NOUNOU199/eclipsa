@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useSectionReveal } from "../hooks/useSectionReveal";
+import { useStaggerReveal } from "../hooks/useStaggerReveal";
 
 type Risk = "low" | "medium" | "dew";
 
@@ -47,7 +48,9 @@ type CompareProps = {
 
 export default function Compare({ reducedMotion }: CompareProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   useSectionReveal(contentRef, reducedMotion);
+  useStaggerReveal(listRef, reducedMotion, ".site-row", 0.1);
 
   return (
     <section
@@ -68,7 +71,7 @@ export default function Compare({ reducedMotion }: CompareProps) {
             </p>
           </header>
 
-          <ul className="compare__list" aria-label="Ranked sites">
+          <ul className="compare__list" aria-label="Ranked sites" ref={listRef}>
             {SITES.map((site) => (
               <li
                 className={`site-row${site.best ? " site-row--best" : ""}`}

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useSectionReveal } from "../hooks/useSectionReveal";
+import { useStaggerReveal } from "../hooks/useStaggerReveal";
 
 const STEPS = [
   {
@@ -40,7 +41,9 @@ type WorkflowProps = {
 
 export default function Workflow({ reducedMotion }: WorkflowProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLOListElement>(null);
   useSectionReveal(contentRef, reducedMotion);
+  useStaggerReveal(gridRef, reducedMotion, ".workflow-item");
 
   return (
     <section
@@ -53,7 +56,7 @@ export default function Workflow({ reducedMotion }: WorkflowProps) {
         <h2 id="workflow-title" className="section-heading">
           One workflow, from sofa to sky
         </h2>
-        <ol className="workflow__grid">
+        <ol className="workflow__grid" ref={gridRef}>
           {STEPS.map((step) => (
             <li className="workflow-item" key={step.number}>
               <span className="workflow-item__num">{step.number}</span>

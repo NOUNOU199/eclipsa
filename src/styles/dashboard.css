@@ -2389,3 +2389,167 @@
     text-align: left;
   }
 }
+
+/* ============================================================
+   Signature lunar ambient motion
+   ============================================================ */
+
+.dash-resume__moon {
+  animation: dash-moon-float 8s ease-in-out infinite;
+}
+
+@keyframes dash-moon-float {
+  0%,
+  100% {
+    transform: translateY(-50%);
+  }
+  50% {
+    transform: translateY(calc(-50% - 7px));
+  }
+}
+
+.dash-resume__orbits {
+  animation: dash-orbit-spin 46s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+@keyframes dash-orbit-spin {
+  from {
+    transform: translateY(-50%) rotate(0deg);
+  }
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+.dash-resume__glow {
+  animation: dash-glow-pulse 8s ease-in-out infinite;
+}
+
+@keyframes dash-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* Hover polish for plan rows */
+.dash-plan__icon {
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dash-plan:hover .dash-plan__icon,
+.dash-plan:focus-visible .dash-plan__icon {
+  border-color: rgba(159, 180, 255, 0.34);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.dash-plan__name {
+  transition: color 0.2s ease;
+}
+
+.dash-plan:hover .dash-plan__name {
+  color: #ffffff;
+}
+
+.dash-feed__item {
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dash-trip-row__date,
+.dash-feed__time {
+  transition: color 0.2s ease;
+}
+
+.dash-trip-row:hover .dash-trip-row__date {
+  color: #c3cffb;
+}
+
+/* Arrow nudge on primary/light CTAs */
+.dash-btn svg,
+.dash-resume__actions svg {
+  transition: transform 0.2s ease;
+}
+
+.dash-btn:hover svg,
+.dash-resume__actions a:hover svg {
+  transform: translateX(2px);
+}
+
+.dash-btn--ghost:hover svg {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-resume__moon,
+  .dash-resume__orbits,
+  .dash-resume__glow {
+    animation: none;
+  }
+
+  .dash-btn svg,
+  .dash-resume__actions svg {
+    transition: none;
+  }
+}
+
+/* Sliding sidebar active indicator */
+.dash-sidebar__nav {
+  position: relative;
+}
+
+.dash-sidebar__indicator {
+  position: absolute;
+  top: 0;
+  left: -18px;
+  width: 3px;
+  height: 36px;
+  border-radius: 0 3px 3px 0;
+  background: var(--d-glow);
+  box-shadow: 0 0 12px rgba(159, 180, 255, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dash-sidebar__link.is-active::before {
+  display: none;
+}
+
+/* Latest trip progress reveal + hover illumination */
+.dash-meter > span {
+  transform-origin: left center;
+  animation: dash-meter-grow 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.25s;
+}
+
+@keyframes dash-meter-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.dash-trip {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dash-trip:hover {
+  border-color: rgba(159, 180, 255, 0.22);
+  box-shadow: 0 22px 50px -30px rgba(159, 180, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-meter > span {
+    animation: none;
+  }
+}

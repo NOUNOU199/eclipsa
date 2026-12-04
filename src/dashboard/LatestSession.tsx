@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   Activity,
   CalendarDays,
@@ -5,8 +6,10 @@ import {
   MinusCircle,
   Target,
 } from "lucide-react";
+import gsap from "gsap";
 import DashboardEmptyState from "./DashboardEmptyState";
 import CountUp from "./CountUp";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import type { SessionSummary } from "./types";
 
 type LatestSessionProps = {
@@ -20,27 +23,10 @@ function formatDuration(minutes: number): string {
   return `${hours}h ${rest}m`;
 }
 
-export default function LatestSession({ session }: LatestSessionProps) {
-  if (!session) {
-    return (
-      <section className="dash-card dash-session" data-anim="reveal">
-        <div className="dash-section__head">
-          <div>
-            <p className="dash-eyebrow">Field record</p>
-            <h2 className="dash-section__title">Latest session</h2>
-          </div>
-        </div>
-        <DashboardEmptyState
-          icon={Activity}
-          title="No completed session yet"
-          description="Once you finish an observing night, your active time and target results will be recorded here."
-          actionLabel="Open trip log"
-          actionTo="/history"
-          compact
-        />
-      </section>
-    );
-  }
+function SessionContent({ session }: { session: SessionSummary }) {
+  const reducedMotion = useReducedMotion();
+  const ringRef = useRef<SVGCircleElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
 
   const skipped = Math.max(
     0,
@@ -52,21 +38,52 @@ export default function LatestSession({ session }: LatestSessionProps) {
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - ratio);
-  const maxMinutes = Math.max(1, ...session.recentMinutes.map((bar) => bar.minutes));
+  const maxMinutes = Math.max(
+    1,
+    ...session.recentMinutes.map((bar) => bar.minutes)
+  );
+
+  useEffect(() => {
+    if (reducedMotion) {
+      gsap.set(ringRef.current, { strokeDashoffset: offset });
+      return;
+    }
+
+    const ringTween = gsap.fromTo(
+      ringRef.current,
+      { strokeDashoffset: circumference },
+      {
+        strokeDashoffset: offset,
+        duration: 1.1,
+        ease: "power2.out",
+        delay: 0.15,
+      }
+    );
+
+    const bars = barsRef.current?.querySelectorAll(".dash-session__bar");
+    const barsTween = bars
+      ? gsap.fromTo(
+          bars,
+          { scaleY: 0, autoAlpha: 0, transformOrigin: "bottom center" },
+          {
+            scaleY: 1,
+            autoAlpha: 1,
+            duration: 0.5,
+            stagger: 0.035,
+            ease: "power2.out",
+            delay: 0.2,
+          }
+        )
+      : null;
+
+    return () => {
+      ringTween.kill();
+      barsTween?.kill();
+    };
+  }, [reducedMotion, offset, circumference]);
 
   return (
-    <section className="dash-card dash-session" data-anim="reveal">
-      <div className="dash-section__head">
-        <div>
-          <p className="dash-eyebrow">Field record</p>
-          <h2 className="dash-section__title">Latest session</h2>
-        </div>
-        <span className="dash-chip dash-chip--muted">
-          <CalendarDays size={12} strokeWidth={1.6} aria-hidden="true" />
-          {session.dateLabel}
-        </span>
-      </div>
-
+    <>
       <div className="dash-session__body">
         <div className="dash-session__ring">
           <svg viewBox="0 0 128 128" aria-hidden="true">
@@ -79,6 +96,7 @@ export default function LatestSession({ session }: LatestSessionProps) {
               strokeWidth="7"
             />
             <circle
+              ref={ringRef}
               className="dash-session__ring-progress"
               cx="64"
               cy="64"
@@ -100,10 +118,7 @@ export default function LatestSession({ session }: LatestSessionProps) {
           </svg>
           <span className="dash-session__ring-center">
             <span className="dash-session__time">
-              <CountUp
-                value={session.activeMinutes}
-                format={formatDuration}
-              />
+              <CountUp value={session.activeMinutes} format={formatDuration} />
             </span>
             <span className="dash-session__time-label">active time</span>
           </span>
@@ -140,7 +155,11 @@ export default function LatestSession({ session }: LatestSessionProps) {
         </div>
       </div>
 
-      <div className="dash-session__bars" aria-label="Minutes observed per interval">
+      <div
+        className="dash-session__bars"
+        ref={barsRef}
+        aria-label="Minutes observed per interval"
+      >
         {session.recentMinutes.map((bar) => (
           <span
             key={`${bar.label}-${bar.minutes}`}
@@ -155,6 +174,38 @@ export default function LatestSession({ session }: LatestSessionProps) {
         {session.skippedNote ??
           "Session targets recorded from your last completed observing run."}
       </p>
+    </>
+  );
+}
+
+export default function LatestSession({ session }: LatestSessionProps) {
+  return (
+    <section className="dash-card dash-session" data-anim="reveal">
+      <div className="dash-section__head">
+        <div>
+          <p className="dash-eyebrow">Field record</p>
+          <h2 className="dash-section__title">Latest session</h2>
+        </div>
+        {session ? (
+          <span className="dash-chip dash-chip--muted">
+            <CalendarDays size={12} strokeWidth={1.6} aria-hidden="true" />
+            {session.dateLabel}
+          </span>
+        ) : null}
+      </div>
+
+      {session ? (
+        <SessionContent session={session} />
+      ) : (
+        <DashboardEmptyState
+          icon={Activity}
+          title="No completed session yet"
+          description="Once you finish an observing night, your active time and target results will be recorded here."
+          actionLabel="Open trip log"
+          actionTo="/history"
+          compact
+        />
+      )}
     </section>
   );
 }

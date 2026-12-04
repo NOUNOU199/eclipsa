@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { useSectionReveal } from "../hooks/useSectionReveal";
+import { useStaggerReveal } from "../hooks/useStaggerReveal";
+import { usePhoneFloat } from "../hooks/usePhoneFloat";
 
 const LINES = [
   "Works offline with cached sky positions",
@@ -13,7 +15,11 @@ type LiveFieldProps = {
 
 export default function LiveField({ reducedMotion }: LiveFieldProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const linesRef = useRef<HTMLDivElement>(null);
   useSectionReveal(contentRef, reducedMotion);
+  useStaggerReveal(linesRef, reducedMotion, ".live__line", 0.1);
+  usePhoneFloat(phoneRef, reducedMotion);
 
   return (
     <section
@@ -23,7 +29,7 @@ export default function LiveField({ reducedMotion }: LiveFieldProps) {
     >
       <div className="section__inner" ref={contentRef}>
         <div className="live__inner">
-          <div className="phone" aria-label="Live field screen preview">
+          <div className="phone" aria-label="Live field screen preview" ref={phoneRef}>
             <div className="phone__screen">
               <div className="phone__status">
                 <span>Live field</span>
@@ -59,7 +65,7 @@ export default function LiveField({ reducedMotion }: LiveFieldProps) {
             <h2 id="live-title" className="section-heading">
               Your plan, running in the field
             </h2>
-            <div className="live__lines">
+            <div className="live__lines" ref={linesRef}>
               {LINES.map((line) => (
                 <p className="live__line" key={line}>
                   {line}

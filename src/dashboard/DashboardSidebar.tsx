@@ -1,4 +1,6 @@
-import { NavLink, useNavigate } from "react-router-dom";
+import { useLayoutEffect, useRef } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import gsap from "gsap";
 import {
   History,
   LayoutDashboard,
@@ -11,11 +13,14 @@ import {
 } from "lucide-react";
 import StarGlyph from "../components/StarGlyph";
 import { clearSession } from "../auth/session";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import type { Observer } from "./types";
 
 type DashboardSidebarProps = {
   observer: Observer;
 };
+
+let lastIndicatorY: number | null = null;
 
 const NAV_ITEMS = [
   { label: "Overview", to: "/dashboard", icon: LayoutDashboard, end: true },
@@ -35,6 +40,44 @@ function initials(name: string) {
 
 export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const reducedMotion = useReducedMotion();
+  const navRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const indicator = indicatorRef.current;
+    if (!nav || !indicator) return;
+
+    const measure = () => {
+      const active = nav.querySelector<HTMLElement>(
+        ".dash-sidebar__link.is-active"
+      );
+      if (!active) {
+        gsap.set(indicator, { autoAlpha: 0 });
+        return;
+      }
+      const top = active.offsetTop;
+      const height = active.offsetHeight;
+      const from = lastIndicatorY;
+
+      if (reducedMotion || from === null) {
+        gsap.set(indicator, { y: top, height, autoAlpha: 1 });
+      } else {
+        gsap.fromTo(
+          indicator,
+          { y: from, height, autoAlpha: 1 },
+          { y: top, duration: 0.35, ease: "power2.out" }
+        );
+      }
+      lastIndicatorY = top;
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [location.pathname, reducedMotion]);
 
   const handleLogout = () => {
     clearSession();
@@ -58,7 +101,12 @@ export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
         <span>New observing plan</span>
       </NavLink>
 
-      <nav className="dash-sidebar__nav" aria-label="Primary">
+      <nav className="dash-sidebar__nav" aria-label="Primary" ref={navRef}>
+        <span
+          className="dash-sidebar__indicator"
+          ref={indicatorRef}
+          aria-hidden="true"
+        />
         <p className="dash-sidebar__label">Workspace</p>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

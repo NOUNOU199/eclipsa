@@ -38,7 +38,7 @@ function FeedRow({ item }: { item: FeedItem }) {
   const name = item.displayName ?? item.handle;
 
   return (
-    <Link className="dash-feed__item" to="/community">
+    <Link className="dash-feed__item" to="/community" data-anim="feed-row">
       <span className="dash-feed__avatar" aria-hidden="true">
         {initials(name)}
       </span>

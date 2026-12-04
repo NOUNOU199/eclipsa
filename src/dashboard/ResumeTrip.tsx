@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, MapPin, Moon, Sparkles } from "lucide-react";
 import DashboardEmptyState from "./DashboardEmptyState";
+import { useMoonAmbientMotion } from "../hooks/useMoonAmbientMotion";
 import type { Trip, TripState } from "./types";
 
 type ResumeTripProps = {
@@ -61,9 +63,12 @@ function LunarArt() {
 }
 
 export default function ResumeTrip({ trip }: ResumeTripProps) {
+  const cardRef = useRef<HTMLElement>(null);
+  useMoonAmbientMotion(cardRef);
+
   if (!trip) {
     return (
-      <section className="dash-card dash-resume" data-anim="reveal">
+      <section className="dash-card dash-resume" data-anim="resume" ref={cardRef}>
         <div className="dash-section__head">
           <div>
             <p className="dash-eyebrow">Continue your journey</p>
@@ -87,7 +92,8 @@ export default function ResumeTrip({ trip }: ResumeTripProps) {
   return (
     <section
       className="dash-card dash-resume"
-      data-anim="reveal"
+      data-anim="resume"
+      ref={cardRef}
       aria-label={`Resume trip: ${trip.planName}`}
     >
       <div className="dash-resume__glow" aria-hidden="true" />

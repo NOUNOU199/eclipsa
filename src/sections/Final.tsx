@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import StarGlyph from "../components/StarGlyph";
 import { useSectionReveal } from "../hooks/useSectionReveal";
+import { useStaggerReveal } from "../hooks/useStaggerReveal";
 import { scrollToSection } from "../hooks/useLenis";
 
 const LABELS = [
@@ -17,7 +18,9 @@ type FinalProps = {
 
 export default function Final({ reducedMotion }: FinalProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const labelsRef = useRef<HTMLUListElement>(null);
   useSectionReveal(contentRef, reducedMotion);
+  useStaggerReveal(labelsRef, reducedMotion, ".final__label", 0.06);
 
   return (
     <section
@@ -26,7 +29,7 @@ export default function Final({ reducedMotion }: FinalProps) {
       aria-labelledby="final-title"
     >
       <div className="final__inner" ref={contentRef}>
-        <ul className="final__labels">
+        <ul className="final__labels" ref={labelsRef}>
           {LABELS.map((label) => (
             <li className="final__label" key={label}>
               {label}

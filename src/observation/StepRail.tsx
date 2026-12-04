@@ -62,7 +62,7 @@ export function StepRail({
             <li key={section.id}>
               <button
                 type="button"
-                className={`obs-rail__item${
+                className={`obs-rail__item obs-rail__item--${section.status}${
                   isActive ? " is-active" : ""
                 }`}
                 aria-current={isActive ? "step" : undefined}
