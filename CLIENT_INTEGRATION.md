@@ -2,17 +2,21 @@
 
 Read this before implementing a screen that signs in, reads backend data, or changes an observer’s plan, trip, or publication. It covers the shared API through **Milestone 5**. Both apps use Supabase Auth for identity and FastAPI for application data. The backend owns access checks, catalogue data, weather and routing providers, ranking, and schedule calculations. The clients own sign-in UI, display, location permissions, offline storage, and confirmation screens. Notifications, FCM registration, and assistant actions belong to Milestone 6 and have no client API in this version.
 
-## Connect one device first
+## Connect to shared staging
 
 | Client setting | Value or source |
 | --- | --- |
-| Supabase project URL | The team’s hosted Auth project is `https://dwzilrdnttspgknrsgyk.supabase.co`. Both clients use this project in the shared development environment. |
-| Supabase publishable key | Obtain the **publishable** key for that project from the backend team or Supabase Project Settings → API Keys. Only this key and the project URL are needed by the client SDK. Keep the backend’s environment files and database, signing, and service-role credentials on the server. |
-| FastAPI base URL | Include `/api/v1`, without a trailing slash in the examples below. This workspace serves `http://127.0.0.1:55443/api/v1`. The README’s fresh local launch uses port `8000`. Set the base per environment. Both apps must reach the same FastAPI database to see the same plans. |
+| Supabase project URL | Set `SUPABASE_URL` to `https://dwzilrdnttspgknrsgyk.supabase.co`. Both clients use this hosted Auth project in staging. |
+| Supabase publishable key | Set `SUPABASE_PUBLISHABLE_KEY` from the backend team's client handoff file or Supabase Project Settings → API Keys. Keep the database password, JWT signing credentials, and service-role keys on the server. |
+| FastAPI base URL | Set `ASTROGAZE_API_BASE_URL` from the handoff file. It includes `/api/v1` with no trailing slash. Both apps must use this same URL to see the same plans. |
 
-**Web.** Set the public values in the web build environment. Give the backend team the exact browser origin (scheme, host, and port) for `CORS_ORIGINS`. Register the web callback URLs used for email confirmation and recovery with Supabase. Use an HTTPS API for the deployed HTTPS website. A successful curl request alone does not test the browser’s CORS configuration.
+The backend team's handoff file contains all three public values. The current API uses a temporary HTTPS hostname on the VPS. [Staging API explorer](https://astrogaze.169-58-65-198.sslip.io/docs)
 
-**Flutter.** Set the three public values per build or flavor. For an Android Emulator running against this workspace use `http://10.0.2.2:55443/api/v1`. An iOS Simulator on the backend Mac can try the Mac’s loopback address. A physical phone needs a reachable API host, preferably the team’s HTTPS development endpoint. The current loopback listener is local to the Mac. For email links, register the mobile redirect with Supabase and configure the matching app link or URL scheme. [Android Emulator host address](https://developer.android.com/studio/run/emulator-networking-address)
+**Web.** Map the public values to the framework's client environment variables, for example with the `VITE_` prefix in Vite. Staging allows local browser development on `localhost` and `127.0.0.1` on ports `3000` and `5173`. Give the backend team the exact browser origin (scheme, host, and port) for any other development or deployed website. Register the web callback URLs used for email confirmation and recovery with Supabase.
+
+**Flutter.** Put the three public values into a staging flavor or pass them with `--dart-define` and read them with `String.fromEnvironment`. Use the same HTTPS staging URL on emulators and physical devices. For email links, register the mobile redirect with Supabase and configure the matching app link or URL scheme. [Android Emulator host address](https://developer.android.com/studio/run/emulator-networking-address)
+
+**Local backend option.** A developer running FastAPI on their own computer can use `http://127.0.0.1:8000/api/v1`, or `http://10.0.2.2:8000/api/v1` from an Android Emulator on that computer. Accounts created in local Supabase Auth and records saved in a local PostGIS database are separate from shared staging.
 
 **Check connectivity before sign-in.** From the actual client, call `GET /health` and expect `{"status":"ok"}`. Then sign in through the Supabase SDK and call `GET /me/dashboard` with the current session access token. A new observer can receive empty lists and null trip fields with HTTP 200. The SDK manages a separate session on each device. The same account on both devices has the same observer ID.
 
@@ -45,7 +49,7 @@ if (response.statusCode != 200) {
 final dashboard = jsonDecode(response.body) as Map<String, dynamic>;
 ```
 
-Use the served schema for exact field names, enums, nullability, examples and limits. Paths below are relative to `/api/v1`. Six reads are public: health, target search, target detail, equipment presets, baseline darkness, and the darkness quiz. Every other operation requires a signed-in observer. For another host, change the host and port on the documentation URLs. [Workspace API explorer](http://127.0.0.1:55443/docs) · [Workspace OpenAPI JSON](http://127.0.0.1:55443/api/v1/openapi.json) · [Backend setup and data imports](backend/README.md#start-locally)
+Use the served schema for exact field names, enums, nullability, examples and limits. Paths below are relative to `/api/v1`. Six reads are public: health, target search, target detail, equipment presets, baseline darkness, and the darkness quiz. Every other operation requires a signed-in observer. Find Swagger UI at `/docs` on the staging host and the OpenAPI JSON at `/openapi.json` under the API base URL. [Staging deployment](backend/deploy/STAGING.md) · [Local backend setup and data imports](backend/README.md#start-locally)
 
 ## Build the planning screens
 

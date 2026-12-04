@@ -2,6 +2,10 @@
 
 Website and Flutter clients can save, reopen and edit an observation draft through one FastAPI application. PostgreSQL holds the shared catalogue and each observer's plans. The initial [Alembic revision](migrations/versions/0001_foundation.py) creates the private `astrogaze` schema and the spatial index used for radius searches. Keep that schema accessible only to the backend database role when using a hosted database.
 
+## Shared staging
+
+The staging deployment runs FastAPI and a private PostgreSQL/PostGIS database on the TwentyAcademy VPS. Caddy serves HTTPS. Both clients can use the staging API from a developer laptop, emulator, or physical device. The existing hosted AstroGaze Supabase project handles sign-in. See the [staging runbook](deploy/STAGING.md) for the deployment and the [client integration guide](../CLIENT_INTEGRATION.md) for the three public client settings.
+
 ## Start locally
 
 Working directory for every command below is `backend/`. Install uv and Docker with Compose. The locked project supports Python 3.11–3.14. The local database listens on 127.0.0.1 port 55439 and keeps its data in the Compose volume. The default import reads the supplied organizer files from the repository root. On another checkout, supply their directory to `--data-dir` and set `ASTROGAZE_DATA_DIR` to that absolute path for tests.

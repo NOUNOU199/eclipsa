@@ -6,6 +6,8 @@ AstroGaze helps observers plan a night of stargazing, compare sites and later re
 
 Before implementing client features or integrating either app with the backend, read the [Flutter and web integration guide](CLIENT_INTEGRATION.md). Update the guide alongside any client-facing contract change.
 
+Use shared staging for cross-client integration. Web and Flutter use the same HTTPS FastAPI base URL and hosted Supabase Auth project. FastAPI is the only application service that connects to staging PostgreSQL/PostGIS. Publish changes to client settings and coordinate browser origins and Auth redirects with both client teams. Follow the [staging deployment runbook](backend/deploy/STAGING.md) for VPS changes. Share only the public API base URL, Supabase project URL and publishable key in client configuration. Keep server environment files and credentials off GitHub and out of client builds.
+
 ## Design references and organizer data
 
 - The [conception assets](<conception assets/>) folder contains the product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
