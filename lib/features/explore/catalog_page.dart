@@ -8,10 +8,10 @@ import '../../core/image_credits.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../ai_copilot/copilot.dart';
+import '../weather/forecast_page.dart';
+import 'darkness_service.dart';
 import 'explore_page.dart';
 import 'map_services.dart';
-import 'observation_map.dart';
-import '../weather/forecast_page.dart';
 
 String targetKindLabel(TargetKind kind) =>
     kind == TargetKind.cluster ? 'Star cluster' : namedEnum(kind);
@@ -293,7 +293,7 @@ class DarknessPage extends ConsumerWidget {
   final Coordinates point;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final evaluation = ref.watch(locationEvaluationProvider(point));
+    final evaluation = ref.watch(darknessReadingProvider(point));
     return Scaffold(
       appBar: AppBar(title: const Text('Sky darkness')),
       body: PageBody(
@@ -309,10 +309,10 @@ class DarknessPage extends ConsumerWidget {
                 const LoadingPanel(label: 'Looking up sky conditions…'),
             error: (error, _) => ErrorPanel(
               error,
-              retry: () => ref.invalidate(locationEvaluationProvider(point)),
+              retry: () => ref.invalidate(darknessReadingProvider(point)),
             ),
             data: (value) {
-              final darkness = value.darkness;
+              final darkness = value.baseline;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -394,10 +394,7 @@ class DarknessPage extends ConsumerWidget {
                               ? 'Unavailable'
                               : '${darkness.brightness} mag/arcsec²',
                         ),
-                        Metric(
-                          'Atmosphere',
-                          value.atmosphere.summary ?? 'Unavailable',
-                        ),
+                        Metric('Atmosphere', value.atmosphere ?? 'Unavailable'),
                         Metric('Light pollution overlay', 'Unavailable'),
                       ],
                     ),

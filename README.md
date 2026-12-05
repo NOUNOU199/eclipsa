@@ -1,6 +1,6 @@
 # AstroGaze
 
-AstroGaze is a Flutter app for planning and logging astronomical observations. On first launch, AstroGaze opens on a 12-second, silent mountain observatory scene. Begin your journey creates an on-device demo profile. Sign in opens the local demo workspace. Saved sessions open directly on Home. The catalog and the bundled scene work offline.
+AstroGaze is a Flutter app for planning and logging astronomical observations. On first launch, AstroGaze opens on a 12-second, silent mountain observatory scene. Begin your journey creates an on-device demo profile. Sign in opens the email and password form. Demo builds offer access to the local workspace there. Saved sessions open directly on Home. The catalog and the bundled scene work offline.
 
 The landing artwork combines an original generated night sky and photographic cutouts with an articulated observer pose and a separately pivoted optical tube. Flutter decodes the loop as an animated WebP. A matching still is bundled for reduced motion and playback fallback.
 
@@ -64,18 +64,22 @@ Device GPS and online OpenStreetMap tiles are real inputs. Candidate scores, obs
 
 ## Backend integration
 
-The feature modules in `lib/features` use typed Riverpod providers. `lib/shared/models.dart` defines the immutable Freezed models and JSON mappings. `lib/shared/repositories.dart` defines the application-facing contracts. Override these providers in the root `ProviderScope` as adapters become available:
+The shared backend is FastAPI under `/api/v1`. Flutter uses the existing Dio client and Riverpod providers. The dedicated Sky darkness screen can read the public `GET /darkness` endpoint. It displays organizer Bortle estimates, atlas brightness, or unavailable coverage based on the response. Builds without an API URL use the bundled fixture.
 
-| Contracts | Request and response boundary |
-| --- | --- |
-| Authentication and profile | Authenticate through the backend’s agreed flow. Map account responses to `User` and `ObserverProfile`. Provide credentials through `AccessTokenSource`. |
-| Location and astronomy | Exact queries take `Coordinates`. Return `LocationEvaluation` and visibility windows with explicit provenance and timestamps. Use nullable fields for unavailable measurements. |
-| Recommendations | Submit the origin, mode, observation window, priorities, durations, equipment, and constraints from `ObservationMission`. Return `LocationRecommendation` containing both the original origin and separate candidates. Generate each preliminary schedule before ranking candidates. |
-| Planning and live operations | Produce `ObservationPlan` from the selected candidate. Return fresh `AtmosphericConditions` and propose a `ScheduleVersion` with affected targets and a reason. Persist accepted versions in order and preserve the original. |
-| Missions, equipment and community | Replace local mutation adapters with authenticated operations and synchronize the resulting workspace snapshot through `workspaceSourceProvider`. Keep drafts and in-progress details available offline. Community payloads contain a general region, with coordinates only when chosen by the observer. Upload sanitized media through the agreed media API. |
-| Copilot | Send conversational history and `CopilotContext`. Return an `AIMessage` with an optional typed `AIActionProposal`. The app uses an allowlist of supported actions and confirms each before applying it. |
+```sh
+flutter run --dart-define=ASTROGAZE_API_BASE_URL=https://astrogaze.169-58-65-198.sslip.io/api/v1
+```
 
-The Dio client in `lib/core/api_client.dart` has a configurable base URL, a token-source interface, timeouts, cancellation, response decoding, normalized errors, and a cursor page type. Set the base URL with `--dart-define=ASTROGAZE_API_BASE_URL=https://your-service.example` when wiring adapters. Concrete endpoint paths and backend field mappings belong in the adapters and should be configured once the API is agreed. The existing providers use demo data even if the base URL is set.
+Use the existing demo sign-in to try the public darkness read with just the API URL. To open the staging sign-in and dashboard, set `SUPABASE_PUBLISHABLE_KEY` in your shell from the backend team's handoff. Run:
+
+```sh
+flutter run \
+  --dart-define=ASTROGAZE_API_BASE_URL=https://astrogaze.169-58-65-198.sslip.io/api/v1 \
+  --dart-define=SUPABASE_URL=https://dwzilrdnttspgknrsgyk.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+```
+
+On the welcome screen, choose **Sign in** and enter your existing staging account’s email and password. The app checks API health before signing in and reads the account's dashboard from FastAPI. Sign out to switch accounts. The staging dashboard displays saved plans, trip and session summaries, and followed activity. Expand a saved plan to read its latest details from the shared API. Editing plans and executing trips are available in the demo workspace. See the [client integration guide](https://github.com/NOUNOU199/eclipsa/blob/backend-features/CLIENT_INTEGRATION.md) for the shared API contracts.
 
 The map abstraction is in `lib/features/explore/map_services.dart`. Supply a `MapProvider` with a base layer and optional overlay layers, or configure the default tile URL, label, and attribution link with `ASTROGAZE_MAP_TILES_URL`, `ASTROGAZE_MAP_ATTRIBUTION`, and `ASTROGAZE_MAP_ATTRIBUTION_URL`. The default uses OpenStreetMap’s standard online tiles and flutter_map’s native HTTP cache. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 

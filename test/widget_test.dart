@@ -136,6 +136,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(playing(), isTrue);
       await tapLabel(tester, 'Already an observer? Sign in');
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      await reveal(tester, find.text('Continue in demo mode'));
       await tapLabel(tester, 'Continue in demo mode');
       expect(storage.value?.profile, saved);
       expect(storage.value?.signedIn, isTrue);

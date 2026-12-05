@@ -2,10 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../staging/staging_sign_in.dart';
 import 'observer_entry.dart';
 
 class LandingPage extends StatefulWidget {
-  const LandingPage({super.key});
+  const LandingPage({super.key, this.accountEnabled = false});
+
+  final bool accountEnabled;
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -103,7 +106,12 @@ class _LandingPageState extends State<LandingPage> with WidgetsBindingObserver {
               child: Row(
                 children: [
                   const ExcludeSemantics(
-                    child: Image(image: AssetImage('assets/brand/astrogaze-mark.png'), width: 26, height: 26, excludeFromSemantics: true),
+                    child: Image(
+                      image: AssetImage('assets/brand/astrogaze-mark.png'),
+                      width: 26,
+                      height: 26,
+                      excludeFromSemantics: true,
+                    ),
                   ),
                   const SizedBox(width: 9),
                   const Expanded(
@@ -148,11 +156,13 @@ class _LandingPageState extends State<LandingPage> with WidgetsBindingObserver {
             return Row(
               children: [
                 Expanded(flex: 6, child: scene),
-                const Expanded(
+                Expanded(
                   flex: 5,
                   child: SafeArea(
                     left: false,
-                    child: SingleChildScrollView(child: _Invitation()),
+                    child: SingleChildScrollView(
+                      child: _Invitation(accountEnabled: widget.accountEnabled),
+                    ),
                   ),
                 ),
               ],
@@ -169,13 +179,13 @@ class _LandingPageState extends State<LandingPage> with WidgetsBindingObserver {
                   child: scene,
                 ),
               ),
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: SafeArea(
                   top: false,
                   child: Align(
                     alignment: Alignment.center,
-                    child: _Invitation(),
+                    child: _Invitation(accountEnabled: widget.accountEnabled),
                   ),
                 ),
               ),
@@ -188,7 +198,9 @@ class _LandingPageState extends State<LandingPage> with WidgetsBindingObserver {
 }
 
 class _Invitation extends StatelessWidget {
-  const _Invitation();
+  const _Invitation({required this.accountEnabled});
+
+  final bool accountEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -242,51 +254,59 @@ class _Invitation extends StatelessWidget {
                   vertical: 14,
                 ),
               ),
-              onPressed: () =>
-                  openObserverEntry(context, const ObserverOnboarding()),
-              child: const Row(
+              onPressed: () => openObserverEntry(
+                context,
+                accountEnabled
+                    ? const ObserverSignIn(accountEnabled: true)
+                    : const ObserverOnboarding(),
+              ),
+              child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      'Begin your journey',
-                      style: TextStyle(
+                      accountEnabled ? 'Sign in' : 'Begin your journey',
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
                       ),
                     ),
                   ),
-                  Icon(Icons.arrow_forward, size: 20),
+                  const Icon(Icons.arrow_forward, size: 20),
                 ],
               ),
             ),
-            const SizedBox(height: 3),
-            TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-              onPressed: () =>
-                  openObserverEntry(context, const ObserverAccess()),
-              child: const Text.rich(
-                TextSpan(
-                  text: 'Already an observer? ',
-                  style: TextStyle(
-                    color: Color(0xffbcbcb9),
-                    fontFamily: 'Manrope',
-                  ),
-                  children: [
-                    TextSpan(
-                      text: 'Sign in',
-                      style: TextStyle(
-                        color: Color(0xfff3f0e8),
-                        decoration: TextDecoration.underline,
-                        decorationColor: Color(0xffa8a7a0),
-                      ),
+            if (!accountEnabled) ...[
+              const SizedBox(height: 3),
+              TextButton(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                onPressed: () => openObserverEntry(
+                  context,
+                  const ObserverSignIn(accountEnabled: false),
+                ),
+                child: const Text.rich(
+                  TextSpan(
+                    text: 'Already an observer? ',
+                    style: TextStyle(
+                      color: Color(0xffbcbcb9),
+                      fontFamily: 'Manrope',
                     ),
-                  ],
+                    children: [
+                      TextSpan(
+                        text: 'Sign in',
+                        style: TextStyle(
+                          color: Color(0xfff3f0e8),
+                          decoration: TextDecoration.underline,
+                          decorationColor: Color(0xffa8a7a0),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),
