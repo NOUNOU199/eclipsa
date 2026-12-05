@@ -1,5 +1,5 @@
-from datetime import UTC, datetime
-from uuid import UUID
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
@@ -10,12 +10,13 @@ from app.core.contracts import Limit, Offset
 from app.db import DB
 from app.notifications import enqueue, schedule_departure, withdraw
 from app.plans.service import plan_row
-from app.scheduling.schemas import Comparison, Option
+from app.scheduling.schemas import Comparison, Option, Slot
 
 from .execution import apply_event
 from .field import flight_deck, replan, snapshot
 from .schemas import (
     Decision,
+    DemoSelection,
     Event,
     FieldInstant,
     Live,
@@ -121,6 +122,142 @@ def select(planId: UUID, request: Selection, owner: Owner, db: DB) -> Trip:
         if run.plan.earliestDepartureAt:
             schedule_departure(
                 db, owner, trip.id, run.plan.earliestDepartureAt, trip.createdAt
+            )
+    return trip
+
+
+@router.post("/plans/{planId}/demo-trips", status_code=201)
+def start_demo(planId: UUID, request: DemoSelection, owner: Owner, db: DB) -> Trip:
+    """Create an explicitly illustrative live session without a model or scheduler run."""
+    with db.begin():
+        plan = plan_row(db, owner, planId, editing=True)
+        if plan["input_version"] != request.expectedVersion:
+            raise HTTPException(409, "Plan version changed. Retrieve the plan first.")
+        raw = db.scalar(
+            text("SELECT result FROM comparisons WHERE id=:id AND plan_id=:plan"),
+            {"id": request.comparisonId, "plan": planId},
+        )
+        if raw is None:
+            raise HTTPException(404, "Comparison not found")
+        run = Comparison.model_validate(raw)
+        if run.plan.inputVersion != request.expectedVersion:
+            raise HTTPException(409, "Run a comparison for the current plan version")
+        original = next((o for o in run.options if o.id == request.optionId), None)
+        if original is None:
+            raise HTTPException(404, "Site option not found")
+        if not run.plan.targets:
+            raise HTTPException(422, "Add at least one target before starting the demo")
+        if db.scalar(
+            text("SELECT id FROM trips WHERE plan_id=:id AND finished_at IS NULL"),
+            {"id": planId},
+        ):
+            raise HTTPException(409, "Plan already has an open trip")
+
+        now = datetime.now(UTC).replace(microsecond=0)
+        demo = run.model_copy(deep=True)
+        demo.id = uuid4()
+        demo.createdAt = now
+        demo.reasons = list(dict.fromkeys([*demo.reasons, "demoScheduleNotValidated"]))
+        option = next(o for o in demo.options if o.id == request.optionId)
+        option.scheduleId = uuid4()
+        option.readyAt = now
+        option.finishBy = now + timedelta(hours=4)
+        option.conditions = []
+        option.slots = []
+        option.assessments = []
+        option.reasons = []
+        option.warnings = list(
+            dict.fromkeys([*option.warnings, "demoScheduleNotValidated"])
+        )
+        option.mustSeeScheduled = 0
+        option.priorityCovered = 0
+        option.observedMinutes = 0
+        cursor = now
+        for target in demo.plan.targets:
+            minutes = target.requiredMinutes or 15
+            option.slots.append(
+                Slot(
+                    kind="slew",
+                    planTargetId=target.id,
+                    startsAt=cursor,
+                    endsAt=cursor + timedelta(minutes=2),
+                )
+            )
+            cursor += timedelta(minutes=2)
+            option.slots.append(
+                Slot(
+                    kind="observe",
+                    planTargetId=target.id,
+                    startsAt=cursor,
+                    endsAt=cursor + timedelta(minutes=minutes),
+                )
+            )
+            cursor += timedelta(minutes=minutes)
+            option.observedMinutes += minutes
+            option.priorityCovered += target.priority or 1
+            option.mustSeeScheduled += int(bool(target.mustSee))
+        demo.status = "optionsAvailable"
+        db.execute(
+            text("""INSERT INTO comparisons(id,plan_id,gear_id,input_version,created_at,result)
+                   VALUES(:id,:plan,:gear,:version,:at,CAST(:result AS jsonb))"""),
+            {
+                "id": demo.id,
+                "plan": planId,
+                "gear": option.gearSnapshotId,
+                "version": request.expectedVersion,
+                "at": now,
+                "result": demo.model_dump_json(),
+            },
+        )
+        trip = Trip(
+            planId=planId,
+            comparisonId=demo.id,
+            optionId=option.id,
+            timeZone=demo.plan.timeZone or "UTC",
+            gearSnapshotId=option.gearSnapshotId,
+            createdAt=now,
+        )
+        events = [
+            Event(
+                clientEventId=uuid4(),
+                kind="depart",
+                occurredAt=now - timedelta(minutes=15),
+            ),
+            Event(
+                clientEventId=uuid4(),
+                kind="arrive",
+                occurredAt=now - timedelta(minutes=5),
+            ),
+            Event(clientEventId=uuid4(), kind="ready", occurredAt=now),
+        ]
+        targets = {target.id: target for target in demo.plan.targets}
+        for event in events:
+            apply_event(trip, event, targets, option)
+        db.execute(
+            text("""INSERT INTO trips(id,plan_id,comparison_id,created_at,progress,accepted,
+                       session_id,session_started_at)
+                   VALUES(:id,:plan,:run,:at,CAST(:trip AS jsonb),CAST(:option AS jsonb),:session,:start)"""),
+            {
+                "id": trip.id,
+                "plan": planId,
+                "run": demo.id,
+                "at": now,
+                "trip": trip.model_dump_json(),
+                "option": option.model_dump_json(),
+                "session": trip.session.id if trip.session else None,
+                "start": trip.session.startedAt if trip.session else None,
+            },
+        )
+        for sequence, event in enumerate(events, start=1):
+            db.execute(
+                text("""INSERT INTO trip_events(trip_id,client_id,sequence,event)
+                       VALUES(:id,:client,:seq,CAST(:event AS jsonb))"""),
+                {
+                    "id": trip.id,
+                    "client": event.clientEventId,
+                    "seq": sequence,
+                    "event": event.model_dump_json(),
+                },
             )
     return trip
 

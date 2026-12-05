@@ -32,7 +32,166 @@ type Evidence = Option & {
 };
 type Snapshot = { plan: Saved; options: Evidence[] };
 
-async function fetchComparison(id: string, night: string, run: string | null) {
+type ComparisonSite = {
+  id: string;
+  name: string;
+  usable: boolean;
+  score: number | string | null;
+  rank: number;
+  minutes: number;
+  slots: { targetName: string | null; startsAt: string; endsAt: string }[];
+  explanations: string[];
+  bortle: number | string;
+  cloud: number | null;
+  moon: string;
+  travelMinutes: number | null;
+};
+
+export type ComparisonResult = {
+  night: string;
+  zone: string;
+  comparisonId: string;
+  version: number;
+  source: "engine" | "backend";
+  status: {
+    model1: string;
+    model2Conditions: string;
+    model2Lightgbm: string;
+  };
+  warnings: string[];
+  sites: ComparisonSite[];
+};
+
+type BackendComparison = {
+  id: string;
+  plan: {
+    inputVersion: number;
+    timeZone: string | null;
+    earliestDepartureAt: string | null;
+    targets: { id: string; targetId: string }[];
+  };
+  catalogue: { id: string; name: string }[];
+  options: {
+    id: string;
+    rank: number;
+    site: { id: string; name: string };
+    baseline: { estimatedBortle: number | null };
+    conditions: {
+      validAt: string;
+      measurements: { cloudCoverPct: number | null } | null;
+    }[];
+    outbound: { durationSeconds: number | null } | null;
+    moonIlluminationPct: number | null;
+    observedMinutes: number;
+    slots: {
+      kind: string;
+      planTargetId: string | null;
+      startsAt: string;
+      endsAt: string;
+    }[];
+    reasons: string[];
+    warnings: string[];
+  }[];
+  reasons: string[];
+};
+
+async function fetchBackendComparison(
+  id: string,
+  night: string,
+  run: string | null,
+): Promise<ComparisonResult> {
+  const path = "/plans/" + encodeURIComponent(id);
+  let comparison: BackendComparison;
+  if (run) {
+    comparison = await api<BackendComparison>(
+      path + "/recommendations/" + encodeURIComponent(run),
+    );
+  } else {
+    const plan = await api<Saved>(path);
+    comparison = await api<BackendComparison>(path + "/recommendations", {
+      method: "POST",
+      body: {
+        expectedVersion: plan.inputVersion,
+        weather: "organizer",
+        packMinutes: 10,
+        candidateLimit: 3,
+      },
+    });
+  }
+
+  const zone = comparison.plan.timeZone ?? "UTC";
+  const catalogue = new Map(comparison.catalogue.map((item) => [item.id, item.name]));
+  const targetNames = new Map(
+    comparison.plan.targets.map((target) => [
+      target.id,
+      catalogue.get(target.targetId) ?? "Requested target",
+    ]),
+  );
+  const sites: ComparisonSite[] = comparison.options.map((option) => {
+    const firstObservation = option.slots.find((slot) => slot.kind === "observe");
+    const hour = firstObservation?.startsAt.slice(0, 13);
+    const conditions = hour
+      ? option.conditions.find((condition) => condition.validAt.slice(0, 13) === hour)
+      : undefined;
+    return {
+      id: option.id,
+      name: option.site.name,
+      usable: option.observedMinutes > 0,
+      score: null,
+      rank: option.rank,
+      minutes: option.observedMinutes,
+      slots: option.slots
+        .filter((slot) => slot.kind === "observe")
+        .map((slot) => ({
+          targetName: slot.planTargetId
+            ? targetNames.get(slot.planTargetId) ?? null
+            : null,
+          startsAt: slot.startsAt,
+          endsAt: slot.endsAt,
+        })),
+      explanations: [...option.reasons, ...option.warnings],
+      bortle: option.baseline.estimatedBortle ?? "Unknown",
+      cloud: conditions?.measurements?.cloudCoverPct ?? null,
+      moon:
+        option.moonIlluminationPct == null
+          ? "Unknown"
+          : Math.round(option.moonIlluminationPct) + "%",
+      travelMinutes:
+        option.outbound?.durationSeconds == null
+          ? null
+          : Math.round(option.outbound.durationSeconds / 60),
+    };
+  });
+
+  return {
+    night: comparison.plan.earliestDepartureAt
+      ? Temporal.Instant.from(comparison.plan.earliestDepartureAt)
+          .toZonedDateTimeISO(zone)
+          .toPlainDate()
+          .toString()
+      : night,
+    zone,
+    comparisonId: comparison.id,
+    version: comparison.plan.inputVersion,
+    source: "backend" as const,
+    status: {
+      model1: "NOT_USED",
+      model2Conditions: "NOT_USED",
+      model2Lightgbm: "NOT_USED",
+    },
+    warnings: [...new Set([
+      ...comparison.reasons,
+      ...comparison.options.flatMap((option) => option.warnings),
+    ])],
+    sites,
+  };
+}
+
+async function fetchComparison(
+  id: string,
+  night: string,
+  run: string | null,
+): Promise<ComparisonResult> {
   const path = "/plans/" + encodeURIComponent(id);
   const params = new URLSearchParams(
     run ? { comparisonId: run } : { nightDate: night },
@@ -58,7 +217,7 @@ async function fetchComparison(id: string, night: string, run: string | null) {
     ...(engine.selected ? [engine.selected] : []),
     ...engine.alternatives,
   ];
-  const sites = ranked.map((candidate) => {
+  const sites: ComparisonSite[] = ranked.map((candidate, index) => {
     const option = saved.options.find(
       (item) => item.id === engine.optionIds[candidate.site.id],
     );
@@ -76,6 +235,7 @@ async function fetchComparison(id: string, night: string, run: string | null) {
         candidate.overallScore === null
           ? "—"
           : Math.round(candidate.overallScore * 100),
+      rank: index + 1,
       minutes: option.observedMinutes,
       slots: candidate.slots,
       explanations: [
@@ -104,25 +264,29 @@ async function fetchComparison(id: string, night: string, run: string | null) {
     zone,
     comparisonId: engine.comparisonId,
     version: engine.inputVersion,
+    source: "engine" as const,
     status: engine.modelStatus,
     warnings: engine.warnings,
     sites,
   };
 }
 
-const pending = new Map<string, ReturnType<typeof fetchComparison>>();
+const pending = new Map<string, Promise<ComparisonResult>>();
 export function comparisonFor(
   id: string,
   night: string,
   run: string | null = null,
+  source: "engine" | "backend" = "engine",
 ) {
-  const key = [currentSession()?.user.id, id, night, run].join("/");
+  const key = [currentSession()?.user.id, id, night, run, source].join("/");
   const existing = pending.get(key);
   if (existing) return existing;
-  const work = fetchComparison(id, night, run).finally(() =>
+  const work = (source === "backend"
+    ? fetchBackendComparison(id, night, run)
+    : fetchComparison(id, night, run)
+  ).finally(() =>
     pending.delete(key),
   );
   pending.set(key, work);
   return work;
 }
-export type ComparisonResult = Awaited<ReturnType<typeof fetchComparison>>;

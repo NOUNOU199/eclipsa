@@ -119,6 +119,50 @@ def test_offline_lifecycle_and_history(clients):
     assert web.post(selection_url, json=selection).status_code == 409
 
 
+def test_demo_trip_persists_illustrative_live_session_without_feasible_slot(clients):
+    web, _, other = clients
+    plan = create(web, latestFinishAt="2026-12-01T20:46Z")
+    comparison = run(web, plan).json()
+    option = comparison["options"][0]
+    assert option["observedMinutes"] == 0
+
+    response = web.post(
+        API + f"/plans/{plan['id']}/demo-trips",
+        json={
+            "comparisonId": comparison["id"],
+            "optionId": option["id"],
+            "expectedVersion": plan["inputVersion"],
+        },
+    )
+    assert response.status_code == 201, response.text
+    trip = response.json()
+    url = API + f"/trips/{trip['id']}"
+    assert trip["phase"] == "observing" and trip["session"]
+    assert len(web.get(url + "/summary").json()["events"]) == 3
+
+    live = web.get(url + "/live").json()
+    assert live["accepted"]["observedMinutes"] == 15
+    assert "demoScheduleNotValidated" in live["warnings"]
+    assert live["accepted"]["slots"]
+    assert other.get(url + "/summary").status_code == 404
+
+
+def test_demo_trip_rejects_stale_version_and_reuses_open_trip_guard(clients):
+    web = clients[0]
+    plan = create(web)
+    comparison = run(web, plan).json()
+    selection = {
+        "comparisonId": comparison["id"],
+        "optionId": comparison["options"][0]["id"],
+        "expectedVersion": plan["inputVersion"],
+    }
+    path = API + f"/plans/{plan['id']}/demo-trips"
+    stale = {**selection, "expectedVersion": plan["inputVersion"] + 1}
+    assert web.post(path, json=stale).status_code == 409
+    assert web.post(path, json=selection).status_code == 201
+    assert web.post(path, json=selection).status_code == 409
+
+
 def test_exposure_revisions_and_obstruction(clients):
     web, mobile, other = clients
     url, p, _, _, _ = selected(web)

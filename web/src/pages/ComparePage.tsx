@@ -45,7 +45,7 @@ function ComparisonResults({
   const [error, setError] = useState("");
   const site = sites.find((item) => item.id === siteId) ?? sites[0];
 
-  const act = async (action: "cancel" | "save" | "start") => {
+  const act = async (action: "cancel" | "save" | "start" | "demo") => {
     setPending(true);
     setError("");
     try {
@@ -65,6 +65,22 @@ function ComparisonResults({
           comparison: undefined,
         });
         navigate(`/plan/${request.id}/edit`, { replace: true });
+        return;
+      }
+
+      if (action === "demo") {
+        const trip = await api<{ id: string }>(
+          "/plans/" + request.id + "/demo-trips",
+          {
+            method: "POST",
+            body: {
+              comparisonId: result.comparisonId,
+              optionId: site.id,
+              expectedVersion: result.version,
+            },
+          },
+        );
+        navigate("/trip/" + trip.id);
         return;
       }
 
@@ -114,11 +130,23 @@ function ComparisonResults({
           </span>
         </p>
       </header>
-      <p>
-        Darkness model · {result.status.model1}　Conditions ·{" "}
-        {result.status.model2Conditions} · LightGBM ·{" "}
-        {result.status.model2Lightgbm}
-      </p>
+      {result.source === "engine" ? (
+        <p>
+          Darkness model · {result.status.model1}　Conditions ·{" "}
+          {result.status.model2Conditions} · LightGBM ·{" "}
+          {result.status.model2Lightgbm}
+        </p>
+      ) : (
+        <>
+          <p className="obs-results__context">
+            Standard backend scheduler · no model request
+          </p>
+          <p className="obs-results__context">
+            Demo session creates an illustrative schedule; site conditions and
+            timing are not validated.
+          </p>
+        </>
+      )}
       <details>
         <summary>Planning evidence and limitations</summary>
         {result.warnings.map((w) => (
@@ -173,10 +201,18 @@ function ComparisonResults({
             </dl>
             <span
               className="obs-site__score"
-              aria-label={`Score ${candidate.score} out of 100`}
+              aria-label={
+                result.source === "engine"
+                  ? `Score ${candidate.score} out of 100`
+                  : `Backend scheduler rank ${candidate.rank}`
+              }
             >
-              <strong>{candidate.score}</strong>
-              <small>/ 100</small>
+              <strong>
+                {result.source === "engine"
+                  ? candidate.score
+                  : `#${candidate.rank}`}
+              </strong>
+              <small>{result.source === "engine" ? "/ 100" : "rank"}</small>
             </span>
           </label>
         ))}
@@ -226,6 +262,16 @@ function ComparisonResults({
         <p>
           <Check size={15} /> {site?.name ?? "No selection"}
         </p>
+        {result.source === "backend" && (
+          <button
+            type="button"
+            className="obs-btn obs-btn--light"
+            disabled={pending || !site}
+            onClick={() => void act("demo")}
+          >
+            Start demo live session <ArrowRight size={16} />
+          </button>
+        )}
         <button
           type="button"
           className="obs-btn obs-btn--ghost"
@@ -252,6 +298,7 @@ export default function ComparePage() {
   const [params, setParams] = useSearchParams();
   const chosen = params.get("night");
   const run = params.get("run");
+  const scheduler = params.get("scheduler") === "backend" ? "backend" : "engine";
   const [loaded, setLoaded] = useState<{
     id: string;
     request: ObservationRequest | null;
@@ -279,6 +326,7 @@ export default function ComparePage() {
           id,
           chosen ?? request.dates.slice().sort()[0],
           null,
+          scheduler,
         ),
       );
     } catch (error) {
@@ -290,6 +338,18 @@ export default function ComparePage() {
     } finally {
       setStarting(false);
     }
+  };
+
+  const continueWithBackendScheduler = () => {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set("scheduler", "backend");
+        next.delete("run");
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   useEffect(() => {
@@ -308,6 +368,7 @@ export default function ComparePage() {
             id,
             chosen ?? request.dates.slice().sort()[0],
             run,
+            scheduler,
           );
           if (current) setResult(value);
         }
@@ -318,7 +379,7 @@ export default function ComparePage() {
     return () => {
       current = false;
     };
-  }, [id, chosen, run]);
+  }, [id, chosen, run, scheduler]);
 
   return (
     <div className="obs-page">
@@ -336,10 +397,22 @@ export default function ComparePage() {
       </header>
       <main className="obs-results" id="main">
         {failure || (startError && draft?.status === "frozen") ? (
-          <p role="alert">
-            {failure || startError} ·{" "}
-            <Link to={`/plan/${id}/edit`}>Open plan</Link>
-          </p>
+          <div className="obs-results__heading" role="alert">
+            <p>
+              {failure || startError} ·{" "}
+              <Link to={`/plan/${id}/edit`}>Open plan</Link>
+            </p>
+            {scheduler === "engine" && draft?.status === "frozen" && (
+              <button
+                type="button"
+                className="obs-btn obs-btn--light"
+                disabled={starting}
+                onClick={continueWithBackendScheduler}
+              >
+                Continue with backend scheduler
+              </button>
+            )}
+          </div>
         ) : loaded?.id !== id ? (
           <p role="status">Loading the comparison…</p>
         ) : loaded?.request && (run || loaded.request.status === "frozen") ? (

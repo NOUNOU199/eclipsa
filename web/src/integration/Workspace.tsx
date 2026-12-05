@@ -299,6 +299,16 @@ export function TripPage() {
       <Result error={error || data.error || live.error} waiting={!trip} />
       {trip && (
         <>
+          {live.value?.warnings.includes("demoScheduleNotValidated") && (
+            <aside role="note">
+              <strong>Demo live session</strong>
+              <p>
+                This illustrative schedule is for the jury walkthrough. The
+                backend did not validate site access, travel, weather, or target
+                visibility for these times.
+              </p>
+            </aside>
+          )}
           <p>
             Phase <strong>{trip.phase}</strong> · Schedule version{" "}
             {trip.scheduleVersion}

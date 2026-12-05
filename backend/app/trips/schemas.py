@@ -35,6 +35,10 @@ class Selection(Contract):
     expectedVersion: Version
 
 
+class DemoSelection(Selection):
+    """Explicitly request a persisted, non-validated demo schedule."""
+
+
 class Event(Contract):
     clientEventId: UUID
     kind: Literal[
