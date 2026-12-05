@@ -1,0 +1,62 @@
+
+# ==================================
+# PYTHON ENVIRONMENTS
+# ==================================
+.venv/
+**/.venv/
+venv/
+env/
+
+# ==================================
+# PYTHON CACHE
+# ==================================
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+pytest-cache-files-*/
+**/pytest-cache-files-*/
+.cache/
+**/.cache/
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# ==================================
+# ENVIRONMENT VARIABLES / SECRETS
+# ==================================
+.env
+.env.*
+!.env.example
+
+# ==================================
+# LARGE SATELLITE IMAGERY
+# ==================================
+*.tif
+*.tiff
+*.tgz
+*.ovr
+*.tfw
+
+# ==================================
+# TEMPORARY FILES
+# ==================================
+*.tmp
+*.temp
+*.log
+*.swp
+
+# ==================================
+# PYTHON BUILD FILES
+# ==================================
+build/
+dist/
+*.egg-info/
+
+# ==================================
+# OPERATING SYSTEM
+# ==================================
+.DS_Store
+Thumbs.db
+Desktop.ini

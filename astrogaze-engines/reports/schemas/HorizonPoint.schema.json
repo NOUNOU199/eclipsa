@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "azimuth_deg": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Azimuth Deg",
+      "type": "number"
+    },
+    "elevation_deg": {
+      "maximum": 90,
+      "minimum": -5,
+      "title": "Elevation Deg",
+      "type": "number"
+    }
+  },
+  "required": [
+    "azimuth_deg",
+    "elevation_deg"
+  ],
+  "title": "HorizonPoint",
+  "type": "object"
+}

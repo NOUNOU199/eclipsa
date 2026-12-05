@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "description": "Additional engine policy, separate from the unmodified Model 2 risk rules.",
+  "properties": {
+    "version": {
+      "default": "conditions-policy-0.1",
+      "title": "Version",
+      "type": "string"
+    },
+    "wind_gust_high_mps": {
+      "default": 8.333333333333334,
+      "exclusiveMinimum": 0,
+      "title": "Wind Gust High Mps",
+      "type": "number"
+    }
+  },
+  "title": "ConditionsPolicy",
+  "type": "object"
+}

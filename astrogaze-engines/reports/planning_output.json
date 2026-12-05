@@ -1,0 +1,791 @@
+{
+  "site_id": "nearer_open",
+  "available_windows": [
+    {
+      "start_utc": "2025-09-20T20:41:23.333333Z",
+      "end_utc": "2025-09-20T23:00:00Z"
+    }
+  ],
+  "slots": [
+    {
+      "site_id": "nearer_open",
+      "target_id": "M57",
+      "start_utc": "2025-09-20T20:42:53.333333Z",
+      "end_utc": "2025-09-20T21:02:53.333333Z",
+      "duration_minutes": 20.0,
+      "on_target_minutes": 20.0,
+      "observing_segments": [
+        {
+          "start_utc": "2025-09-20T20:42:53.333333Z",
+          "end_utc": "2025-09-20T21:02:53.333333Z"
+        }
+      ],
+      "altitude_deg": 65.00398931283145,
+      "azimuth_deg": 270.62144437511637,
+      "transition_start_utc": "2025-09-20T20:41:23.333333Z",
+      "transition_minutes": 1.5,
+      "quality": 0.6345110361914611,
+      "components": {
+        "geometry_including_single_moon_factor": 0.8905077224517937,
+        "baseline_darkness": 0.3499999999999999,
+        "atmosphere": 0.43666666666666665,
+        "equipment": 1.0
+      },
+      "instructions": [
+        "Point azimuth 270.6°, altitude 65.0°",
+        "Reserve 1.50 min for pointing and settling"
+      ],
+      "meridian_flip_utc": null,
+      "status": "EXPECTED",
+      "quality_flags": []
+    },
+    {
+      "site_id": "nearer_open",
+      "target_id": "M31",
+      "start_utc": "2025-09-20T21:03:45.696004Z",
+      "end_utc": "2025-09-20T21:18:45.696004Z",
+      "duration_minutes": 15.0,
+      "on_target_minutes": 15.0,
+      "observing_segments": [
+        {
+          "start_utc": "2025-09-20T21:03:45.696004Z",
+          "end_utc": "2025-09-20T21:18:45.696004Z"
+        }
+      ],
+      "altitude_deg": 50.035922147990505,
+      "azimuth_deg": 66.75414677425451,
+      "transition_start_utc": "2025-09-20T21:02:53.333333Z",
+      "transition_minutes": 0.8727111867277522,
+      "quality": 0.5964262226567696,
+      "components": {
+        "geometry_including_single_moon_factor": 0.7816939694955322,
+        "baseline_darkness": 0.3499999999999999,
+        "atmosphere": 0.43666666666666665,
+        "equipment": 1.0
+      },
+      "instructions": [
+        "Point azimuth 66.8°, altitude 50.0°",
+        "Reserve 0.87 min for pointing and settling"
+      ],
+      "meridian_flip_utc": null,
+      "status": "EXPECTED",
+      "quality_flags": []
+    }
+  ],
+  "missed_targets": {},
+  "must_see_completed": 1,
+  "priority_coverage": 1.0,
+  "schedule_quality": 0.6181889732480219,
+  "evidence_quality": 0.5,
+  "weather_provenance": [
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented hourly weather, not a forecast",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {
+        "temperature": "°C",
+        "wind": "m/s",
+        "cloud": "%",
+        "precipitation": "mm/1h",
+        "seeing": "arcsec",
+        "transparency": "fraction",
+        "AOD": "dimensionless"
+      },
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    },
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented hourly weather, not a forecast",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {
+        "temperature": "°C",
+        "wind": "m/s",
+        "cloud": "%",
+        "precipitation": "mm/1h",
+        "seeing": "arcsec",
+        "transparency": "fraction",
+        "AOD": "dimensionless"
+      },
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    },
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented hourly weather, not a forecast",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {
+        "temperature": "°C",
+        "wind": "m/s",
+        "cloud": "%",
+        "precipitation": "mm/1h",
+        "seeing": "arcsec",
+        "transparency": "fraction",
+        "AOD": "dimensionless"
+      },
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    }
+  ],
+  "weather_snapshots": [
+    {
+      "site_id": "nearer_open",
+      "interval": {
+        "start_utc": "2025-09-20T20:00:00Z",
+        "end_utc": "2025-09-20T21:00:00Z"
+      },
+      "temperature_c": 15.0,
+      "dew_point_c": 7.0,
+      "humidity_pct": 58.0,
+      "cloud_cover_pct": 10.0,
+      "precipitation_mm_1h": 0.0,
+      "wind_speed_mps": 2.0,
+      "wind_gust_mps": 3.0,
+      "seeing_arcsec": 2.0,
+      "transparency_fraction": 0.8,
+      "aerosol_optical_depth": 0.1,
+      "provenance": {
+        "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+        "method": "invented hourly weather, not a forecast",
+        "issued_at_utc": null,
+        "valid_from_utc": null,
+        "valid_to_utc": null,
+        "retrieved_at_utc": "2025-09-20T18:00:00Z",
+        "units": {
+          "temperature": "°C",
+          "wind": "m/s",
+          "cloud": "%",
+          "precipitation": "mm/1h",
+          "seeing": "arcsec",
+          "transparency": "fraction",
+          "AOD": "dimensionless"
+        },
+        "quality": "PARTIAL",
+        "version": "demo-0.1",
+        "synthetic": true,
+        "limitations": [
+          "Invented acceptance scenario input; no real-world recommendation"
+        ]
+      }
+    },
+    {
+      "site_id": "nearer_open",
+      "interval": {
+        "start_utc": "2025-09-20T21:00:00Z",
+        "end_utc": "2025-09-20T22:00:00Z"
+      },
+      "temperature_c": 15.0,
+      "dew_point_c": 7.0,
+      "humidity_pct": 58.0,
+      "cloud_cover_pct": 10.0,
+      "precipitation_mm_1h": 0.0,
+      "wind_speed_mps": 2.0,
+      "wind_gust_mps": 3.0,
+      "seeing_arcsec": 2.0,
+      "transparency_fraction": 0.8,
+      "aerosol_optical_depth": 0.1,
+      "provenance": {
+        "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+        "method": "invented hourly weather, not a forecast",
+        "issued_at_utc": null,
+        "valid_from_utc": null,
+        "valid_to_utc": null,
+        "retrieved_at_utc": "2025-09-20T18:00:00Z",
+        "units": {
+          "temperature": "°C",
+          "wind": "m/s",
+          "cloud": "%",
+          "precipitation": "mm/1h",
+          "seeing": "arcsec",
+          "transparency": "fraction",
+          "AOD": "dimensionless"
+        },
+        "quality": "PARTIAL",
+        "version": "demo-0.1",
+        "synthetic": true,
+        "limitations": [
+          "Invented acceptance scenario input; no real-world recommendation"
+        ]
+      }
+    },
+    {
+      "site_id": "nearer_open",
+      "interval": {
+        "start_utc": "2025-09-20T22:00:00Z",
+        "end_utc": "2025-09-20T23:00:00Z"
+      },
+      "temperature_c": 15.0,
+      "dew_point_c": 7.0,
+      "humidity_pct": 58.0,
+      "cloud_cover_pct": 10.0,
+      "precipitation_mm_1h": 0.0,
+      "wind_speed_mps": 2.0,
+      "wind_gust_mps": 3.0,
+      "seeing_arcsec": 2.0,
+      "transparency_fraction": 0.8,
+      "aerosol_optical_depth": 0.1,
+      "provenance": {
+        "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+        "method": "invented hourly weather, not a forecast",
+        "issued_at_utc": null,
+        "valid_from_utc": null,
+        "valid_to_utc": null,
+        "retrieved_at_utc": "2025-09-20T18:00:00Z",
+        "units": {
+          "temperature": "°C",
+          "wind": "m/s",
+          "cloud": "%",
+          "precipitation": "mm/1h",
+          "seeing": "arcsec",
+          "transparency": "fraction",
+          "AOD": "dimensionless"
+        },
+        "quality": "PARTIAL",
+        "version": "demo-0.1",
+        "synthetic": true,
+        "limitations": [
+          "Invented acceptance scenario input; no real-world recommendation"
+        ]
+      }
+    }
+  ],
+  "condition_assessments": [
+    {
+      "method": "RULE_BASED",
+      "rule_version": "1.0.0",
+      "timestamp_utc": "2025-09-20T20:00:00Z",
+      "weather_source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "overall_suitability": "FAVORABLE",
+      "explanation": "All supplied weather inputs meet the configured LOW-risk criteria.",
+      "risks": {
+        "cloud_cover": {
+          "risk": "LOW",
+          "value": 10.0,
+          "unit": "%",
+          "explanation": "cloud_cover_pct=10.0; LOW at or below 25, HIGH at or above 70."
+        },
+        "precipitation": {
+          "risk": "LOW",
+          "value": 0.0,
+          "unit": "mm/1h",
+          "explanation": "precipitation_mm_1h=0.0; LOW at or below 0, HIGH at or above 0.5."
+        },
+        "temperature": {
+          "risk": "LOW",
+          "value": 15.0,
+          "unit": "°C",
+          "explanation": "Configured preferred air-temperature interval is 0 to 30 °C; HIGH at or below -10 or at or above 40 °C."
+        },
+        "humidity": {
+          "risk": "LOW",
+          "value": 58.0,
+          "unit": "%",
+          "explanation": "humidity_pct=58.0; LOW at or below 85, HIGH at or above 95."
+        },
+        "dew": {
+          "risk": "LOW",
+          "value": 8.0,
+          "unit": "°C",
+          "explanation": "Air-temperature minus dew-point gap is 8 °C; HIGH at or below 2, MODERATE through 5. Optical surface temperature is unmeasured."
+        },
+        "wind": {
+          "risk": "LOW",
+          "value": 7.2,
+          "unit": "km/h",
+          "explanation": "wind_speed_kmh=7.2; LOW at or below 15, HIGH at or above 30."
+        }
+      },
+      "data_quality": {
+        "status": "COMPLETE",
+        "missing_fields": [],
+        "invalid_fields": [],
+        "warnings": [
+          "Source accuracy, freshness, forecasts and within-hour changes are unverified."
+        ]
+      },
+      "thresholds": {
+        "cloud_cover_pct": [
+          25.0,
+          70.0
+        ],
+        "precipitation_mm_1h": [
+          0.0,
+          0.5
+        ],
+        "humidity_pct": [
+          85.0,
+          95.0
+        ],
+        "wind_speed_kmh": [
+          15.0,
+          30.0
+        ],
+        "dew_point_depression_c": [
+          2.0,
+          5.0
+        ],
+        "temperature_c": [
+          -10.0,
+          0.0,
+          30.0,
+          40.0
+        ]
+      },
+      "evidence_provenance": {
+        "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+        "method": "invented hourly weather, not a forecast",
+        "issued_at_utc": null,
+        "valid_from_utc": null,
+        "valid_to_utc": null,
+        "retrieved_at_utc": "2025-09-20T18:00:00Z",
+        "units": {
+          "temperature": "°C",
+          "wind": "m/s",
+          "cloud": "%",
+          "precipitation": "mm/1h",
+          "seeing": "arcsec",
+          "transparency": "fraction",
+          "AOD": "dimensionless"
+        },
+        "quality": "PARTIAL",
+        "version": "demo-0.1",
+        "synthetic": true,
+        "limitations": [
+          "Invented acceptance scenario input; no real-world recommendation"
+        ]
+      },
+      "independent_factors": {
+        "wind_gust_mps": 3.0,
+        "seeing_arcsec": 2.0,
+        "transparency_fraction": 0.8,
+        "aerosol_optical_depth": 0.1
+      },
+      "evidence_warning": null
+    },
+    {
+      "method": "RULE_BASED",
+      "rule_version": "1.0.0",
+      "timestamp_utc": "2025-09-20T21:00:00Z",
+      "weather_source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "overall_suitability": "FAVORABLE",
+      "explanation": "All supplied weather inputs meet the configured LOW-risk criteria.",
+      "risks": {
+        "cloud_cover": {
+          "risk": "LOW",
+          "value": 10.0,
+          "unit": "%",
+          "explanation": "cloud_cover_pct=10.0; LOW at or below 25, HIGH at or above 70."
+        },
+        "precipitation": {
+          "risk": "LOW",
+          "value": 0.0,
+          "unit": "mm/1h",
+          "explanation": "precipitation_mm_1h=0.0; LOW at or below 0, HIGH at or above 0.5."
+        },
+        "temperature": {
+          "risk": "LOW",
+          "value": 15.0,
+          "unit": "°C",
+          "explanation": "Configured preferred air-temperature interval is 0 to 30 °C; HIGH at or below -10 or at or above 40 °C."
+        },
+        "humidity": {
+          "risk": "LOW",
+          "value": 58.0,
+          "unit": "%",
+          "explanation": "humidity_pct=58.0; LOW at or below 85, HIGH at or above 95."
+        },
+        "dew": {
+          "risk": "LOW",
+          "value": 8.0,
+          "unit": "°C",
+          "explanation": "Air-temperature minus dew-point gap is 8 °C; HIGH at or below 2, MODERATE through 5. Optical surface temperature is unmeasured."
+        },
+        "wind": {
+          "risk": "LOW",
+          "value": 7.2,
+          "unit": "km/h",
+          "explanation": "wind_speed_kmh=7.2; LOW at or below 15, HIGH at or above 30."
+        }
+      },
+      "data_quality": {
+        "status": "COMPLETE",
+        "missing_fields": [],
+        "invalid_fields": [],
+        "warnings": [
+          "Source accuracy, freshness, forecasts and within-hour changes are unverified."
+        ]
+      },
+      "thresholds": {
+        "cloud_cover_pct": [
+          25.0,
+          70.0
+        ],
+        "precipitation_mm_1h": [
+          0.0,
+          0.5
+        ],
+        "humidity_pct": [
+          85.0,
+          95.0
+        ],
+        "wind_speed_kmh": [
+          15.0,
+          30.0
+        ],
+        "dew_point_depression_c": [
+          2.0,
+          5.0
+        ],
+        "temperature_c": [
+          -10.0,
+          0.0,
+          30.0,
+          40.0
+        ]
+      },
+      "evidence_provenance": {
+        "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+        "method": "invented hourly weather, not a forecast",
+        "issued_at_utc": null,
+        "valid_from_utc": null,
+        "valid_to_utc": null,
+        "retrieved_at_utc": "2025-09-20T18:00:00Z",
+        "units": {
+          "temperature": "°C",
+          "wind": "m/s",
+          "cloud": "%",
+          "precipitation": "mm/1h",
+          "seeing": "arcsec",
+          "transparency": "fraction",
+          "AOD": "dimensionless"
+        },
+        "quality": "PARTIAL",
+        "version": "demo-0.1",
+        "synthetic": true,
+        "limitations": [
+          "Invented acceptance scenario input; no real-world recommendation"
+        ]
+      },
+      "independent_factors": {
+        "wind_gust_mps": 3.0,
+        "seeing_arcsec": 2.0,
+        "transparency_fraction": 0.8,
+        "aerosol_optical_depth": 0.1
+      },
+      "evidence_warning": null
+    },
+    {
+      "method": "RULE_BASED",
+      "rule_version": "1.0.0",
+      "timestamp_utc": "2025-09-20T22:00:00Z",
+      "weather_source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "overall_suitability": "FAVORABLE",
+      "explanation": "All supplied weather inputs meet the configured LOW-risk criteria.",
+      "risks": {
+        "cloud_cover": {
+          "risk": "LOW",
+          "value": 10.0,
+          "unit": "%",
+          "explanation": "cloud_cover_pct=10.0; LOW at or below 25, HIGH at or above 70."
+        },
+        "precipitation": {
+          "risk": "LOW",
+          "value": 0.0,
+          "unit": "mm/1h",
+          "explanation": "precipitation_mm_1h=0.0; LOW at or below 0, HIGH at or above 0.5."
+        },
+        "temperature": {
+          "risk": "LOW",
+          "value": 15.0,
+          "unit": "°C",
+          "explanation": "Configured preferred air-temperature interval is 0 to 30 °C; HIGH at or below -10 or at or above 40 °C."
+        },
+        "humidity": {
+          "risk": "LOW",
+          "value": 58.0,
+          "unit": "%",
+          "explanation": "humidity_pct=58.0; LOW at or below 85, HIGH at or above 95."
+        },
+        "dew": {
+          "risk": "LOW",
+          "value": 8.0,
+          "unit": "°C",
+          "explanation": "Air-temperature minus dew-point gap is 8 °C; HIGH at or below 2, MODERATE through 5. Optical surface temperature is unmeasured."
+        },
+        "wind": {
+          "risk": "LOW",
+          "value": 7.2,
+          "unit": "km/h",
+          "explanation": "wind_speed_kmh=7.2; LOW at or below 15, HIGH at or above 30."
+        }
+      },
+      "data_quality": {
+        "status": "COMPLETE",
+        "missing_fields": [],
+        "invalid_fields": [],
+        "warnings": [
+          "Source accuracy, freshness, forecasts and within-hour changes are unverified."
+        ]
+      },
+      "thresholds": {
+        "cloud_cover_pct": [
+          25.0,
+          70.0
+        ],
+        "precipitation_mm_1h": [
+          0.0,
+          0.5
+        ],
+        "humidity_pct": [
+          85.0,
+          95.0
+        ],
+        "wind_speed_kmh": [
+          15.0,
+          30.0
+        ],
+        "dew_point_depression_c": [
+          2.0,
+          5.0
+        ],
+        "temperature_c": [
+          -10.0,
+          0.0,
+          30.0,
+          40.0
+        ]
+      },
+      "evidence_provenance": {
+        "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+        "method": "invented hourly weather, not a forecast",
+        "issued_at_utc": null,
+        "valid_from_utc": null,
+        "valid_to_utc": null,
+        "retrieved_at_utc": "2025-09-20T18:00:00Z",
+        "units": {
+          "temperature": "°C",
+          "wind": "m/s",
+          "cloud": "%",
+          "precipitation": "mm/1h",
+          "seeing": "arcsec",
+          "transparency": "fraction",
+          "AOD": "dimensionless"
+        },
+        "quality": "PARTIAL",
+        "version": "demo-0.1",
+        "synthetic": true,
+        "limitations": [
+          "Invented acceptance scenario input; no real-world recommendation"
+        ]
+      },
+      "independent_factors": {
+        "wind_gust_mps": 3.0,
+        "seeing_arcsec": 2.0,
+        "transparency_fraction": 0.8,
+        "aerosol_optical_depth": 0.1
+      },
+      "evidence_warning": null
+    }
+  ],
+  "astronomy_provenance": [
+    {
+      "source": "Astropy builtin solar-system ephemerides; supplied catalogue coordinates",
+      "method": "vacuum topocentric AltAz; TETE equatorial coordinates; UTC input, Astropy TT/UT1 transforms",
+      "issued_at_utc": null,
+      "valid_from_utc": "2025-09-20T20:41:23.333333Z",
+      "valid_to_utc": "2025-09-20T23:00:00Z",
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {
+        "angles": "deg",
+        "time": "UTC",
+        "illumination": "fraction"
+      },
+      "quality": "PARTIAL",
+      "version": "astronomy-0.1",
+      "synthetic": false,
+      "limitations": [
+        "No refraction; bundled IERS Earth-orientation data; no live downloads",
+        "Fixed coordinates omit proper motion unless provider updates them",
+        "Events require supplied sourced windows; no eclipse contacts predicted",
+        "Ephemeris tables: topocentric TETE interpolation, not orbit propagation"
+      ]
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv",
+      "method": "OpenNGC J2000 catalogue coordinates; interpreted as ICRS for this angular-resolution planner",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2026-12-04T23:26:51.591508Z",
+      "units": {
+        "ra": "deg",
+        "dec": "deg"
+      },
+      "quality": "PARTIAL",
+      "version": "OpenNGC cached file",
+      "synthetic": false,
+      "limitations": [
+        "Upstream CC-BY-SA-4.0; retain attribution; no stellar proper-motion solution"
+      ]
+    },
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented candidate site and permission",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {},
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    },
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented directional skyline",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {},
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    },
+    {
+      "source": "Astropy builtin solar-system ephemerides; supplied catalogue coordinates",
+      "method": "vacuum topocentric AltAz; TETE equatorial coordinates; UTC input, Astropy TT/UT1 transforms",
+      "issued_at_utc": null,
+      "valid_from_utc": "2025-09-20T20:41:23.333333Z",
+      "valid_to_utc": "2025-09-20T23:00:00Z",
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {
+        "angles": "deg",
+        "time": "UTC",
+        "illumination": "fraction"
+      },
+      "quality": "PARTIAL",
+      "version": "astronomy-0.1",
+      "synthetic": false,
+      "limitations": [
+        "No refraction; bundled IERS Earth-orientation data; no live downloads",
+        "Fixed coordinates omit proper motion unless provider updates them",
+        "Events require supplied sourced windows; no eclipse contacts predicted",
+        "Ephemeris tables: topocentric TETE interpolation, not orbit propagation"
+      ]
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv",
+      "method": "OpenNGC J2000 catalogue coordinates; interpreted as ICRS for this angular-resolution planner",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2026-12-04T23:26:51.591508Z",
+      "units": {
+        "ra": "deg",
+        "dec": "deg"
+      },
+      "quality": "PARTIAL",
+      "version": "OpenNGC cached file",
+      "synthetic": false,
+      "limitations": [
+        "Upstream CC-BY-SA-4.0; retain attribution; no stellar proper-motion solution"
+      ]
+    },
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented candidate site and permission",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {},
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    },
+    {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented directional skyline",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {},
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    }
+  ],
+  "conditions_policy": {
+    "version": "conditions-policy-0.1",
+    "wind_gust_high_mps": 8.333333333333334
+  },
+  "darkness": {
+    "site_id": "nearer_open",
+    "brightness_mag_arcsec2": 20.2,
+    "reference_date": "2025-01-01",
+    "domain_payload": null,
+    "provenance": {
+      "source": "SYNTHETIC DEMO DATA — not an actual observation/provider",
+      "method": "invented dated baseline darkness",
+      "issued_at_utc": null,
+      "valid_from_utc": null,
+      "valid_to_utc": null,
+      "retrieved_at_utc": "2025-09-20T18:00:00Z",
+      "units": {
+        "brightness": "mag/arcsec²"
+      },
+      "quality": "PARTIAL",
+      "version": "demo-0.1",
+      "synthetic": true,
+      "limitations": [
+        "Invented acceptance scenario input; no real-world recommendation"
+      ]
+    }
+  },
+  "quality_flags": [
+    "BUNDLED_IERS",
+    "SAMPLED_VISIBILITY",
+    "VACUUM_NO_REFRACTION"
+  ],
+  "warnings": [
+    "Deterministic greedy heuristic; no global optimality claim",
+    "Continuous geometry sampled at configured sub-minute resolution plus exact slot endpoints; narrower skyline features may require finer checks"
+  ],
+  "scheduler_type": "deterministic greedy heuristic; no global optimality claim",
+  "algorithm_version": "scheduler-0.1"
+}

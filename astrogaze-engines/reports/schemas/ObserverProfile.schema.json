@@ -1,0 +1,43 @@
+{
+  "$defs": {
+    "ObservingTechnique": {
+      "enum": [
+        "naked_eye",
+        "binocular",
+        "visual_telescope",
+        "astrophotography"
+      ],
+      "title": "ObservingTechnique",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "default": "custom",
+      "title": "Name",
+      "type": "string"
+    },
+    "technique": {
+      "$ref": "#/$defs/ObservingTechnique"
+    },
+    "dark_adaptation_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Dark Adaptation Minutes",
+      "type": "number"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "technique"
+  ],
+  "title": "ObserverProfile",
+  "type": "object"
+}

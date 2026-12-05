@@ -1,0 +1,23 @@
+test_cleaned_measurements_are_valid (test_project.DataTests.test_cleaned_measurements_are_valid) ... ok
+test_manifest_preserves_previous_group_split (test_project.DataTests.test_manifest_preserves_previous_group_split) ... ok
+test_original_data_fingerprints (test_project.DataTests.test_original_data_fingerprints) ... ok
+test_rejects_reversed_forecast_timestamps (test_project.DewTests.test_rejects_reversed_forecast_timestamps) ... ok
+test_unknown_when_essential_weather_is_missing (test_project.DewTests.test_unknown_when_essential_weather_is_missing) ... ok
+test_weather_rules_and_invalid_conditions (test_project.DewTests.test_weather_rules_and_invalid_conditions) ... ok
+test_model_loading_and_manifest_binding (test_project.PredictionTests.test_model_loading_and_manifest_binding) ... ok
+test_real_csv_inputs_and_domain_adapter (test_project.PredictionTests.test_real_csv_inputs_and_domain_adapter) ... ok
+test_rejects_invalid_prediction_input (test_project.PredictionTests.test_rejects_invalid_prediction_input) ... ok
+test_saved_model_predictions_on_real_holdout (test_project.PredictionTests.test_saved_model_predictions_on_real_holdout) ... ok
+test_source_modules_import (test_project.PredictionTests.test_source_modules_import) ... ok
+test_alignment_coverage_and_missing_inputs (test_viirs.RasterMechanicsTests.test_alignment_coverage_and_missing_inputs) ... ok
+test_metadata_and_nodata_statistics (test_viirs.RasterMechanicsTests.test_metadata_and_nodata_statistics) ... ok
+test_optional_total_coverage_and_bad_grid (test_viirs.RasterMechanicsTests.test_optional_total_coverage_and_bad_grid) ... ok
+test_pixels_zero_nodata_outside_invalid_and_edges (test_viirs.RasterMechanicsTests.test_pixels_zero_nodata_outside_invalid_and_edges) ... ok
+test_projected_coordinate_transformation (test_viirs.RasterMechanicsTests.test_projected_coordinate_transformation) ... ok
+test_final_interface_baseline_and_unavailable_enhanced (test_viirs.RealVIIRSIntegrationTests.test_final_interface_baseline_and_unavailable_enhanced) ... ok
+test_real_metadata_and_preserved_feature_alignment (test_viirs.RealVIIRSIntegrationTests.test_real_metadata_and_preserved_feature_alignment) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 6.816s
+
+OK

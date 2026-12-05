@@ -1,0 +1,16 @@
+dataset,variable,total_rows,missing_count,missing_percentage
+Original,temp_c,6000,166,2.77
+Original,dew_point_c,6000,122,2.03
+Original,humidity_pct,6000,0,0.0
+Original,cloud_cover_pct,6000,0,0.0
+Original,wind_speed_kmh,6000,0,0.0
+Unique_Key_Records,temp_c,3588,100,2.79
+Unique_Key_Records,dew_point_c,3588,61,1.7
+Unique_Key_Records,humidity_pct,3588,0,0.0
+Unique_Key_Records,cloud_cover_pct,3588,0,0.0
+Unique_Key_Records,wind_speed_kmh,3588,0,0.0
+Unresolved_Duplicates,temp_c,2412,66,2.74
+Unresolved_Duplicates,dew_point_c,2412,61,2.53
+Unresolved_Duplicates,humidity_pct,2412,0,0.0
+Unresolved_Duplicates,cloud_cover_pct,2412,0,0.0
+Unresolved_Duplicates,wind_speed_kmh,2412,0,0.0

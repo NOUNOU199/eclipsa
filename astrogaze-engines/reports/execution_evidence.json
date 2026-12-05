@@ -1,0 +1,100 @@
+[
+  {
+    "label": "pytest",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=reports/pytest_results.xml"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 118.24558659998002,
+    "output_log": "reports/verification_pytest.txt"
+  },
+  {
+    "label": "demo",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "astrogaze_engines",
+      "demo"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 21.25360720002209,
+    "output_log": "reports/verification_demo.txt"
+  },
+  {
+    "label": "geography",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "astrogaze_engines",
+      "geography"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 2.6488922999997158,
+    "output_log": "reports/verification_geography.txt"
+  },
+  {
+    "label": "astronomy",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "astrogaze_engines",
+      "astronomy",
+      "--site",
+      "nearer_open"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 4.872841699980199,
+    "output_log": "reports/verification_astronomy.txt"
+  },
+  {
+    "label": "planning",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "astrogaze_engines",
+      "planning",
+      "--site",
+      "nearer_open"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 12.780824799992843,
+    "output_log": "reports/verification_planning.txt"
+  },
+  {
+    "label": "selection",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "astrogaze_engines",
+      "selection"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 19.554861399985384,
+    "output_log": "reports/verification_selection.txt"
+  },
+  {
+    "label": "notebook",
+    "command": [
+      "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+      "-B",
+      "-m",
+      "astrogaze_engines",
+      "notebook"
+    ],
+    "exit_code": 0,
+    "duration_seconds": 60.66652499997872,
+    "output_log": "reports/verification_notebook.txt"
+  }
+]

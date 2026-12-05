@@ -1,0 +1,7 @@
+{
+  "status": "BLOCKED",
+  "execution_method": "Jupyter in-process kernel",
+  "error": "Notebook cell failed: ValueError: intentional runner regression probe",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\src\\astrogaze_engines\\notebook.py\", line 96, in run_notebook\n    execute_inprocess(nb,destination)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\src\\astrogaze_engines\\notebook.py\", line 74, in execute_inprocess\n    raise RuntimeError(f\"Notebook cell failed: {reply['content'].get('ename')}: {reply['content'].get('evalue')}\")\nRuntimeError: Notebook cell failed: ValueError: intentional runner regression probe\n",
+  "duration_seconds": 0.7020187000161968
+}

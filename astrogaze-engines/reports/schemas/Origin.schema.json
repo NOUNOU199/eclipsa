@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "latitude": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Latitude",
+      "type": "number"
+    },
+    "longitude": {
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Longitude",
+      "type": "number"
+    },
+    "elevation_m": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Elevation M"
+    },
+    "timezone": {
+      "default": "UTC",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "observing_possible": {
+      "default": true,
+      "title": "Observing Possible",
+      "type": "boolean"
+    },
+    "observing_access": {
+      "default": "UNKNOWN",
+      "enum": [
+        "OPEN",
+        "CLOSED",
+        "PRIVATE",
+        "UNKNOWN"
+      ],
+      "title": "Observing Access",
+      "type": "string"
+    }
+  },
+  "required": [
+    "latitude",
+    "longitude"
+  ],
+  "title": "Origin",
+  "type": "object"
+}

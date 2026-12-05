@@ -1,0 +1,20 @@
+
+# Local Python environment
+.venv/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Cache
+.cache/
+.pytest_cache/
+pytest-cache-files-*/
+__pycache__/
+.ipynb_checkpoints/
+
+# Local downloaded data
+data/cache/
+data/downloads/
+data/tmp/

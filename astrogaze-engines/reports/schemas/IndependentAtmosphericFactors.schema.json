@@ -1,0 +1,60 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "wind_gust_mps": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wind Gust Mps"
+    },
+    "seeing_arcsec": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seeing Arcsec"
+    },
+    "transparency_fraction": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Transparency Fraction"
+    },
+    "aerosol_optical_depth": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aerosol Optical Depth"
+    }
+  },
+  "title": "IndependentAtmosphericFactors",
+  "type": "object"
+}

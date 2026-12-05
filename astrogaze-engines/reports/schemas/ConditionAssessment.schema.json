@@ -1,0 +1,391 @@
+{
+  "$defs": {
+    "ConditionDataQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE",
+            "INVALID",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "invalid_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Invalid Fields",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ConditionDataQuality",
+      "type": "object"
+    },
+    "ConditionRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "risk": {
+          "enum": [
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "UNKNOWN"
+          ],
+          "title": "Risk",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk",
+        "explanation"
+      ],
+      "title": "ConditionRisk",
+      "type": "object"
+    },
+    "ConditionRisks": {
+      "additionalProperties": false,
+      "properties": {
+        "cloud_cover": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "precipitation": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "temperature": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "humidity": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "dew": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "wind": {
+          "$ref": "#/$defs/ConditionRisk"
+        }
+      },
+      "required": [
+        "cloud_cover",
+        "precipitation",
+        "temperature",
+        "humidity",
+        "dew",
+        "wind"
+      ],
+      "title": "ConditionRisks",
+      "type": "object"
+    },
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "IndependentAtmosphericFactors": {
+      "additionalProperties": false,
+      "properties": {
+        "wind_gust_mps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Gust Mps"
+        },
+        "seeing_arcsec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seeing Arcsec"
+        },
+        "transparency_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transparency Fraction"
+        },
+        "aerosol_optical_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aerosol Optical Depth"
+        }
+      },
+      "title": "IndependentAtmosphericFactors",
+      "type": "object"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Typed extension of the original Model 2 response; JSON field names are retained.",
+  "properties": {
+    "method": {
+      "const": "RULE_BASED",
+      "title": "Method",
+      "type": "string"
+    },
+    "rule_version": {
+      "title": "Rule Version",
+      "type": "string"
+    },
+    "timestamp_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timestamp Utc"
+    },
+    "weather_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Weather Source"
+    },
+    "overall_suitability": {
+      "enum": [
+        "FAVORABLE",
+        "MARGINAL",
+        "UNFAVORABLE",
+        "UNKNOWN"
+      ],
+      "title": "Overall Suitability",
+      "type": "string"
+    },
+    "explanation": {
+      "default": "Operational conditions unavailable",
+      "title": "Explanation",
+      "type": "string"
+    },
+    "risks": {
+      "$ref": "#/$defs/ConditionRisks"
+    },
+    "data_quality": {
+      "$ref": "#/$defs/ConditionDataQuality"
+    },
+    "thresholds": {
+      "additionalProperties": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Thresholds",
+      "type": "object"
+    },
+    "evidence_provenance": {
+      "$ref": "#/$defs/EvidenceProvenance"
+    },
+    "independent_factors": {
+      "$ref": "#/$defs/IndependentAtmosphericFactors"
+    },
+    "evidence_warning": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence Warning"
+    }
+  },
+  "required": [
+    "method",
+    "rule_version",
+    "overall_suitability",
+    "risks",
+    "data_quality",
+    "evidence_provenance",
+    "independent_factors"
+  ],
+  "title": "ConditionAssessment",
+  "type": "object"
+}

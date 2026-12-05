@@ -1,0 +1,211 @@
+{
+  "reference": "Skyfield + JPL DE421 packaged by skyfield-data; no network",
+  "frames": "Same geodetic WGS84 site, UTC instant converted internally to TT/UT1; topocentric apparent vacuum AltAz; no refraction or solar/lunar radius",
+  "cases": [
+    {
+      "body": "sun",
+      "latitude": 36.7,
+      "longitude": 3.0,
+      "time_utc": "2025-03-20T12:00:00+00:00",
+      "engine_altitude_deg": 53.331559400398795,
+      "engine_azimuth_deg": 181.94286862290704,
+      "reference_altitude_deg": 53.33157224693629,
+      "reference_azimuth_deg": 181.9428716680388,
+      "angular_error_arcsec": 0.04671444955687334,
+      "moon_illumination_error": 6.407635789495991e-05
+    },
+    {
+      "body": "moon",
+      "latitude": 36.7,
+      "longitude": 3.0,
+      "time_utc": "2025-03-20T12:00:00+00:00",
+      "engine_altitude_deg": -36.36472760330663,
+      "engine_azimuth_deg": 261.2983612460209,
+      "reference_altitude_deg": -36.36464605536624,
+      "reference_azimuth_deg": 261.29885281965556,
+      "angular_error_arcsec": 1.4549652072461599,
+      "moon_illumination_error": 6.407635789495991e-05
+    },
+    {
+      "body": "mars",
+      "latitude": 36.7,
+      "longitude": 3.0,
+      "time_utc": "2025-03-20T12:00:00+00:00",
+      "engine_altitude_deg": -0.6544158277063924,
+      "engine_azimuth_deg": 57.82164225915347,
+      "reference_altitude_deg": -0.6570152919480181,
+      "reference_azimuth_deg": 57.82022408481679,
+      "angular_error_arcsec": 10.659994378080023,
+      "moon_illumination_error": 6.407635789495991e-05
+    },
+    {
+      "body": "fixed_star",
+      "latitude": 36.7,
+      "longitude": 3.0,
+      "time_utc": "2025-03-20T12:00:00+00:00",
+      "engine_altitude_deg": -9.370760392815594,
+      "engine_azimuth_deg": 56.3632479585243,
+      "reference_altitude_deg": -9.370816513255946,
+      "reference_azimuth_deg": 56.36332429808495,
+      "angular_error_arcsec": 0.3381362738425597,
+      "moon_illumination_error": 6.407635789495991e-05
+    },
+    {
+      "body": "sun",
+      "latitude": 70,
+      "longitude": 20,
+      "time_utc": "2025-06-21T00:00:00+00:00",
+      "engine_altitude_deg": 4.476328013495372,
+      "engine_azimuth_deg": 17.94822478238477,
+      "reference_altitude_deg": 4.476295285396243,
+      "reference_azimuth_deg": 17.94828146828631,
+      "angular_error_arcsec": 0.23510414984707953,
+      "moon_illumination_error": 1.9277570510123354e-05
+    },
+    {
+      "body": "moon",
+      "latitude": 70,
+      "longitude": 20,
+      "time_utc": "2025-06-21T00:00:00+00:00",
+      "engine_altitude_deg": 9.92066283589,
+      "engine_azimuth_deg": 79.32172383510297,
+      "reference_altitude_deg": 9.920537698215927,
+      "reference_azimuth_deg": 79.32142311000854,
+      "angular_error_arcsec": 1.1576690102205769,
+      "moon_illumination_error": 1.9277570510123354e-05
+    },
+    {
+      "body": "mars",
+      "latitude": 70,
+      "longitude": 20,
+      "time_utc": "2025-06-21T00:00:00+00:00",
+      "engine_altitude_deg": -2.5304367049420344,
+      "engine_azimuth_deg": 316.1349628896269,
+      "reference_altitude_deg": -2.530509909112574,
+      "reference_azimuth_deg": 316.1341525284945,
+      "angular_error_arcsec": 2.9263468242879185,
+      "moon_illumination_error": 1.9277570510123354e-05
+    },
+    {
+      "body": "fixed_star",
+      "latitude": 70,
+      "longitude": 20,
+      "time_utc": "2025-06-21T00:00:00+00:00",
+      "engine_altitude_deg": 0.2652171947575147,
+      "engine_azimuth_deg": 349.74052022451787,
+      "reference_altitude_deg": 0.26524299641888077,
+      "reference_azimuth_deg": 349.74056504759244,
+      "angular_error_arcsec": 0.18617403086661183,
+      "moon_illumination_error": 1.9277570510123354e-05
+    },
+    {
+      "body": "sun",
+      "latitude": -35,
+      "longitude": 150,
+      "time_utc": "2025-12-21T12:00:00+00:00",
+      "engine_altitude_deg": -25.196371590299613,
+      "engine_azimuth_deg": 209.9995693791598,
+      "reference_altitude_deg": -25.196415713790724,
+      "reference_azimuth_deg": 209.9995501965346,
+      "angular_error_arcsec": 0.17068778027188483,
+      "moon_illumination_error": 1.9183697501090613e-06
+    },
+    {
+      "body": "moon",
+      "latitude": -35,
+      "longitude": 150,
+      "time_utc": "2025-12-21T12:00:00+00:00",
+      "engine_altitude_deg": -14.73064397517903,
+      "engine_azimuth_deg": 222.57792354839182,
+      "reference_altitude_deg": -14.730785389606353,
+      "reference_azimuth_deg": 222.57719627902924,
+      "angular_error_arcsec": 2.582784624847855,
+      "moon_illumination_error": 1.9183697501090613e-06
+    },
+    {
+      "body": "mars",
+      "latitude": -35,
+      "longitude": 150,
+      "time_utc": "2025-12-21T12:00:00+00:00",
+      "engine_altitude_deg": -22.248692900511106,
+      "engine_azimuth_deg": 214.24820377814484,
+      "reference_altitude_deg": -22.249144483891822,
+      "reference_azimuth_deg": 214.24754982546816,
+      "angular_error_arcsec": 2.7185925599201717,
+      "moon_illumination_error": 1.9183697501090613e-06
+    },
+    {
+      "body": "fixed_star",
+      "latitude": -35,
+      "longitude": 150,
+      "time_utc": "2025-12-21T12:00:00+00:00",
+      "engine_altitude_deg": 10.877728728546566,
+      "engine_azimuth_deg": 56.064780710934635,
+      "reference_altitude_deg": 10.877739475379922,
+      "reference_azimuth_deg": 56.06474571011562,
+      "angular_error_arcsec": 0.1296746985467178,
+      "moon_illumination_error": 1.9183697501090613e-06
+    },
+    {
+      "body": "sun",
+      "latitude": 0,
+      "longitude": 0,
+      "time_utc": "2025-09-22T18:00:00+00:00",
+      "engine_altitude_deg": -1.8654792404477933,
+      "engine_azimuth_deg": 270.0050968228358,
+      "reference_altitude_deg": -1.8654628127428359,
+      "reference_azimuth_deg": 270.00518229000284,
+      "angular_error_arcsec": 0.31314387587839737,
+      "moon_illumination_error": 2.63604725769806e-07
+    },
+    {
+      "body": "moon",
+      "latitude": 0,
+      "longitude": 0,
+      "time_utc": "2025-09-22T18:00:00+00:00",
+      "engine_altitude_deg": 5.96279176204803,
+      "engine_azimuth_deg": 264.0263203417578,
+      "reference_altitude_deg": 5.962697315290596,
+      "reference_azimuth_deg": 264.026416679252,
+      "angular_error_arcsec": 0.48434084564283936,
+      "moon_illumination_error": 2.63604725769806e-07
+    },
+    {
+      "body": "mars",
+      "latitude": 0,
+      "longitude": 0,
+      "time_utc": "2025-09-22T18:00:00+00:00",
+      "engine_altitude_deg": 25.758132319264366,
+      "engine_azimuth_deg": 257.1416210302866,
+      "reference_altitude_deg": 25.758262776060782,
+      "reference_azimuth_deg": 257.1417337621465,
+      "angular_error_arcsec": 0.5951178354875154,
+      "moon_illumination_error": 2.63604725769806e-07
+    },
+    {
+      "body": "fixed_star",
+      "latitude": 0,
+      "longitude": 0,
+      "time_utc": "2025-09-22T18:00:00+00:00",
+      "engine_altitude_deg": -55.690601569822995,
+      "engine_azimuth_deg": 307.2119833696971,
+      "reference_altitude_deg": -55.69064044395823,
+      "reference_azimuth_deg": 307.2120072619222,
+      "angular_error_arcsec": 0.1480753664687214,
+      "moon_illumination_error": 2.63604725769806e-07
+    }
+  ],
+  "maximum_angular_error_arcsec": 10.659994378080023,
+  "acceptance_tolerance_arcsec": 180,
+  "rise_set_error_seconds": [
+    0.028614,
+    0.007992
+  ],
+  "rise_set_tolerance_seconds": 60,
+  "maximum_moon_illumination_fraction_error": 6.407635789495991e-05,
+  "limitations": [
+    "Limited reference dates and coordinates; does not establish universal scientific accuracy",
+    "Astropy builtin planetary theory differs from JPL numerical ephemerides; bundled Earth orientation/time tables may differ",
+    "No refraction, skyline, weather forecast or event-contact accuracy claim"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "recorded_files": 119,
+  "changed_or_deleted": [],
+  "new_files_in_model_projects": [],
+  "verified_unchanged": true,
+  "scope": "Model 1, Model 1 backup, Model 2, datasets, models, reports, notebooks, pre-existing caches, and three original TIFFs",
+  "unreadable_preexisting_paths": [
+    "model1/ml-models/tests/tmpf9dzx96a",
+    "model1/ml-models/tests/tmpk2tle382",
+    "model1/ml-models/tests/tmpvwfgf672",
+    "model1/ml-models/tests/tmpx12kp8js"
+  ]
+}

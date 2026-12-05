@@ -1,0 +1,9 @@
+{
+  "git_status_exit_code": 0,
+  "git_diff_cached_exit_code": 0,
+  "staged_files": [],
+  "suspicious_staged_files": [],
+  "no_staging_operations_performed": true,
+  "large_satellite_files_staged": false,
+  "note": "Pre-existing inaccessible Model 1 test temporary directories can emit read-only status warnings. Virtual environment/runtime caches are ignored."
+}
