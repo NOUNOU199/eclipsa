@@ -17,11 +17,6 @@ import {
 } from "../observation/time";
 import type { ObservationRequest } from "../observation/types";
 import {
-  formatComparisonMessage,
-  formatComparisonStatus,
-  siteRationale,
-} from "../services/comparisonPresentation";
-import {
   comparisonFor,
   type ComparisonResult,
 } from "../services/comparisonService";
@@ -49,14 +44,6 @@ function ComparisonResults({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const site = sites.find((item) => item.id === siteId) ?? sites[0];
-  const gear = request.gearSnapshot ?? request.equipment;
-  const targetMinutes = request.targets.reduce(
-    (total, target) => total + target.durationMin,
-    0,
-  );
-  const rationale = site
-    ? siteRationale(site.hardFailures, site.explanations)
-    : null;
 
   const act = async (action: "cancel" | "save" | "start") => {
     setPending(true);
@@ -127,90 +114,17 @@ function ComparisonResults({
           </span>
         </p>
       </header>
-      <section className="obs-results__plan" aria-labelledby="comparison-plan-title">
-        <div>
-          <h2 id="comparison-plan-title">Your plan at a glance</h2>
-          <p>Key constraints used to evaluate the sites.</p>
-        </div>
-        <dl className="obs-results__plan-grid">
-          <div>
-            <dt>Targets</dt>
-            <dd>{request.targets.length} · {formatMinutes(targetMinutes)} planned</dd>
-          </div>
-          <div>
-            <dt>Equipment setup</dt>
-            <dd>{formatMinutes(gear.setupTimeMin)}</dd>
-          </div>
-          <div>
-            <dt>One-way travel limit</dt>
-            <dd>
-              {request.maxTravelMinutesOneWay === null
-                ? "Not specified"
-                : formatMinutes(request.maxTravelMinutesOneWay)}
-            </dd>
-          </div>
-          <div>
-            <dt>Trip window</dt>
-            <dd>
-              {request.earliestDeparture && request.latestReturnHome
-                ? `${request.earliestDeparture}–${request.latestReturnHome}`
-                : "Not specified"}
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <section className="obs-results__evidence" aria-labelledby="comparison-evidence-title">
-        <div>
-          <h2 id="comparison-evidence-title">Assessment and evidence</h2>
-          <p>Model availability and missing evidence are shown separately from each site's score.</p>
-        </div>
-        <dl className="obs-results__status-grid">
-          <div>
-            <dt>Darkness model</dt>
-            <dd>{formatComparisonStatus(result.status.model1)}</dd>
-          </div>
-          <div>
-            <dt>Conditions assessment</dt>
-            <dd>{formatComparisonStatus(result.status.model2Conditions)}</dd>
-          </div>
-          <div>
-            <dt>LightGBM model</dt>
-            <dd>{formatComparisonStatus(result.status.model2Lightgbm)}</dd>
-          </div>
-        </dl>
-        {result.dataSources.length > 0 && (
-          <div className="obs-results__evidence-list">
-            <h3>Data sources</h3>
-            <ul>
-              {result.dataSources.map((source) => (
-                <li key={source}>{formatComparisonMessage(source)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {result.warnings.length > 0 && (
-          <div className="obs-results__evidence-list">
-            <h3>Warnings</h3>
-            <ul>
-              {result.warnings.map((warning, index) => (
-                <li key={`${warning}-${index}`}>{formatComparisonMessage(warning)}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {result.confidenceLimitations.length > 0 && (
-          <div className="obs-results__evidence-list">
-            <h3>Limitations</h3>
-            <ul>
-              {result.confidenceLimitations.map((limitation, index) => (
-                <li key={`${limitation}-${index}`}>
-                  {formatComparisonMessage(limitation)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
+      <p>
+        Darkness model · {result.status.model1}　Conditions ·{" "}
+        {result.status.model2Conditions} · LightGBM ·{" "}
+        {result.status.model2Lightgbm}
+      </p>
+      <details>
+        <summary>Planning evidence and limitations</summary>
+        {result.warnings.map((w) => (
+          <p key={w}>{w}</p>
+        ))}
+      </details>
       {!sites.some((s) => s.usable) && (
         <p>No feasible observing slot for these inputs.</p>
       )}
@@ -254,18 +168,13 @@ function ComparisonResults({
               </div>
               <div>
                 <dt>One-way travel</dt>
-                <dd>
-                  {candidate.travelMinutes === null
-                    ? "Unknown"
-                    : formatMinutes(candidate.travelMinutes)}
-                </dd>
+                <dd>{formatMinutes(candidate.travelMinutes)}</dd>
               </div>
             </dl>
-            <span className="obs-site__score" aria-label={
-              typeof candidate.score === "number"
-                ? `Score ${candidate.score} out of 100`
-                : "Score unavailable"
-            }>
+            <span
+              className="obs-site__score"
+              aria-label={`Score ${candidate.score} out of 100`}
+            >
               <strong>{candidate.score}</strong>
               <small>/ 100</small>
             </span>
@@ -273,61 +182,30 @@ function ComparisonResults({
         ))}
       </fieldset>
       {site && (
-        <section className="obs-results__trip" aria-labelledby="selected-site-title">
-          <header>
-            <h2 id="selected-site-title">Why this site ranked here</h2>
-            <p>{site.name} · {result.zone}</p>
-          </header>
-          <div className="obs-results__rationale-grid">
-            <div>
-              <h3>Hard constraints</h3>
-              {rationale && rationale.hardConstraints.length > 0 ? (
-                <ul>
-                  {rationale.hardConstraints.map((constraint) => (
-                    <li key={constraint.title}>
-                      <strong>{constraint.title}</strong>
-                      <p>{constraint.detail}</p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No blocking constraint was reported for this option.</p>
-              )}
-            </div>
-            <div>
-              <h3>Ranking explanation</h3>
-              {rationale && rationale.explanations.length > 0 ? (
-                <ul>
-                  {rationale.explanations.map((line, index) => (
-                    <li key={`${line}-${index}`}>{line}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>The ranking engine returned no additional explanation for this option.</p>
-              )}
-            </div>
-          </div>
-          <div className="obs-results__schedule">
-            <h3>Observing schedule</h3>
-            {site.slots.length > 0 ? (
-              <ol>
-                {site.slots.map((slot) => (
-                  <li key={slot.startsAt}>
-                    <time dateTime={slot.startsAt}>
-                      {formatDateTime(slot.startsAt, result.zone)}
-                    </time>
-                    {" – "}
-                    <time dateTime={slot.endsAt}>
-                      {formatDateTime(slot.endsAt, result.zone)}
-                    </time>
-                    {" · "}{slot.targetName ?? "Observing slot"}
-                  </li>
+        <section aria-label="Selected site schedule">
+          <h2>Observing schedule</h2>
+          <p>
+            {site.name} · {result.zone}
+          </p>
+          <ol>
+            {site.slots.map((slot) => (
+              <li key={slot.startsAt}>
+                {slot.targetName ?? "Observing slot"} ·{" "}
+                {formatDateTime(slot.startsAt, result.zone)} –{" "}
+                {formatDateTime(slot.endsAt, result.zone)}
+              </li>
+            ))}
+          </ol>
+          {!!site.explanations.length && (
+            <details>
+              <summary>Why this site ranked here</summary>
+              <ul>
+                {site.explanations.map((line, index) => (
+                  <li key={index}>{line}</li>
                 ))}
-              </ol>
-            ) : (
-              <p>No observing slots were returned for this option.</p>
-            )}
-          </div>
+              </ul>
+            </details>
+          )}
         </section>
       )}
       {savedTrip && <Link to={"/trip/" + savedTrip}>Open saved trip</Link>}
