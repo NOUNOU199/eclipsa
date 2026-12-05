@@ -49,7 +49,7 @@ def enqueue(
     owner: UUID,
     trip: UUID,
     kind: Kind,
-    at: datetime,
+    at: datetime | None = None,
     *,
     expires: datetime | None = None,
     revision: int | None = None,
@@ -62,7 +62,7 @@ def enqueue(
                 (id, owner_id, trip_id, kind, revision_version, session_id,
                  event_key, available_at, expires_at)
             VALUES (:id, :owner, :trip, :kind, :revision, :session,
-                    :key, :at, :expires)
+                    :key, COALESCE(:at, transaction_timestamp()), :expires)
             ON CONFLICT (trip_id, event_key) DO NOTHING
         """),
         {

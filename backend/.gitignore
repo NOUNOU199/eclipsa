@@ -8,3 +8,4 @@ __pycache__/
 .env.hosted
 .env.local
 .env.staging
+.demo-account.local

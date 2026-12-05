@@ -1,6 +1,7 @@
 """Read-only subprocess bridge avoids the two legacy projects' shared 'src' namespace."""
 import json
 import os
+import sys
 from pathlib import Path
 import subprocess
 
@@ -11,6 +12,8 @@ def invoke(project,program,payload,timeout=60):
     python=WORKSPACE/".venv/Scripts/python.exe"
     if not python.exists():
         python=WORKSPACE/".venv/bin/python"
+    if not python.exists():
+        python=Path(sys.executable)
     if not python.exists() or not Path(project).is_dir():
         raise RuntimeError("Existing model interpreter or project unavailable")
     result=subprocess.run([str(python),"-B","-c",program],input=json.dumps(payload),text=True,

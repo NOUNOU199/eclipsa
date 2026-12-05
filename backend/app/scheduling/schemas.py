@@ -65,11 +65,13 @@ class Option(Contract):
     warnings: list[str] = Field(default_factory=list)
     mustSeeScheduled: int = 0
     priorityCovered: int = 0
+    moonIlluminationPct: float | None = None
     observedMinutes: int = 0
     rank: int = 0
 
 
 class Comparison(Contract):
+    engineResult: dict[str, object] | None = None
     id: UUID = Field(default_factory=uuid4)
     createdAt: datetime
     algorithmVersion: str

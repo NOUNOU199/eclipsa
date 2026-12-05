@@ -1,0 +1,16 @@
+.integrated{width:min(1120px,calc(100% - 32px));margin-inline:auto;padding-block:24px 64px;color:#fff}
+.integrated header,.integrated .int-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.integrated header{justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a2a;padding-bottom:18px}
+.integrated nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.integrated .int-brand{font-weight:700;font-size:1.3rem}
+.integrated h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:32px 0 16px}
+.integrated h2{font-size:1.25rem;margin:0 0 10px}.integrated h3{margin:0 0 10px}
+.integrated a{color:#fff;text-decoration:underline;text-underline-offset:.2em}.integrated nav a{text-decoration:none}
+.integrated article{background:#101115;border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin:12px 0}
+.integrated p{margin:8px 0 14px;color:#bdbdbd}.integrated .int-error{color:#ffb8b8}
+.integrated button,.integrated input,.integrated select,.integrated textarea{color:inherit;background:#16171d;border:1px solid #666;border-radius:8px;padding:8px 12px;min-width:0;font:inherit}
+.integrated button{border-radius:999px;cursor:pointer}.integrated button:disabled{opacity:.45;cursor:default}
+.integrated label{display:grid;gap:5px;margin:8px 0;color:#ddd;min-width:0}.integrated label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+.integrated form{margin-bottom:14px}.integrated .int-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.integrated .int-row input,.integrated .int-row select{max-width:85vw}
+.integrated ul,.integrated ol{padding-inline-start:25px}.integrated dt{display:inline;color:#bbb}.integrated dd{display:inline;margin-left:12px}

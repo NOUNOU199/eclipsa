@@ -176,6 +176,8 @@ def equipment_profile(
         "setup_minutes": setup_minutes,
         "packing_minutes": packing_minutes,
     }
+    if gear.exposureSeconds is not None:
+        payload["exposure_seconds"] = gear.exposureSeconds
     if gear.apertureMm is not None:
         payload["aperture_mm"] = gear.apertureMm
     if gear.focalLengthMm is not None:
@@ -198,10 +200,10 @@ def equipment_limitations(gear: Gear) -> list[str]:
             "Backend slewSeconds is a duration and was not converted to the "
             "engine slew_speed_deg_s rate"
         )
-    if gear.instrumentType == "camera":
+    if gear.instrumentType == "camera" and gear.exposureSeconds is None:
         notes.append(
             "Backend gear has no exposure duration; astrophotography may be "
-            "unschedulable until exposure_seconds is supplied by a future contract"
+            "unschedulable until an exposure duration is supplied"
         )
     if gear.mountType is None or mount_type(gear.mountType) == "unknown":
         notes.append("Backend gear mount type is unknown to the engine")

@@ -31,14 +31,25 @@ router = APIRouter()
 def targets(
     db: DB,
     q: Annotated[str, Query(max_length=200)] = "",
+    category: Annotated[str, Query(max_length=30)] = "",
+    bright: bool = False,
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> list[Target]:
     rows = db.execute(
         text("""SELECT id,name,source,source_id AS "sourceId",data FROM targets
-        WHERE strpos(lower(name),lower(:q))>0 OR strpos(lower(source_id),lower(:q))>0
+        WHERE (strpos(lower(name),lower(:q))>0 OR strpos(lower(source_id),lower(:q))>0 OR strpos(lower(data->>'commonName'),lower(:q))>0)
+        AND (:category='' OR CASE WHEN :category IN ('planet','moon') THEN lower(data->>'objectType')=:category
+             ELSE strpos(lower(data->>'objectType'),:category)>0 END)
+        AND (NOT :bright OR (data->>'apparentMagnitude')::float <= 6)
         ORDER BY name,id LIMIT :limit OFFSET :offset"""),
-        {"q": q, "limit": limit, "offset": offset},
+        {
+            "q": q,
+            "category": category.lower(),
+            "bright": bright,
+            "limit": limit,
+            "offset": offset,
+        },
     ).mappings()
     return [Target(**unpack_catalog_data(row)) for row in rows]
 

@@ -4,7 +4,7 @@ import pytest
 from conftest import DATA
 from fastapi.testclient import TestClient
 
-from app.core.settings import settings
+from app.core.settings import Settings, settings
 from app.environment.import_data import refresh
 from app.planning import engine_client
 from app.planning.contracts import EngineBestPlan
@@ -21,6 +21,7 @@ def night_data(database):
 
 @pytest.fixture
 def disabled(monkeypatch):
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     monkeypatch.delenv("ASTROGAZE_ENGINE_INTEGRATION_ENABLED", raising=False)
     monkeypatch.delenv("ASTROGAZE_MODEL1_ALLOW_EXPERIMENTAL", raising=False)
     settings.cache_clear()
@@ -416,3 +417,100 @@ def test_real_engine_end_to_end(clients, night_data, enabled):
     assert body["modelStatus"]["model1"] == "DISABLED"
     assert body["modelStatus"]["model2Conditions"] == "RULE_BASED"
     assert body["modelStatus"]["model2Lightgbm"] == "MODEL_UNAVAILABLE"
+
+
+def test_persisted_engine_schedule_starts_trip(clients, night_data, enabled):
+    web, _, other = clients
+    plan, pin = create(web)
+    path = f"{API}/plans/{plan['id']}"
+    response = web.post(
+        path + "/best-plan?save=true",
+        json={
+            "expectedVersion": plan["inputVersion"],
+            "weather": "organizer",
+            "setupMinutes": 2,
+        },
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert web.get(path + "/best-plan").json() == result
+    trip = web.post(
+        path + "/trips",
+        json={
+            "comparisonId": result["comparisonId"],
+            "optionId": result["optionIds"][pin],
+            "expectedVersion": plan["inputVersion"],
+        },
+    )
+    assert trip.status_code == 201, trip.text
+    summary = web.get(f"{API}/trips/{trip.json()['id']}/summary").json()
+    assert {
+        s["planTargetId"]
+        for s in summary["accepted"]["slots"]
+        if s["kind"] == "observe"
+    } == {s["planTargetId"] for s in result["selected"]["slots"]}
+    assert other.get(path + "/best-plan").json() is None
+
+
+def test_second_night_alternative_survives_reload_and_trip_selection(
+    clients, night_data, enabled, monkeypatch
+):
+    web, _, other = clients
+    plan, first = create(web)
+    second = web.post(
+        API + "/plans",
+        json={"siteSelection": {"mode": "privatePin", "name": "Second ridge", **CHREA}},
+    ).json()["siteSelection"]["siteId"]
+    path = API + "/plans/" + plan["id"]
+    nights = [
+        {
+            "earliestDepartureAt": f"2026-12-0{n}T20:45Z",
+            "latestFinishAt": f"2026-12-0{n}T22:00Z",
+        }
+        for n in (1, 2)
+    ]
+    patch = web.patch(
+        path,
+        json={
+            "expectedVersion": 1,
+            "candidateNights": nights,
+            "origin": {"lat": 36, "lon": 3},
+            "siteSelection": {"mode": "nearby", "areas": [{**CHREA, "radiusKm": 0.1}]},
+            "maxTravelMinutes": 60,
+        },
+    )
+    assert patch.status_code == 200, patch.text
+    target = plan["targets"][0]["id"]
+    payload = best_plan_payload(first, target)
+    payload["alternatives"] = [ranked_plan(second, target)]
+    import json
+
+    payload = json.loads(json.dumps(payload).replace("2026-12-01", "2026-12-02"))
+    monkeypatch.setattr(
+        "app.planning.service.run_engine",
+        lambda packet: EngineBestPlan.model_validate(payload),
+    )
+    result = web.post(
+        path + "/best-plan?save=true&nightDate=2026-12-02",
+        json={"expectedVersion": 2, "weather": "organizer"},
+    )
+    assert result.status_code == 200, result.text
+    saved = result.json()
+    assert web.get(path + "/best-plan?nightDate=2026-12-01").json() is None
+    assert web.get(path + "/best-plan?nightDate=2026-12-02").json() == saved
+    assert (
+        other.get(path + "/best-plan?comparisonId=" + saved["comparisonId"]).json()
+        is None
+    )
+    choice = web.post(
+        path + "/trips",
+        json={
+            "expectedVersion": 2,
+            "comparisonId": saved["comparisonId"],
+            "optionId": saved["optionIds"][second],
+        },
+    )
+    assert choice.status_code == 201, choice.text
+    summary = web.get(API + "/trips/" + choice.json()["id"] + "/summary").json()
+    assert summary["accepted"]["site"]["id"] == second
+    assert summary["accepted"]["slots"][-1]["startsAt"].startswith("2026-12-02")

@@ -325,6 +325,8 @@ class AlternativePlanView(Contract):
 
 
 class BestPlanResponse(Contract):
+    comparisonId: UUID | None = None
+    optionIds: dict[str, UUID] = Field(default_factory=dict)
     planId: UUID
     inputVersion: int
     requestId: str

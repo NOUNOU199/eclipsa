@@ -25,7 +25,12 @@ Duration = Annotated[int, Field(gt=0, le=525600)]
 Priority = Annotated[int, Field(ge=1, le=5)]
 
 
+class SearchArea(Coordinates):
+    radiusKm: Annotated[float, Field(gt=0, le=20040)]
+
+
 class Nearby(Contract):
+    areas: list[SearchArea] = Field(default_factory=list, max_length=8)
     mode: Literal["nearby"]
     radiusKm: Annotated[float, Field(gt=0, le=20040)] | None = None
 
@@ -44,7 +49,31 @@ class Pin(Coordinates):
 SiteSelection = Annotated[Nearby | Fixed | Pin, Field(discriminator="mode")]
 
 
+class CandidateNight(Contract):
+    earliestDepartureAt: Instant
+    latestReturnAt: Instant | None = None
+    latestFinishAt: Instant | None = None
+
+    @model_validator(mode="after")
+    def valid_window(self) -> Self:
+        deadlines = [d for d in (self.latestReturnAt, self.latestFinishAt) if d]
+        if not deadlines or any(
+            not 0 < (d - self.earliestDepartureAt).total_seconds() <= 86400
+            for d in deadlines
+        ):
+            raise ValueError("Each candidate night needs a deadline within 24 hours")
+        if (
+            self.latestReturnAt
+            and self.latestFinishAt
+            and self.latestReturnAt < self.latestFinishAt
+        ):
+            raise ValueError("Return deadline precedes finish")
+        return self
+
+
 class PlanInputs(Contract):
+    candidateNights: list[CandidateNight] = Field(default_factory=list, max_length=7)
+    editorState: Annotated[str, Field(max_length=65536)] | None = None
     origin: Coordinates | None = None
     timeZone: str | None = None
     earliestDepartureAt: Instant | None = None
@@ -65,6 +94,13 @@ class PlanInputs(Contract):
 
     @model_validator(mode="after")
     def ordered_window(self) -> Self:
+        if self.candidateNights and self.timeZone:
+            dates = [
+                n.earliestDepartureAt.astimezone(ZoneInfo(self.timeZone)).date()
+                for n in self.candidateNights
+            ]
+            if len(dates) != len(set(dates)):
+                raise ValueError("Candidate nights must use distinct local dates")
         for deadline in (self.latestFinishAt, self.latestReturnAt):
             if (
                 deadline
@@ -146,6 +182,7 @@ class Snapshot(Contract):
 
 
 class PlanCreate(PlanInputs):
+    clientId: UUID | None = None
     siteSelection: SiteSelection | None = None
     gear: FromProfile | FromPreset | OneOff | None = None
     targets: list[NewTarget] = Field(default_factory=list)

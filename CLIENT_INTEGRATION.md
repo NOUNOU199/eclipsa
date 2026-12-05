@@ -151,3 +151,23 @@ Run these acceptance checks in the browser and on a Flutter device or emulator a
 4. Use a second account to discover and follow the first. Confirm it can open a published card and receives 404 for the private session. Revoke the card, then verify its feed, profile listing and direct link all reflect the change.
 
 The backend integration tests exercise these contracts with API clients. Browser permissions, redirects, device networking, background/resume behavior and offline persistence still need testing in the actual apps. [Trip tests](backend/tests/test_trips.py) · [Community tests](backend/tests/test_community.py)
+
+## Open a model recommendation in the web app
+
+The original Vite frontend lives in `web/`. Set the three public connection settings in `web/.env.local` using `web/.env.example` as a template. The API base includes `/api/v1`. Register the web origin in FastAPI CORS and allow the corresponding `/auth/callback` URL in Supabase. Run `npm ci` and `npm run dev -- --host 127.0.0.1 --port 5174` from `web/`.
+
+Enable the backend recommendation engine with `ASTROGAZE_ENGINE_INTEGRATION_ENABLED=true`. Point `ASTROGAZE_ENGINE_ROOT` and `ASTROGAZE_ENGINE_PYTHON` at the installed engine checkout and its Python interpreter. Experimental sky darkness also requires `ASTROGAZE_MODEL1_ALLOW_EXPERIMENTAL=true` and the CatBoost runtime and artifact. The response reports availability for the actual site and inputs. Conditions currently use hourly rules. The trained LightGBM artifact is unavailable.
+
+| Operation | Contract |
+| --- | --- |
+| Save a plan | The web planner saves with a UUID `clientId`, then patches with `expectedVersion`. It can attach up to seven distinct local `candidateNights`. A nearby search can supply up to eight `areas` with latitude `lat`, longitude `lon`, and `radiusKm`. Travel still starts at `origin`. A gear snapshot can retain `instrumentTypes` alongside the primary `instrumentType` and camera `exposureSeconds`. |
+| Compare one night | Use `POST /plans/{id}/best-plan?save=true&nightDate=YYYY-MM-DD` with the current version and weather source. The result contains the selected site, alternatives, model status, a persistent `comparisonId` and a site-to-option map in `optionIds`. |
+| Reopen a comparison | `GET /plans/{id}/best-plan?nightDate=YYYY-MM-DD` finds a current-version result or returns null. Pass `comparisonId` to retrieve an exact historical run. `GET /plans/{id}/recommendations/{comparisonId}` returns its frozen evidence and schedules. |
+| Start or save | Post the chosen option ID, comparison ID and expected version to `/plans/{id}/trips`. Start now also sends the departure event. Arrival and Ready to observe are separate events. |
+| Read the dashboard | `GET /me/dashboard` and `GET /me/observing-record` supply the owner's dashboard cards, history and following count. Opening a dashboard or historical trip reads stored records. |
+
+### Local acceptance checks
+
+Run the backend suite with `uv run pytest -q` in `backend/`. The tests create a disposable PostGIS database. Run the engine suite with its validation extras installed. In `web/`, run `npm test` and `npm run build`.
+
+For a populated dashboard, run `backend/examples/seed_model_demo.py` against a local API with an authenticated test observer. Its docstring lists the three environment variables. It creates a saved trip, a completed session and a draft using the Chréa organizer night. With the app running, export `DEMO_EMAIL` and `DEMO_PASSWORD` for a dedicated seeded test observer and run `node scripts/integration-qa.mjs` from `web/`. The browser check creates a trip and draft on that account. It verifies selection, arrival, observing, pause and resume, completion, private sharing preview, inbox and draft reload.

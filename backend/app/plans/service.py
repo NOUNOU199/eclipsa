@@ -197,15 +197,15 @@ def edit_targets(db: Session, plan_id: UUID, changes: TargetChanges) -> None:
 
 def create(db: Session, owner: UUID, body: PlanCreate) -> SavedPlan:
     with db.begin():
-        plan_id = uuid4()
+        plan_id = body.clientId or uuid4()
         selection = select_site(db, owner, body.siteSelection)
         inputs = body.model_dump(mode="json", include=set(PlanInputs.model_fields))
         inputs["siteSelection"] = (
             selection.model_dump(mode="json") if selection else None
         )
-        db.execute(
+        created = db.scalar(
             text(
-                "INSERT INTO plans(id,owner_id,inputs,fixed_site_id) VALUES (:id,:owner,CAST(:inputs AS jsonb),:site)"
+                "INSERT INTO plans(id,owner_id,inputs,fixed_site_id) VALUES (:id,:owner,CAST(:inputs AS jsonb),:site) ON CONFLICT(id) DO NOTHING RETURNING id"
             ),
             {
                 "id": plan_id,
@@ -214,6 +214,8 @@ def create(db: Session, owner: UUID, body: PlanCreate) -> SavedPlan:
                 "site": selection.siteId if isinstance(selection, Fixed) else None,
             },
         )
+        if created is None:
+            raise HTTPException(409, "Plan ID already in use")
         add_targets(db, plan_id, body.targets)
         if body.gear:
             gear_id = capture_gear(db, owner, plan_id, body.gear)

@@ -1,14 +1,10 @@
-"""Best observation plan orchestration for the engine integration spike.
-
-The existing scheduling/comparison pipeline is untouched. This service loads a
-saved plan, translates real backend evidence, calls the existing engine process,
-and returns a typed response without persisting engine output.
-"""
+"""Build and optionally persist engine-ranked schedules for an owner-scoped observing plan."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from sqlalchemy import text
@@ -16,14 +12,14 @@ from sqlalchemy.orm import Session
 
 from ..catalog import Target, catalog_target
 from ..core.settings import settings
+from ..environment.astronomy import sky_at
 from ..environment.darkness import Baseline, baseline_at
-from ..environment.providers import forecast_hours
+from ..environment.providers import Route, forecast_hours
 from ..environment.routes import organizer_weather
-from ..plans.schemas import Fixed, Nearby, SavedPlan
-from ..plans.service import saved_plan
-from ..scheduling.schemas import Compare
-from ..scheduling.service import validate
-from ..sites import Site, nearby_sites, visible_site
+from ..plans.schemas import SavedPlan
+from ..plans.service import plan_row, saved_plan
+from ..scheduling.schemas import Assessment, Compare, Comparison, Interval, Option, Slot
+from ..scheduling.service import candidate_sites, content_version, validate
 from . import mappers
 from .contracts import (
     AlternativePlanView,
@@ -59,7 +55,13 @@ def _hourly(start: datetime, end: datetime) -> list[datetime]:
 
 
 def best_plan(
-    db: Session, owner: UUID, plan_id: UUID, request: Compare
+    db: Session,
+    owner: UUID,
+    plan_id: UUID,
+    request: Compare,
+    *,
+    save: bool = False,
+    night_date: str | None = None,
 ) -> BestPlanResponse:
     cfg = settings()
     if not cfg.astrogaze_engine_integration_enabled:
@@ -88,32 +90,33 @@ def best_plan(
         if row is None:
             raise HTTPException(404, "Plan not found")
         plan = saved_plan(db, row)
+        if night_date is not None:
+            zone = ZoneInfo(plan.timeZone or "UTC")
+            window = next(
+                (
+                    n
+                    for n in plan.candidateNights
+                    if n.earliestDepartureAt.astimezone(zone).date().isoformat()
+                    == night_date
+                ),
+                None,
+            )
+            if window:
+                plan = plan.model_copy(update=window.model_dump())
+            elif (
+                plan.candidateNights
+                or not plan.earliestDepartureAt
+                or plan.earliestDepartureAt.astimezone(zone).date().isoformat()
+                != night_date
+            ):
+                raise HTTPException(422, "Choose a date saved on this plan")
         start, end, gear, setup = validate(plan, request)
         assert plan.origin is not None
         catalogue: dict[UUID, Target] = {
             key: catalog_target(key, db)
             for key in sorted({item.targetId for item in plan.targets})
         }
-        if isinstance(plan.siteSelection, Fixed):
-            candidates: list[Site] = [
-                visible_site(db, plan.siteSelection.siteId, owner)
-            ]
-        else:
-            assert (
-                isinstance(plan.siteSelection, Nearby) and plan.siteSelection.radiusKm
-            )
-            nearby = nearby_sites(
-                db,
-                owner,
-                plan.origin.lat,
-                plan.origin.lon,
-                plan.siteSelection.radiusKm,
-                request.candidateLimit,
-            )
-            candidates = [
-                Site.model_validate(site.model_dump(exclude={"distanceKm"}))
-                for site in nearby
-            ]
+        candidates = candidate_sites(db, owner, plan, request.candidateLimit)
         if request.access.keys() - {site.id for site in candidates}:
             raise HTTPException(
                 422, "Access overrides must belong to the candidate shortlist"
@@ -149,7 +152,7 @@ def best_plan(
         ]
         candidate_payloads = []
         for site in candidates:
-            route, point, _, _ = mappers.route_for(
+            route_packet, point, _, _ = mappers.route_for(
                 site,
                 request,
                 plan,
@@ -160,7 +163,7 @@ def best_plan(
                 mappers.site_candidate(
                     site,
                     timezone=plan.timeZone or "UTC",
-                    route=route,
+                    route=route_packet,
                     horizon=mappers.horizon_profile(site, now),
                     access_point=point,
                     now=now,
@@ -203,16 +206,171 @@ def best_plan(
             detail={"code": error.code, "message": error.message},
         ) from None
 
-    current = db.scalar(
-        text("SELECT input_version FROM plans WHERE id=:id AND owner_id=:owner"),
-        {"id": plan_id, "owner": owner},
-    )
-    if current is None:
-        raise HTTPException(404, "Plan not found")
-    if current != plan.inputVersion:
-        raise HTTPException(409, "Plan changed during best-plan calculation")
-
-    return _response(plan, result, catalogue, gear.configuration)
+    response = _response(plan, result, catalogue, gear.configuration)
+    with db.begin():
+        if plan_row(db, owner, plan_id)["input_version"] != plan.inputVersion:
+            raise HTTPException(409, "Plan changed during best-plan calculation")
+        if save:
+            choices = (
+                [result.selected] if result.selected else []
+            ) + result.alternatives
+            sites = {str(site.id): site for site in candidates}
+            options = []
+            for rank, choice in enumerate(choices, 1):
+                site_id = choice.geography.site.id
+                if site_id not in sites or site_id in response.optionIds:
+                    raise HTTPException(502, "Unexpected or repeated engine site")
+                site = sites[site_id]
+                point, walk, _ = mappers.access_choice(site, request, plan.origin)
+                option = Option(
+                    site=site,
+                    baseline=baselines[site.id],
+                    gearSnapshotId=gear.id,
+                    conditions=conditions_by_site.get(site.id, []),
+                    readyAt=choice.geography.ready_utc,
+                    finishBy=choice.geography.latest_finish_utc,
+                    accessPoint=point,
+                    walkMinutes=walk,
+                    rank=rank,
+                    reasons=choice.hard_failures,
+                    warnings=response.warnings,
+                )
+                route = choice.geography.site.route
+                if route and route.status == "AVAILABLE":
+                    for field, minutes, km in (
+                        (
+                            "outbound",
+                            route.outbound_minutes,
+                            route.outbound_distance_km,
+                        ),
+                        ("inbound", route.return_minutes, route.return_distance_km),
+                    ):
+                        setattr(
+                            option,
+                            field,
+                            Route(
+                                status="available",
+                                source=route.provenance.source,
+                                durationSeconds=minutes * 60
+                                if minutes is not None
+                                else None,
+                                distanceMeters=km * 1000 if km is not None else None,
+                            ),
+                        )
+                if choice.schedule and choice.eligible and not choice.hard_failures:
+                    for item in choice.schedule.slots:
+                        intervals = [
+                            Interval(startsAt=w.start_utc, endsAt=w.end_utc)
+                            for w in item.observing_segments
+                        ]
+                        if not intervals:
+                            intervals = [
+                                Interval(startsAt=item.start_utc, endsAt=item.end_utc)
+                            ]
+                        target_id = UUID(item.target_id)
+                        if item.transition_start_utc < item.start_utc:
+                            option.slots.append(
+                                Slot(
+                                    kind="slew",
+                                    planTargetId=target_id,
+                                    startsAt=item.transition_start_utc,
+                                    endsAt=item.start_utc,
+                                )
+                            )
+                        for index, interval in enumerate(intervals):
+                            if (
+                                index
+                                and intervals[index - 1].endsAt < interval.startsAt
+                            ):
+                                option.slots.append(
+                                    Slot(
+                                        kind="flip",
+                                        planTargetId=target_id,
+                                        startsAt=intervals[index - 1].endsAt,
+                                        endsAt=interval.startsAt,
+                                    )
+                                )
+                            option.slots.append(
+                                Slot(
+                                    kind="observe",
+                                    planTargetId=target_id,
+                                    **interval.model_dump(),
+                                )
+                            )
+                        option.assessments.append(
+                            Assessment(
+                                planTargetId=target_id,
+                                outcome="scheduled",
+                                usable=intervals,
+                            )
+                        )
+                    if choice.schedule.slots:
+                        option.moonIlluminationPct = sky_at(
+                            site.lat,
+                            site.lon,
+                            site.elevationMeters or 0.0,
+                            choice.schedule.slots[0].start_utc,
+                        ).moonIlluminationPct
+                    visited = {a.planTargetId for a in option.assessments}
+                    option.observedMinutes = round(
+                        sum(
+                            (s.endsAt - s.startsAt).total_seconds()
+                            for s in option.slots
+                            if s.kind == "observe"
+                        )
+                        / 60
+                    )
+                    option.mustSeeScheduled = sum(
+                        bool(t.mustSee) for t in plan.targets if t.id in visited
+                    )
+                    option.priorityCovered = sum(
+                        t.priority or 0 for t in plan.targets if t.id in visited
+                    )
+                option.evidenceVersion = content_version(
+                    option.model_dump(
+                        mode="json",
+                        include={
+                            "site",
+                            "baseline",
+                            "conditions",
+                            "outbound",
+                            "inbound",
+                        },
+                    )
+                )
+                response.optionIds[str(site.id)] = option.id
+                options.append(option)
+            comparison = Comparison(
+                createdAt=response.createdAt,
+                algorithmVersion=result.policy_version,
+                ephemerisVersion=str(result.engine_versions),
+                plan=plan,
+                request=request,
+                catalogueVersion=content_version(
+                    [t.model_dump(mode="json") for t in catalogue.values()]
+                ),
+                catalogue=list(catalogue.values()),
+                options=options,
+                status="optionsAvailable"
+                if any(o.observedMinutes for o in options)
+                else "noFit",
+                reasons=result.explanations,
+            )
+            response.comparisonId = comparison.id
+            comparison.engineResult = response.model_dump(mode="json")
+            db.execute(
+                text("""INSERT INTO comparisons(id,plan_id,gear_id,input_version,created_at,result)
+                        VALUES(:id,:plan,:gear,:version,:at,CAST(:result AS jsonb))"""),
+                {
+                    "id": comparison.id,
+                    "plan": plan.id,
+                    "gear": gear.id,
+                    "version": plan.inputVersion,
+                    "at": comparison.createdAt,
+                    "result": comparison.model_dump_json(),
+                },
+            )
+    return response
 
 
 def _route_view(route) -> RouteView:

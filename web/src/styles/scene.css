@@ -1,0 +1,163 @@
+.scene-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.moon-layer,
+.css-moon-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.moon-layer canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+}
+
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(10, 11, 16, 0.5) 0%,
+      rgba(10, 11, 16, 0.14) 12%,
+      transparent 30%,
+      transparent 76%,
+      rgba(10, 11, 16, 0.62) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 46%,
+      transparent 34%,
+      rgba(10, 11, 16, 0.28) 76%,
+      rgba(10, 11, 16, 0.55) 100%
+    );
+}
+
+.planet-dim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 140vmin;
+  height: 140vmin;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(6, 7, 12, 0.95) 0%,
+    rgba(6, 7, 12, 0.68) 38%,
+    rgba(6, 7, 12, 0.32) 58%,
+    rgba(6, 7, 12, 0) 74%
+  );
+  transform: translate3d(
+    calc(var(--dim-x, 0.5) * 100vw - 70vmin),
+    calc(var(--dim-y, 0.5) * 100vh - 70vmin),
+    0
+  );
+  will-change: transform, opacity;
+}
+
+.rocket-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.rocket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.rocket__tail {
+  width: var(--rocket-tail, 60px);
+  height: 1px;
+  margin-right: -1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55));
+}
+
+.rocket__core {
+  width: calc(var(--rocket-size, 8px) * 1.8);
+  height: calc(var(--rocket-size, 8px) * 0.65);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.72));
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.42);
+}
+
+.rocket[style] {
+  opacity: var(--rocket-opacity, 0.45);
+}
+
+.qa-planet-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* CSS fallback shown when WebGL is unavailable. */
+.css-moon-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 66% 12%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 82% 34%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 47% 24%, rgba(255, 255, 255, 0.3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 62%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 18% 74%, rgba(255, 255, 255, 0.3) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 72% 78%, rgba(255, 255, 255, 0.4) 50%, transparent 51%);
+  opacity: 0.8;
+}
+
+.css-moon {
+  position: absolute;
+  top: -9%;
+  left: 50%;
+  width: min(70vmin, 780px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.32), transparent 22%),
+    radial-gradient(circle at 62% 22%, rgba(0, 0, 0, 0.22), transparent 12%),
+    radial-gradient(circle at 46% 58%, rgba(0, 0, 0, 0.28), transparent 16%),
+    radial-gradient(circle at 38% 34%, #d8d8d8 0%, #9a9a9a 30%, #5a5a5a 62%, #17181e 100%);
+  box-shadow:
+    0 0 90px 10px rgba(159, 180, 255, 0.12),
+    inset -38px -52px 110px rgba(0, 0, 0, 0.82);
+}
+
+.css-moon::after {
+  content: "";
+  position: absolute;
+  inset: -2.5%;
+  border-radius: 50%;
+  box-shadow: 0 0 26px 2px rgba(159, 180, 255, 0.16);
+}

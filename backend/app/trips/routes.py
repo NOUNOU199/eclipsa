@@ -169,7 +169,6 @@ def record(tripId: UUID, event: Event, owner: Owner, db: DB) -> Trip:
                 owner,
                 tripId,
                 "sessionCompleted",
-                datetime.now(UTC),
                 session=trip.session.id,
             )
     return trip
@@ -237,7 +236,6 @@ def propose(tripId: UUID, request: Revise, owner: Owner, db: DB) -> Revision:
             owner,
             tripId,
             "scheduleRevisionReady",
-            datetime.now(UTC),
             revision=rev.version,
         )
     return rev

@@ -10,8 +10,12 @@ from .db import DB
 
 
 class Gear(Contract):
+    instrumentTypes: list[
+        Literal["nakedEye", "binoculars", "telescope", "camera", "other"]
+    ] = Field(default_factory=list, max_length=5)
     instrumentType: Literal["nakedEye", "binoculars", "telescope", "camera", "other"]
     apertureMm: PositiveFloat | None = None
+    exposureSeconds: PositiveFloat | None = None
     focalLengthMm: PositiveFloat | None = None
     mountType: Label | None = None
     tracking: bool | None = None

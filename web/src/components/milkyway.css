@@ -1,0 +1,125 @@
+.milkyway-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.milkyway-streak {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 58px;
+  height: 18px;
+  transform-origin: 0 0;
+  animation: milkyway-fade 680ms ease-out both;
+  background:
+    radial-gradient(ellipse 28px 5px at 44% 52%, #aebce62b, transparent),
+    radial-gradient(ellipse 14px 4px at 66% 63%, #beb2d02b, transparent),
+    radial-gradient(circle 1.1px at 8% 47%, #f6f5ff, transparent),
+    radial-gradient(circle 0.9px at 21% 31%, #d6e1ff, transparent),
+    radial-gradient(circle 0.8px at 34% 64%, #ffe8d3, transparent),
+    radial-gradient(circle 1.2px at 46% 45%, #e1e8ff, transparent),
+    radial-gradient(circle 0.8px at 57% 71%, #d8c9eb, transparent),
+    radial-gradient(circle 0.7px at 64% 29%, #f8f6ff, transparent),
+    radial-gradient(circle 0.8px at 75% 55%, #d6e1ff, transparent),
+    radial-gradient(circle 0.7px at 89% 38%, #f5e3dd, transparent);
+}
+
+.milkyway-streak::before,
+.milkyway-streak::after {
+  position: absolute;
+  left: 4px;
+  width: 42px;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, #dde7ffb3 24%, #aabce16b 57%, transparent);
+}
+
+.milkyway-streak::before {
+  top: 8px;
+}
+
+.milkyway-streak::after {
+  top: 11px;
+  left: 13px;
+  width: 31px;
+  opacity: 0.45;
+  transform: rotate(-5deg);
+}
+
+@keyframes milkyway-fade {
+  from { opacity: 0.9; }
+  45% { opacity: 0.32; }
+  to { opacity: 0; }
+}
+
+.milkyway-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.milkyway-toggle:hover {
+  border-color: #4a4a4a;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.milkyway-toggle[aria-pressed="true"] {
+  border-color: var(--glow-line);
+  background: var(--glow-soft);
+  color: #ffffff;
+}
+
+.milkyway-toggle:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+}
+
+.milkyway-toggle__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.navbar__mobile .milkyway-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  margin: 6px 0 2px;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+.final__footer .milkyway-toggle {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .final__footer .milkyway-toggle {
+    order: 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .milkyway-layer {
+    display: none;
+  }
+}

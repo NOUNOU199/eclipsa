@@ -1,0 +1,54 @@
+.placeholder {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 72px 24px 32px;
+  background: #131315;
+  color: #f2f2ee;
+  font-family: "Space Mono", ui-monospace, monospace;
+}
+
+.placeholder__back {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  color: #8c8c88;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.placeholder__back:hover {
+  color: #f2f2ee;
+}
+
+.placeholder__tile {
+  width: min(560px, 100%);
+  padding: 40px;
+  border: 1px solid #2e2e32;
+  background: #1e1e21;
+  border-radius: 0;
+}
+
+.placeholder__label {
+  color: #8c8c88;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.placeholder__title {
+  margin: 18px 0 32px;
+  font-size: clamp(32px, 6vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.placeholder__link {
+  color: #52668f;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.placeholder__link:hover {
+  color: #f2f2ee;
+}

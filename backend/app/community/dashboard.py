@@ -56,3 +56,43 @@ def dashboard(owner: Owner, db: DB) -> Dashboard:
         latestSession=latest(db, owner, finished=True, session_only=True),
         followedActivity=page(db, owner, 10, None),
     )
+
+
+@router.get("/me/observing-record")
+def observing_record(owner: Owner, db: DB) -> dict:
+    """Card details from the observer's accepted schedules, including closed trips."""
+    plans = (
+        db.execute(
+            text("""SELECT p.id, p.created_at AS "createdAt",
+        p.inputs->>'editorState' AS "editorState", p.inputs->>'earliestDepartureAt' AS night,
+        g.configuration->>'instrumentType' AS instrument, s.name AS site,
+        (SELECT c.id FROM comparisons c WHERE c.plan_id=p.id AND c.input_version=p.input_version
+         AND c.result->>'engineResult' IS NOT NULL ORDER BY c.created_at DESC,c.id DESC LIMIT 1) AS "comparisonId",
+        (SELECT count(*) FROM plan_targets pt WHERE pt.plan_id=p.id) AS targets
+        FROM plans p LEFT JOIN gear_snapshots g ON g.id=p.current_gear_id
+        LEFT JOIN sites s ON s.id=p.fixed_site_id WHERE p.owner_id=:owner
+        ORDER BY p.created_at DESC,p.id"""),
+            {"owner": owner},
+        )
+        .mappings()
+        .all()
+    )
+    trips = (
+        db.execute(
+            text("""SELECT t.progress AS trip,t.accepted->'site'->>'name' AS site,
+        jsonb_array_length(c.result->'plan'->'targets') AS targets
+        FROM trips t JOIN plans p ON t.plan_id=p.id JOIN comparisons c ON c.id=t.comparison_id
+        WHERE p.owner_id=:owner ORDER BY COALESCE(t.finished_at,t.created_at) DESC,t.id"""),
+            {"owner": owner},
+        )
+        .mappings()
+        .all()
+    )
+    following = db.scalar(
+        text("SELECT count(*) FROM follows WHERE follower_id=:owner"), {"owner": owner}
+    )
+    return {
+        "plans": [dict(row) for row in plans],
+        "trips": [dict(row) for row in trips],
+        "followingCount": following,
+    }

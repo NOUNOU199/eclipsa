@@ -1,6 +1,6 @@
 # AstroGaze
 
-AstroGaze helps observers plan a night of stargazing, compare sites and later record what happened. Website and Flutter teams own their respective interfaces. Neither client has a directory or README in this checkout. The backend team owns [backend/](backend/README.md), the database schema, migrations, and the shared FastAPI contract under /api/v1. Both clients use the same Supabase identity. Coordinate contract changes with both teams and engine/model work with its owner.
+AstroGaze helps observers plan a night of stargazing, compare sites and later record what happened. Website and Flutter teams own their respective interfaces. The integrated React web client lives in web/. The backend team owns [backend/](backend/README.md), the database schema, migrations, and the shared FastAPI contract under /api/v1. Both clients use the same Supabase identity. Coordinate contract changes with both teams and engine/model work with its owner.
 
 ## Required reading for Flutter and web
 

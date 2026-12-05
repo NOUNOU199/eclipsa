@@ -14,9 +14,9 @@ from app.core.settings import settings
 from app.environment.darkness import baseline_at
 from app.environment.providers import drive, forecast_hours
 from app.environment.routes import organizer_weather
-from app.plans.schemas import Fixed, Nearby, SavedPlan, Snapshot
+from app.plans.schemas import Fixed, Nearby, SavedPlan, SearchArea, Snapshot
 from app.plans.service import plan_row, saved_plan
-from app.sites import Site, nearby_sites, visible_site
+from app.sites import NearbySite, Site, nearby_sites, visible_site
 
 from .geometry import MINUTE
 from .planner import rank_key, schedule
@@ -26,6 +26,29 @@ from .schemas import Assessment, Compare, Comparison, Option, Slot
 def content_version(value: object) -> str:
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return "sha256:" + hashlib.sha256(encoded.encode()).hexdigest()
+
+
+def candidate_sites(
+    db: Session, owner: UUID, plan: SavedPlan, limit: int
+) -> list[Site]:
+    selection = plan.siteSelection
+    if isinstance(selection, Fixed):
+        return [visible_site(db, selection.siteId, owner)]
+    assert isinstance(selection, Nearby) and plan.origin is not None
+    areas = selection.areas
+    if not areas:
+        assert selection.radiusKm is not None
+        areas = [SearchArea(**plan.origin.model_dump(), radiusKm=selection.radiusKm)]
+    closest: dict[UUID, NearbySite] = {}
+    for area in areas:
+        for site in nearby_sites(db, owner, area.lat, area.lon, area.radiusKm, limit):
+            if site.id not in closest or site.distanceKm < closest[site.id].distanceKm:
+                closest[site.id] = site
+    ordered = sorted(closest.values(), key=lambda site: (site.distanceKm, site.id))
+    return [
+        Site.model_validate(s.model_dump(exclude={"distanceKm"}))
+        for s in ordered[:limit]
+    ]
 
 
 def validate(
@@ -49,7 +72,7 @@ def validate(
     if plan.latestReturnAt and request.packMinutes is None:
         missing.append("packMinutes")
     if isinstance(plan.siteSelection, Nearby):
-        if plan.siteSelection.radiusKm is None:
+        if not plan.siteSelection.areas and plan.siteSelection.radiusKm is None:
             missing.append("siteSelection.radiusKm")
         if plan.maxTravelMinutes is None:
             missing.append("maxTravelMinutes")
@@ -179,24 +202,7 @@ def compare(db: Session, owner: UUID, plan_id: UUID, request: Compare) -> Compar
             key: catalog_target(key, db)
             for key in sorted({t.targetId for t in plan.targets})
         }
-        if isinstance(plan.siteSelection, Fixed):
-            candidates = [visible_site(db, plan.siteSelection.siteId, owner)]
-        else:
-            assert (
-                isinstance(plan.siteSelection, Nearby) and plan.siteSelection.radiusKm
-            )
-            nearby = nearby_sites(
-                db,
-                owner,
-                plan.origin.lat,
-                plan.origin.lon,
-                plan.siteSelection.radiusKm,
-                request.candidateLimit,
-            )
-            candidates = [
-                Site.model_validate(s.model_dump(exclude={"distanceKm"}))
-                for s in nearby
-            ]
+        candidates = candidate_sites(db, owner, plan, request.candidateLimit)
         if request.access.keys() - {s.id for s in candidates}:
             raise HTTPException(
                 422, "Access overrides must belong to the candidate shortlist"
