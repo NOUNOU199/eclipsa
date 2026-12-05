@@ -452,6 +452,48 @@ def test_persisted_engine_schedule_starts_trip(clients, night_data, enabled):
     assert other.get(path + "/best-plan").json() is None
 
 
+def test_nearby_origin_can_be_saved_and_started(clients, night_data, enabled):
+    if not _engine_interpreter_ready():
+        pytest.skip("Run the engine suite with its documented virtual environment")
+    web = clients[0]
+    plan, _ = create(web)
+    path = f"{API}/plans/{plan['id']}"
+    patch = web.patch(
+        path,
+        json={
+            "expectedVersion": plan["inputVersion"],
+            "maxTravelMinutes": 60,
+            "siteSelection": {
+                "mode": "nearby",
+                "areas": [
+                    {"lat": 0, "lon": 0, "radiusKm": 0.01},
+                ],
+            },
+        },
+    )
+    assert patch.status_code == 200, patch.text
+    version = patch.json()["inputVersion"]
+    response = web.post(
+        path + "/best-plan?save=true",
+        json={"expectedVersion": version, "weather": "organizer"},
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    selected = result["selected"]
+    assert selected["site"]["name"] == "Departure location"
+    assert web.get(path + "/best-plan").json() == result
+    option_id = result["optionIds"][selected["site"]["id"]]
+    trip = web.post(
+        path + "/trips",
+        json={
+            "expectedVersion": version,
+            "comparisonId": result["comparisonId"],
+            "optionId": option_id,
+        },
+    )
+    assert trip.status_code == 201, trip.text
+
+
 def test_second_night_alternative_survives_reload_and_trip_selection(
     clients, night_data, enabled, monkeypatch
 ):

@@ -15,7 +15,7 @@ from ..core.contracts import Coordinates
 from ..environment.darkness import Baseline
 from ..environment.providers import Conditions, drive
 from ..equipment import Gear
-from ..plans.schemas import Fixed, Nearby, SavedPlan, SavedTarget
+from ..plans.schemas import Fixed, SavedPlan, SavedTarget
 from ..scheduling.schemas import Compare
 from ..sites import Site
 
@@ -709,7 +709,7 @@ def plan_request(
             packing_minutes=request.packMinutes or 0,
         ),
         "candidates": candidates,
-        "include_origin": isinstance(plan.siteSelection, Nearby),
+        "include_origin": False,
         "fixed_site_id": (
             identifier(plan.siteSelection.siteId)
             if isinstance(plan.siteSelection, Fixed)

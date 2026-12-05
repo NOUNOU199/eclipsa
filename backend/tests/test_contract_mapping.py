@@ -427,7 +427,7 @@ def test_plan_request_preserves_ids_timezone_and_windows():
     assert payload["equipment"]["max_wind_speed_mps"] == pytest.approx(28 / 3.6)
 
 
-def test_nearby_plan_includes_origin_as_candidate():
+def test_nearby_plan_uses_explicit_candidates():
     gear = Gear(instrumentType="nakedEye")
     plan = make_plan(
         [saved_target(star())],
@@ -445,7 +445,7 @@ def test_nearby_plan_includes_origin_as_candidate():
         technique="naked_eye",
         now=NOW,
     )
-    assert payload["include_origin"] is True
+    assert payload["include_origin"] is False
     assert payload["fixed_site_id"] is None
 
 

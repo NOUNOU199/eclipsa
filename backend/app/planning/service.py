@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from uuid import UUID
+from uuid import UUID, uuid5
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
@@ -11,15 +11,17 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ..catalog import Target, catalog_target
+from ..core.contracts import Coordinates
 from ..core.settings import settings
 from ..environment.astronomy import sky_at
 from ..environment.darkness import Baseline, baseline_at
 from ..environment.providers import Route, forecast_hours
 from ..environment.routes import organizer_weather
-from ..plans.schemas import SavedPlan
+from ..plans.schemas import Nearby, SavedPlan
 from ..plans.service import plan_row, saved_plan
 from ..scheduling.schemas import Assessment, Compare, Comparison, Interval, Option, Slot
 from ..scheduling.service import candidate_sites, content_version, validate
+from ..sites import Site
 from . import mappers
 from .contracts import (
     AlternativePlanView,
@@ -120,6 +122,24 @@ def best_plan(
         if request.access.keys() - {site.id for site in candidates}:
             raise HTTPException(
                 422, "Access overrides must belong to the candidate shortlist"
+            )
+        # The engine's implicit "origin" ID cannot identify a saved site option.
+        # Supply the origin as a private candidate so it has the same evidence
+        # and persistence path as the other options.
+        if isinstance(plan.siteSelection, Nearby) and not any(
+            mappers.coincident(plan.origin, Coordinates(lat=site.lat, lon=site.lon))
+            for site in candidates
+        ):
+            candidates.append(
+                Site(
+                    id=uuid5(plan.id, f"origin:{plan.origin.lat},{plan.origin.lon}"),
+                    name="Departure location",
+                    source="user origin",
+                    sourceId=None,
+                    private=True,
+                    lat=plan.origin.lat,
+                    lon=plan.origin.lon,
+                )
             )
         baselines: dict[UUID, Baseline] = {
             site.id: baseline_at(db, site.lat, site.lon) for site in candidates

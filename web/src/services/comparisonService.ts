@@ -16,6 +16,8 @@ type Engine = {
   selected: Ranked | null;
   alternatives: Ranked[];
   warnings: string[];
+  confidenceLimitations?: string[];
+  dataSources?: string[];
   modelStatus: {
     model1: string;
     model2Conditions: string;
@@ -78,10 +80,8 @@ async function fetchComparison(id: string, night: string, run: string | null) {
           : Math.round(candidate.overallScore * 100),
       minutes: option.observedMinutes,
       slots: candidate.slots,
-      explanations: [
-        ...(candidate.hardFailures ?? []),
-        ...candidate.explanations,
-      ],
+      hardFailures: candidate.hardFailures ?? [],
+      explanations: candidate.explanations,
       bortle: option.baseline.estimatedBortle ?? "Unknown",
       cloud: conditions?.measurements?.cloudCoverPct ?? null,
       moon:
@@ -106,6 +106,8 @@ async function fetchComparison(id: string, night: string, run: string | null) {
     version: engine.inputVersion,
     status: engine.modelStatus,
     warnings: engine.warnings,
+    confidenceLimitations: engine.confidenceLimitations ?? [],
+    dataSources: engine.dataSources ?? [],
     sites,
   };
 }
