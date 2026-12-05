@@ -1,3 +1,5 @@
+import { freezeRequest } from "../observation/freeze";
+import { validateRequest } from "../observation/validation";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -256,11 +258,46 @@ export default function ComparePage() {
   }>();
   const [result, setResult] = useState<ComparisonResult>();
   const [failure, setFailure] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState("");
+  const draft = loaded?.id === id ? loaded?.request : null;
+  const draftIssue =
+    !run && draft?.status === "draft"
+      ? validateRequest(draft).find((issue) => issue.severity === "error")
+      : undefined;
+
+  const startComparison = async () => {
+    if (!id || !draft || draftIssue || starting) return;
+    setStarting(true);
+    setStartError("");
+    try {
+      const request = freezeRequest(draft);
+      await draftService.save(request);
+      setLoaded({ id, request });
+      setResult(
+        await comparisonFor(
+          id,
+          chosen ?? request.dates.slice().sort()[0],
+          null,
+        ),
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Could not start the comparison.";
+      setStartError(message);
+    } finally {
+      setStarting(false);
+    }
+  };
+
   useEffect(() => {
     document.title = "Site comparison — AstroGaze";
     if (!id) return;
     let current = true;
     setFailure("");
+    setStartError("");
     setResult(undefined);
     void draftService
       .load(id)
@@ -298,9 +335,10 @@ export default function ComparePage() {
         </div>
       </header>
       <main className="obs-results" id="main">
-        {failure ? (
+        {failure || (startError && draft?.status === "frozen") ? (
           <p role="alert">
-            {failure} · <Link to={`/plan/${id}/edit`}>Open plan</Link>
+            {failure || startError} ·{" "}
+            <Link to={`/plan/${id}/edit`}>Open plan</Link>
           </p>
         ) : loaded?.id !== id ? (
           <p role="status">Loading the comparison…</p>
@@ -336,12 +374,28 @@ export default function ComparePage() {
           </>
         ) : (
           <div className="obs-results__heading">
-            <h1>Comparison unavailable</h1>
+            <h1>
+              {draft && !draftIssue
+                ? "Compare observation sites"
+                : "Comparison unavailable"}
+            </h1>
             <p>
               {loaded?.request
-                ? "Finish reviewing your plan to compare sites."
+                ? (draftIssue?.message ??
+                  "Confirm your saved plan to run the comparison.")
                 : "This plan could not be found on this account."}
             </p>
+            {startError && <p role="alert">{startError}</p>}
+            {draft && !draftIssue && (
+              <button
+                type="button"
+                className="obs-btn obs-btn--light"
+                disabled={starting}
+                onClick={() => void startComparison()}
+              >
+                {starting ? "Saving plan…" : "Freeze and compare"}
+              </button>
+            )}
             <Link
               className="obs-btn obs-btn--ghost"
               to={loaded?.request ? `/plan/${id}/edit` : "/plans"}
