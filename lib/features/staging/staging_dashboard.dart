@@ -122,14 +122,60 @@ DashboardTrip _decodeTrip(Map<String, dynamic> json) => (
 );
 
 class StagingDashboard extends ConsumerWidget {
-  const StagingDashboard({super.key, required this.observerId});
+  const StagingDashboard({
+    super.key,
+    required this.observerId,
+    this.embedded = false,
+  });
 
   final String observerId;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = stagingDashboardProvider(observerId);
     final dashboard = ref.watch(provider);
+    final content = SafeArea(
+      child: PageBody(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Dashboard',
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
+              ),
+              IconButton(
+                onPressed: dashboard.isLoading
+                    ? null
+                    : () => ref.invalidate(provider),
+                tooltip: 'Refresh dashboard',
+                icon: const Icon(Icons.refresh),
+              ),
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await ref.read(stagingAuthProvider).signOut();
+                  } catch (error) {
+                    if (context.mounted) showMessage(context, error.toString());
+                  }
+                },
+                child: const Text('Sign out'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          dashboard.when(
+            loading: () => const LoadingPanel(label: 'Opening your dashboard…'),
+            error: (error, _) =>
+                ErrorPanel(error, retry: () => ref.invalidate(provider)),
+            data: (data) => _DashboardSummary(data, observerId),
+          ),
+        ],
+      ),
+    );
+    if (embedded) return content;
     return Scaffold(
       appBar: AppBar(
         title: const Text('AstroGaze'),
@@ -141,33 +187,9 @@ class StagingDashboard extends ConsumerWidget {
             tooltip: 'Refresh dashboard',
             icon: const Icon(Icons.refresh),
           ),
-          TextButton(
-            onPressed: () async {
-              try {
-                await ref.read(stagingAuthProvider).signOut();
-              } catch (error) {
-                if (context.mounted) showMessage(context, error.toString());
-              }
-            },
-            child: const Text('Sign out'),
-          ),
         ],
       ),
-      body: SafeArea(
-        child: PageBody(
-          children: [
-            Text('Dashboard', style: Theme.of(context).textTheme.headlineLarge),
-            const SizedBox(height: 16),
-            dashboard.when(
-              loading: () =>
-                  const LoadingPanel(label: 'Opening your dashboard…'),
-              error: (error, _) =>
-                  ErrorPanel(error, retry: () => ref.invalidate(provider)),
-              data: (data) => _DashboardSummary(data, observerId),
-            ),
-          ],
-        ),
-      ),
+      body: content,
     );
   }
 }

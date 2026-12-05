@@ -149,6 +149,32 @@ void main() {
     },
   );
 
+  test('a request timeout is retryable by the offline event queue', () async {
+    await auth.signIn('observer@example.test', 'password');
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'));
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) => handler.reject(
+          DioException(
+            requestOptions: request,
+            type: DioExceptionType.receiveTimeout,
+          ),
+        ),
+      ),
+    );
+    addTearDown(dio.close);
+    final api = ApiClient(dio, auth);
+
+    await expectLater(
+      api.request('/me/dashboard', (body) => body, observerId: 'observer'),
+      throwsA(
+        isA<FeatureException>()
+            .having((error) => error.transient, 'transient', isTrue)
+            .having((error) => error.message, 'message', contains('timed out')),
+      ),
+    );
+  });
+
   test('a second 401 clears the rejected session and stops retrying', () async {
     await auth.signIn('observer@example.test', 'password');
     var requests = 0;
@@ -201,6 +227,15 @@ void main() {
           if (request.uri.path.endsWith('/health')) {
             expect(token, isNull);
             return (200, {'status': 'ok'});
+          }
+          if (request.uri.path.endsWith('/me/notifications')) {
+            return (
+              200,
+              {
+                'items': <Object?>[],
+                'unreadCount': token == 'Bearer existing' ? 2 : 0,
+              },
+            );
           }
           if (request.uri.path.startsWith('/api/v1/plans/')) {
             expect(token, 'Bearer existing');
@@ -265,7 +300,15 @@ void main() {
       expect(find.text('Saved plans'), findsOneWidget);
       expect(find.text('Cancelled'), findsOneWidget);
       expect(find.text('40 min observing'), findsOneWidget);
-      expect(paths, ['/api/v1/health', '/api/v1/me/dashboard']);
+      expect(
+        find.descendant(of: find.byType(Badge), matching: find.text('2')),
+        findsOneWidget,
+      );
+      expect(paths, [
+        '/api/v1/health',
+        '/api/v1/me/notifications',
+        '/api/v1/me/dashboard',
+      ]);
 
       await tester.tap(find.byType(ExpansionTile));
       await tester.pumpAndSettle();
@@ -281,11 +324,14 @@ void main() {
       await signIn('new@example.test');
       expect(find.text('Your dashboard is empty'), findsOneWidget);
       expect(find.textContaining('157870a2', findRichText: true), findsNothing);
+      expect(find.byType(Badge), findsNothing);
       expect(paths, [
         '/api/v1/health',
+        '/api/v1/me/notifications',
         '/api/v1/me/dashboard',
         '/api/v1/plans/157870a2-e304-45f2-ab0c-ab5afd0a7031',
         '/api/v1/health',
+        '/api/v1/me/notifications',
         '/api/v1/me/dashboard',
       ]);
     },

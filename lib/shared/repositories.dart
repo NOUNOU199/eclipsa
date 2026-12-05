@@ -85,9 +85,18 @@ abstract interface class AICopilotRepository {
 }
 
 class FeatureException implements Exception {
-  const FeatureException(this.message, {this.offline = false});
+  const FeatureException(
+    this.message, {
+    this.offline = false,
+    this.statusCode,
+    this.transient = false,
+  });
   final String message;
   final bool offline;
+  final int? statusCode;
+
+  /// A failure that may succeed if the same request is retried later.
+  final bool transient;
   @override
   String toString() => message;
 }

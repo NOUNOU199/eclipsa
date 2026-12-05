@@ -41,7 +41,12 @@ class HomePage extends ConsumerWidget {
         title: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image(image: AssetImage('assets/brand/astrogaze-mark.png'), width: 27, height: 27, excludeFromSemantics: true),
+            Image(
+              image: AssetImage('assets/brand/astrogaze-mark.png'),
+              width: 27,
+              height: 27,
+              excludeFromSemantics: true,
+            ),
             SizedBox(width: 8),
             Flexible(
               child: Text(

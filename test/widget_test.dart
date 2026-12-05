@@ -76,8 +76,14 @@ void main() {
     expect(find.byType(LandingPage), findsOneWidget);
     expect(find.byTooltip('Pause scene'), findsNothing);
     expect(find.text('The night is yours to discover.'), findsOneWidget);
-    expect(find.image(const AssetImage('assets/landing/observatory-still.webp')), findsOneWidget);
-    expect(find.image(const AssetImage('assets/landing/observatory.webp')), findsNothing);
+    expect(
+      find.image(const AssetImage('assets/landing/observatory-still.webp')),
+      findsOneWidget,
+    );
+    expect(
+      find.image(const AssetImage('assets/landing/observatory.webp')),
+      findsNothing,
+    );
     await tapLabel(tester, 'Begin your journey');
     expect(find.text('Getting started'), findsOneWidget);
     await reveal(tester, find.text('Continue'));

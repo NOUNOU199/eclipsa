@@ -109,6 +109,12 @@ class ApiClient {
       if (error.response?.statusCode == 401 && rejected != null) {
         await _tokens.discard(rejected);
       }
+      final status = error.response?.statusCode;
+      final detail = switch (error.response?.data) {
+        final Map<dynamic, dynamic> data when data['detail'] is String =>
+          data['detail'] as String,
+        _ => null,
+      };
       throw switch (error.type) {
         DioExceptionType.connectionError => const FeatureException(
           'Could not reach the service.',
@@ -118,21 +124,44 @@ class ApiClient {
         DioExceptionType.sendTimeout ||
         DioExceptionType.receiveTimeout => const FeatureException(
           'The request timed out. Try again.',
+          transient: true,
         ),
         DioExceptionType.cancel => const FeatureException(
           'The request was cancelled.',
         ),
-        _ when error.response?.statusCode == 401 => const FeatureException(
+        _ when status == 401 => const FeatureException(
           'Sign in again to continue.',
+          statusCode: 401,
         ),
-        _ when error.response?.statusCode == 404 => const FeatureException(
-          'This item is unavailable to your account.',
+        _ when status == 403 => const FeatureException(
+          'Your account does not have access to this item.',
+          statusCode: 403,
         ),
-        _ when error.response?.statusCode == 503 => const FeatureException(
+        _ when status == 404 => FeatureException(
+          detail ?? 'This item is unavailable to your account.',
+          statusCode: 404,
+        ),
+        _ when status == 409 => FeatureException(
+          detail ??
+              'This record changed on another device. Reload it and try again.',
+          statusCode: 409,
+        ),
+        _ when status == 422 => FeatureException(
+          detail ?? 'Some values are invalid. Check the form and try again.',
+          statusCode: 422,
+        ),
+        _ when status == 429 => const FeatureException(
+          'Too many requests. Wait a moment and try again.',
+          statusCode: 429,
+          transient: true,
+        ),
+        _ when status != null && status >= 500 => const FeatureException(
           'The service is temporarily unavailable. Try again.',
+          statusCode: 503,
         ),
-        _ => const FeatureException(
-          'The service could not complete the request.',
+        _ => FeatureException(
+          detail ?? 'The service could not complete the request.',
+          statusCode: status,
         ),
       };
     } on FormatException {

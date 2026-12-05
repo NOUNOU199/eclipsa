@@ -6,9 +6,9 @@ import '../../app/theme.dart';
 import '../../core/api_client.dart';
 import '../../core/widgets.dart';
 import '../../shared/repositories.dart';
+import 'live_shell.dart';
 import 'staging_auth.dart';
 import 'staging_configuration.dart';
-import 'staging_dashboard.dart';
 import '../landing/landing_page.dart';
 
 class StagingApp extends StatefulWidget {
@@ -94,7 +94,7 @@ class StagingEntry extends ConsumerWidget {
       observer.when(
         data: (id) => id == null
             ? const LandingPage(accountEnabled: true)
-            : StagingDashboard(key: ValueKey(id), observerId: id),
+            : LiveShell(key: ValueKey(id), observerId: id),
         loading: () => const Scaffold(
           body: SafeArea(
             child: Center(child: LoadingPanel(label: 'Opening your account…')),
