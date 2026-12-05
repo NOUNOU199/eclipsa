@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../../core/widgets.dart';
 import '../../shared/providers.dart';
+import 'event_queue.dart';
 import 'staging_auth.dart';
 
 typedef DashboardPlan = ({String id, DateTime createdAt, int inputVersion});
@@ -155,7 +156,16 @@ class StagingDashboard extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: () async {
+                  final confirmed = await confirmAction(
+                    context,
+                    title: 'Sign out?',
+                    description:
+                        'Private caches and pending trip events for this account are cleared.',
+                    action: 'Sign out',
+                  );
+                  if (!confirmed || !context.mounted) return;
                   try {
+                    await ref.read(tripEventQueueProvider).clear(observerId);
                     await ref.read(stagingAuthProvider).signOut();
                   } catch (error) {
                     if (context.mounted) showMessage(context, error.toString());

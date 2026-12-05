@@ -8,6 +8,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 const _empty = {
   'activePlan': null,
@@ -119,6 +121,8 @@ Dio _dio((int, Object?) Function(RequestOptions) respond) {
 void main() {
   late _FakeAuth auth;
   setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     auth = _FakeAuth();
     addTearDown(auth.changes.close);
   });
@@ -320,6 +324,9 @@ void main() {
       );
 
       await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sign out?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await tester.pumpAndSettle();
       await signIn('new@example.test');
       expect(find.text('Your dashboard is empty'), findsOneWidget);
