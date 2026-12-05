@@ -13,6 +13,8 @@ flowchart LR
 
 Clients never connect directly to the application database. FastAPI owns application data and access checks; the web and mobile apps use the same API base URL and Supabase project. This repository contains the React web client, shared FastAPI service, PostGIS database setup and optional observation-planning engines. The mobile client is maintained separately; its shared API contract and setup are documented in [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md).
 
+**Mobile app source:** [AstroGaze Mobile on the `feature/astrogaze-mobile-v` branch](https://github.com/NOUNOU199/eclipsa/tree/feature/astrogaze-mobile-v).
+
 ## Project layout
 
 | Path | Purpose |
