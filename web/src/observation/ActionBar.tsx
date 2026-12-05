@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useObservation } from "./ObservationContext";
-import { draftService } from "../services/draftService";
-import { freezeRequest } from "./freeze";
 import { goToField } from "./focus";
 import type { ValidationIssue } from "./types";
 import { S, fill } from "./strings";
 import { ArrowRightIcon, CheckIcon } from "./Icons";
 
 export function ActionBar({ issues, onPrevious }: { issues: ValidationIssue[]; onPrevious?: () => void }) {
-  const { request, replace, saveNow, saveState, notify, readOnly } =
+  const { request, freezeForComparison, saveNow, saveState, notify, readOnly } =
     useObservation();
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -98,10 +96,8 @@ export function ActionBar({ issues, onPrevious }: { issues: ValidationIssue[]; o
 
   const confirmFreeze = async () => {
     setFreezing(true);
-    const frozen = freezeRequest(request);
     try {
-      await draftService.save(frozen);
-      replace(frozen);
+      const frozen = await freezeForComparison();
       navigate(`/plan/${frozen.id}/compare`);
     } catch(e) {
       notify({ message: e instanceof Error?e.message:"Unable to save plan" });

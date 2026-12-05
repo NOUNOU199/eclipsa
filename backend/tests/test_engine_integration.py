@@ -465,7 +465,7 @@ def test_second_night_alternative_survives_reload_and_trip_selection(
     nights = [
         {
             "earliestDepartureAt": f"2026-12-0{n}T20:45Z",
-            "latestFinishAt": f"2026-12-0{n}T22:00Z",
+            "latestReturnAt": f"2026-12-0{n}T22:00Z",
         }
         for n in (1, 2)
     ]
@@ -476,7 +476,7 @@ def test_second_night_alternative_survives_reload_and_trip_selection(
             "candidateNights": nights,
             "origin": {"lat": 36, "lon": 3},
             "siteSelection": {"mode": "nearby", "areas": [{**CHREA, "radiusKm": 0.1}]},
-            "maxTravelMinutes": 60,
+            "maxTravelMinutes": None,
         },
     )
     assert patch.status_code == 200, patch.text
@@ -492,7 +492,7 @@ def test_second_night_alternative_survives_reload_and_trip_selection(
     )
     result = web.post(
         path + "/best-plan?save=true&nightDate=2026-12-02",
-        json={"expectedVersion": 2, "weather": "organizer"},
+        json={"expectedVersion": 2, "weather": "organizer", "packMinutes": 0},
     )
     assert result.status_code == 200, result.text
     saved = result.json()

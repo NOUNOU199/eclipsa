@@ -436,7 +436,7 @@ function ObservationInner() {
       >
         {railMode !== "hidden" ? sidebar : null}
 
-        <main className="obs-main obs-wizard__main" id="main" onBlur={() => void saveNow()}>
+        <main className="obs-main obs-wizard__main" id="main">
           <div className="obs-step-progress">
             <div className="obs-step-progress__meta">
               <span>

@@ -16,6 +16,7 @@ import {
   DEFAULT_EARLIEST_DEPARTURE,
   DEFAULT_LATEST_RETURN,
 } from "./defaults";
+import { freezeRequest } from "./freeze";
 import { draftService } from "../services/draftService";
 import { AUTOSAVE_DEBOUNCE_MS } from "../config/features";
 
@@ -39,7 +40,7 @@ type ObservationContextValue = {
   loading: boolean;
   readOnly: boolean;
   update: (patch: Patch) => void;
-  replace: (request: ObservationRequest) => void;
+  freezeForComparison: () => Promise<ObservationRequest>;
   saveNow: () => Promise<boolean>;
   saveState: SaveState;
   lastSavedAt: string | null;
@@ -112,6 +113,7 @@ export function ObservationProvider({
   const toastId = useRef(0);
   const lastSavedSerialized = useRef("");
   const firstRun = useRef(true);
+  const freezing = useRef(false);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
@@ -169,6 +171,7 @@ export function ObservationProvider({
     if (serialized === lastSavedSerialized.current) return;
     setSaveState("saving");
     const timer = window.setTimeout(async () => {
+      if (freezing.current) return;
       try {
         await draftService.save(state.request);
         lastSavedSerialized.current = serialized;
@@ -196,12 +199,23 @@ export function ObservationProvider({
     dispatch({ type: "update", patch });
   }, []);
 
-  const replace = useCallback((request: ObservationRequest) => {
-    dispatch({ type: "replace", request });
-  }, []);
+  const freezeForComparison = useCallback(async () => {
+    if (freezing.current) throw new Error("The plan is already being saved.");
+    freezing.current = true;
+    try {
+      const frozen = freezeRequest(state.request);
+      await draftService.save(frozen);
+      dispatch({ type: "replace", request: frozen });
+      return frozen;
+    } catch (error) {
+      freezing.current = false;
+      throw error;
+    }
+  }, [state.request]);
 
   const saveNow = useCallback(async () => {
     if (state.request.status === "frozen") return true;
+    if (freezing.current) return false;
     setSaveState("saving");
     try {
       await draftService.save(state.request);
@@ -251,7 +265,7 @@ export function ObservationProvider({
       loading,
       readOnly: state.request.status === "frozen",
       update,
-      replace,
+      freezeForComparison,
       saveNow,
       saveState,
       lastSavedAt,
@@ -266,7 +280,7 @@ export function ObservationProvider({
       state.request,
       loading,
       update,
-      replace,
+      freezeForComparison,
       saveNow,
       saveState,
       lastSavedAt,

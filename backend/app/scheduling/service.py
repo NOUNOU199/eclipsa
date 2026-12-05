@@ -74,7 +74,9 @@ def validate(
     if isinstance(plan.siteSelection, Nearby):
         if not plan.siteSelection.areas and plan.siteSelection.radiusKm is None:
             missing.append("siteSelection.radiusKm")
-        if plan.maxTravelMinutes is None:
+        if plan.maxTravelMinutes is None and not (
+            plan.siteSelection.areas and plan.latestReturnAt
+        ):
             missing.append("maxTravelMinutes")
     if not plan.targets:
         missing.append("targets")
