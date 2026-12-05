@@ -242,3 +242,7 @@ curl -fsS "$API_BASE/me/sessions/$SESSION_ID/share-preview" \
 ## Notification inbox
 
 The authenticated inbox lives under `/api/v1/me/notifications`. Apply Alembic revision `0006_notifications` before deploying the API. Trip writes record reminders, pending schedule revisions and session completions in the same transaction as the trip change. The database makes reminders visible when they are due; the inbox needs no separate worker. Existing trips and sessions remain visible in history. New notifications come from subsequent trip actions. See the [client integration guide](../CLIENT_INTEGRATION.md#integrate-the-notification-inbox) for the three inbox endpoints and the client refresh behavior.
+
+## Best observation plan engine
+
+`POST /api/v1/plans/{planId}/best-plan` runs the decision engine through a bounded JSON subprocess and returns a typed result without changing the existing recommendations route. It is disabled by default. Set `ASTROGAZE_ENGINE_INTEGRATION_ENABLED=true` and optionally `ASTROGAZE_ENGINE_ROOT` or `ASTROGAZE_ENGINE_PYTHON`. See the [engine integration guide](docs/ENGINE_INTEGRATION.md) for the protocol, mappings, model status and test coverage. From `backend/`, run `uv run pytest -q tests/test_contract_mapping.py tests/test_engine_client.py tests/test_engine_integration.py`.

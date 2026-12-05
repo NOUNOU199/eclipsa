@@ -51,7 +51,7 @@ class EvidenceProvenance(Contract):
     issued_at_utc: UTCDate | None = None
     valid_from_utc: UTCDate | None = None
     valid_to_utc: UTCDate | None = None
-    retrieved_at_utc: UTCDate
+    retrieved_at_utc: UTCDate | None = None
     units: dict[str, str] = Field(default_factory=dict)
     quality: QualityFlag = QualityFlag.UNKNOWN
     version: str = "unknown"
@@ -62,7 +62,7 @@ class EvidenceProvenance(Contract):
     def interval(self):
         if self.valid_from_utc and self.valid_to_utc and self.valid_to_utc <= self.valid_from_utc:
             raise ValueError("Evidence interval must have positive duration")
-        if self.issued_at_utc and self.issued_at_utc > self.retrieved_at_utc:
+        if self.issued_at_utc and self.retrieved_at_utc and self.issued_at_utc > self.retrieved_at_utc:
             raise ValueError("Evidence cannot be retrieved before issuance")
         return self
 
@@ -333,6 +333,8 @@ class AstronomyResult(Contract):
 class WeatherSnapshot(Contract):
     site_id: str
     interval: TimeWindow
+    weather_kind: Literal["OBSERVATION", "FORECAST", "ORGANIZER", "ESTIMATE", "UNKNOWN"] = "OBSERVATION"
+    forecast_run_id: str | None = None
     temperature_c: float | None = Field(default=None, ge=-100, le=70)
     dew_point_c: float | None = Field(default=None, ge=-120, le=70)
     humidity_pct: Percent | None = None
@@ -384,6 +386,22 @@ class ConditionDataQuality(Contract):
     warnings: list[str] = Field(default_factory=list)
 
 
+class ConditionFreshness(Contract):
+    status: Literal["FRESH", "STALE", "FUTURE", "UNKNOWN"] = "UNKNOWN"
+    age_hours: float | None = None
+    max_age_hours: float | None = Field(default=None, gt=0)
+    as_of_utc: UTCDate | None = None
+    issued_at_utc: UTCDate | None = None
+    retrieved_at_utc: UTCDate | None = None
+
+
+class ConditionCoverage(Contract):
+    status: Literal["COVERED", "OUTSIDE", "UNKNOWN", "NOT_PROVIDED"] = "UNKNOWN"
+    requested_observation_time_utc: UTCDate | None = None
+    valid_from_utc: UTCDate | None = None
+    valid_to_utc: UTCDate | None = None
+
+
 class IndependentAtmosphericFactors(Contract):
     wind_gust_mps: Nonnegative | None = None
     seeing_arcsec: Positive | None = None
@@ -397,10 +415,14 @@ class ConditionAssessment(Contract):
     rule_version: str
     timestamp_utc: UTCDate | None = None
     weather_source: str | None = None
+    weather_kind: Literal["OBSERVATION", "FORECAST", "ORGANIZER", "ESTIMATE", "UNKNOWN"] = "UNKNOWN"
+    weather_suitability_status: Literal["CONFIRMED", "PROVISIONAL", "UNKNOWN"] = "UNKNOWN"
     overall_suitability: Literal["FAVORABLE", "MARGINAL", "UNFAVORABLE", "UNKNOWN"]
     explanation: str = "Operational conditions unavailable"
     risks: ConditionRisks
     data_quality: ConditionDataQuality
+    freshness: ConditionFreshness = Field(default_factory=ConditionFreshness)
+    coverage: ConditionCoverage = Field(default_factory=ConditionCoverage)
     thresholds: dict[str,list[float]] = Field(default_factory=dict)
     evidence_provenance: EvidenceProvenance
     independent_factors: IndependentAtmosphericFactors

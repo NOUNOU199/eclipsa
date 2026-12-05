@@ -150,23 +150,51 @@ def split_sessions(rows):
     return dict(zip(["train", "validation", "test"], parts))
 
 
-def predict(records, artifact_dir):
+def model_status(artifact_dir):
+    """Report artifact availability without importing LightGBM or fitting anything."""
     directory = Path(artifact_dir)
     metadata_path = directory / "model_metadata.json"
-    if not metadata_path.is_file():
+    model_path = directory / "lightgbm_dew.txt"
+    if not metadata_path.is_file() or not model_path.is_file():
         return {"status": "MODEL_UNAVAILABLE", "probability": None,
                 "reason": "Verified field observations and a trained model are required."}
-    import lightgbm as lgb
-    metadata = json.loads(metadata_path.read_text())
-    if metadata["features"] != FEATURES or metadata["contract_version"] != 1:
-        raise ValueError("Incompatible feature metadata.")
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        return {"status": "MODEL_UNAVAILABLE", "probability": None,
+                "reason": f"Model metadata cannot be read: {error}"}
+    threshold = metadata.get("threshold")
+    if (metadata.get("features") != FEATURES or metadata.get("contract_version") != 1
+            or isinstance(threshold, bool) or not isinstance(threshold, (int, float))
+            or not np.isfinite(threshold) or not 0 <= threshold <= 1):
+        return {"status": "MODEL_UNAVAILABLE", "probability": None,
+                "reason": "Model metadata is incompatible with the current feature contract."}
+    return {"status": "EXPERIMENTAL", "probability": None, "method": "LIGHTGBM",
+            "model_version": metadata.get("model_version"), "threshold": float(threshold)}
+
+
+def predict(records, artifact_dir):
+    directory = Path(artifact_dir)
+    status = model_status(directory)
+    if status["status"] != "EXPERIMENTAL":
+        return status
+    if not records:
+        return {**status, "predictions": []}
+    try:
+        import lightgbm as lgb
+    except ImportError as error:
+        return {"status": "MODEL_UNAVAILABLE", "probability": None,
+                "reason": f"LightGBM is not installed: {error}"}
+    metadata = json.loads((directory / "model_metadata.json").read_text(encoding="utf-8"))
     matrix = feature_frame(records)
     booster = lgb.Booster(model_file=str(directory / "lightgbm_dew.txt"))
     if booster.feature_name() != FEATURES:
         raise ValueError("Model feature order mismatch.")
-    probability = booster.predict(matrix)
-    return {"status": "EXPERIMENTAL", "predictions": [
-        {"probability": float(value), "dew_within_next_30m": int(value >= metadata["threshold"])}
+    probability = np.asarray(booster.predict(matrix), dtype=float)
+    if not np.isfinite(probability).all() or not ((0 <= probability) & (probability <= 1)).all():
+        raise ValueError("Model returned an invalid probability.")
+    return {**status, "predictions": [
+        {"probability": float(value), "dew_within_next_30m": int(value >= status["threshold"])}
         for value in probability
     ]}
 

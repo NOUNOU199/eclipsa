@@ -1,4 +1,5 @@
 """Software fixtures verify contracts. They never enter model fitting."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,6 +80,19 @@ class Model2Tests(unittest.TestCase):
             rows, audit = load_observations(path)
             self.assertTrue(rows.empty and audit.empty)
 
+    def test_incomplete_or_incompatible_artifacts_are_unavailable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = Path(directory) / "model_metadata.json"
+            metadata.write_text(json.dumps({
+                "features": ["temp_c"], "contract_version": 1, "threshold": 0.5,
+            }), encoding="utf-8")
+            self.assertEqual(predict([], directory)["status"], "MODEL_UNAVAILABLE")
+            (Path(directory) / "lightgbm_dew.txt").write_text("fixture", encoding="utf-8")
+            result = predict([], directory)
+            self.assertEqual(result["status"], "MODEL_UNAVAILABLE")
+            self.assertIsNone(result["probability"])
+            self.assertIn("incompatible", result["reason"])
+
 
 class ConditionsTests(unittest.TestCase):
     def setUp(self):
@@ -142,6 +156,73 @@ class ConditionsTests(unittest.TestCase):
                        {"humidity_pct": [0, 101]}, {"wind_speed_kmh": [1, True]}]:
             with self.assertRaises(ValueError):
                 self.assess(self.weather, config)
+
+    def test_freshness_and_forecast_coverage(self):
+        base = {
+            **self.weather, "weather_kind": "OBSERVATION",
+            "weather_issued_at_utc": "2026-12-04T19:00:00Z",
+            "weather_retrieved_at_utc": "2026-12-04T19:05:00Z",
+            "as_of_utc": "2026-12-04T20:00:00Z",
+        }
+        fresh = self.assess(base, freshness_policy={"max_age_hours": 6})
+        self.assertEqual(fresh["freshness"]["status"], "FRESH")
+        self.assertEqual(fresh["weather_suitability_status"], "CONFIRMED")
+
+        stale = self.assess({**base, "as_of_utc": "2026-12-05T05:00:00Z"})
+        self.assertEqual(stale["freshness"]["status"], "STALE")
+        self.assertEqual(stale["weather_suitability_status"], "UNKNOWN")
+        self.assertEqual(stale["overall_suitability"], "FAVORABLE")
+
+        adverse_stale = self.assess({
+            **base, "as_of_utc": "2026-12-05T05:00:00Z", "cloud_cover_pct": 90,
+        })
+        self.assertEqual(adverse_stale["risks"]["cloud_cover"]["risk"], "HIGH")
+        self.assertEqual(adverse_stale["overall_suitability"], "UNFAVORABLE")
+        self.assertEqual(adverse_stale["weather_suitability_status"], "UNKNOWN")
+        self.assertTrue(any("stale" in warning for warning in adverse_stale["data_quality"]["warnings"]))
+
+        future = self.assess({**base, "as_of_utc": "2026-12-04T18:30:00Z"})
+        self.assertEqual(future["freshness"]["status"], "FUTURE")
+        self.assertEqual(future["overall_suitability"], "UNKNOWN")
+
+        unverified = self.assess({key: value for key, value in base.items()
+                                  if key not in {"as_of_utc", "weather_retrieved_at_utc"}})
+        self.assertEqual(unverified["freshness"]["status"], "UNKNOWN")
+        self.assertEqual(unverified["weather_suitability_status"], "PROVISIONAL")
+        self.assertEqual(unverified["overall_suitability"], "FAVORABLE")
+
+        forecast = self.assess({
+            **base, "weather_kind": "FORECAST", "forecast_run_id": "run-1",
+            "weather_valid_from_utc": "2026-12-04T19:30:00Z",
+            "weather_valid_to_utc": "2026-12-04T20:30:00Z",
+        })
+        self.assertEqual(forecast["coverage"]["status"], "COVERED")
+        self.assertEqual(forecast["weather_suitability_status"], "CONFIRMED")
+
+        no_coverage = self.assess({**base, "weather_kind": "FORECAST", "forecast_run_id": "run-1"})
+        self.assertEqual(no_coverage["coverage"]["status"], "UNKNOWN")
+        self.assertEqual(no_coverage["weather_suitability_status"], "PROVISIONAL")
+
+        outside = self.assess({
+            **base, "weather_kind": "FORECAST", "forecast_run_id": "run-1",
+            "weather_valid_from_utc": "2026-12-04T21:00:00Z",
+            "weather_valid_to_utc": "2026-12-04T22:00:00Z",
+        })
+        self.assertEqual(outside["coverage"]["status"], "OUTSIDE")
+        self.assertEqual(outside["overall_suitability"], "UNKNOWN")
+        self.assertEqual(outside["weather_suitability_status"], "UNKNOWN")
+
+        provider = self.assess({
+            **base, "weather_retrieved_at_utc": "2026-12-04T12:00:00Z",
+        }, freshness_policy={"providers": {"test fixture": 10}})
+        self.assertEqual(provider["freshness"]["status"], "FRESH")
+        self.assertEqual(provider["freshness"]["max_age_hours"], 10)
+
+    def test_freshness_policy_validation(self):
+        for policy in ({"max_age_hours": 0}, {"providers": {"provider": -1}},
+                       {"bogus": 1}, {"providers": []}):
+            with self.subTest(policy=policy), self.assertRaises(ValueError):
+                self.assess(self.weather, freshness_policy=policy)
 
 
 if __name__ == "__main__":

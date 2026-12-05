@@ -10,13 +10,30 @@ from pathlib import Path
 from uuid import uuid4
 import numpy as np
 import pandas as pd
-from .train import INPUTS, PREDICTION_FIELDS, REAL_INPUTS, SPLIT_MANIFEST, VERSION, load_trained
+from .train import INPUTS, PREDICTION_FIELDS, REAL_INPUTS, SPLIT_MANIFEST, TARGET_RANGE, VERSION, load_trained
 from .model import FINAL_METADATA, FINAL_MODEL, nearest_distance
 from .sqm import CLEAN_CSV, COORDS, PROCESSED, RAW_CSV, UNIT
 from .viirs import (
     DEM_SOURCE, EXTRACTION_VERSION, FEATURES, FRACTIONS, LAG_MONTHS, MIN_VALID_FRACTION,
     REQUESTS, VIIRS_SOURCE, reference_period, sha256_file,
 )
+
+
+class InvalidModelOutput(RuntimeError):
+    """Raised when a model returns a value outside its documented SQM domain."""
+
+
+def validate_brightness(estimate, *, source="model"):
+    try:
+        value = float(estimate)
+    except (TypeError, ValueError) as error:
+        raise InvalidModelOutput(f"{source} returned a non-numeric sky brightness.") from error
+    if not np.isfinite(value) or not TARGET_RANGE[0] <= value <= TARGET_RANGE[1]:
+        raise InvalidModelOutput(
+            f"{source} returned {value!r}, outside the documented SQM training domain "
+            f"[{TARGET_RANGE[0]:g}, {TARGET_RANGE[1]:g}] mag/arcsec²."
+        )
+    return value
 
 
 def validate_features(features, month):
@@ -71,7 +88,7 @@ class SkyBrightnessPredictor:
         if not isinstance(satellite_image, str) or not satellite_image.strip():
             raise ValueError("satellite_image must identify the actual VIIRS source image.")
         row = validate_features(features, as_of_utc.month)
-        estimate = float(self.model.predict(row)[0])
+        estimate = validate_brightness(self.model.predict(row)[0], source="Enhanced VIIRS model")
         distance = float(nearest_distance(self.metadata["training_locations"], row[COORDS])[0])
         validation_distance = self.metadata["validation_distance_p90_km"]
         return {
@@ -115,8 +132,9 @@ class BaselineSkyBrightnessPredictor:
         row = pd.DataFrame([{**record, "observation_month": day.month}], columns=INPUTS, dtype=float)
         distance = float(nearest_distance(self.metadata["training_coordinates"], row[COORDS])[0])
         evaluation_p90 = self.metadata["held_out_distance_p90_km"]
+        brightness = validate_brightness(self.model.predict(row)[0], source="Geographic baseline")
         return {
-            "brightness": float(self.model.predict(row)[0]), "unit": UNIT,
+            "brightness": brightness, "unit": UNIT,
             "viewing_direction": "zenith", "status": "EXPERIMENTAL",
             "prediction_timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "provenance": {
@@ -133,6 +151,24 @@ class BaselineSkyBrightnessPredictor:
                 "satelliteCoverage": None,
             },
         }
+
+
+def predict_darkness(record, *, predictor=None):
+    """Return a status envelope without turning model failures into predictions."""
+    if predictor is None:
+        try:
+            predictor = BaselineSkyBrightnessPredictor()
+        except (RuntimeError, OSError, ImportError, ValueError) as error:
+            return {"status": "UNAVAILABLE", "prediction": None, "reason": str(error)}
+    try:
+        prediction = predictor.predict(record)
+    except InvalidModelOutput as error:
+        return {"status": "INVALID_OUTPUT", "prediction": None, "reason": str(error)}
+    except (ValueError, TypeError, KeyError) as error:
+        return {"status": "INVALID_INPUT", "prediction": None, "reason": str(error)}
+    except (RuntimeError, OSError, ImportError) as error:
+        return {"status": "UNAVAILABLE", "prediction": None, "reason": str(error)}
+    return {"status": prediction.get("status", "EXPERIMENTAL"), "prediction": prediction, "reason": None}
 
 
 def to_darkness_estimate(prediction, estimate_id=None):

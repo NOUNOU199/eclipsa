@@ -77,6 +77,8 @@ A selected site can be `fixed`, `nearby`, or a new `privatePin`. A saved private
 3. Keep the returned comparison ID. `GET /plans/{planId}/recommendations/{runId}` reloads its frozen inputs, evidence, options and slots. Render each option’s rank, assessed targets, warnings and reasons. A successful `noFit` response is a result to explain. An option with zero `observedMinutes` cannot start a trip.
 4. `POST /plans/{planId}/trips` with the current plan version, the comparison’s ID, and the chosen **option’s** ID. The response gives a saved trip with schedule version 1. One plan can have one open trip. Retrieve the dashboard or trip list to resume it.
 
+**Best observation plan engine.** An optional separate call, `POST /plans/{planId}/best-plan`, sends the same comparison body and returns the decision engine's typed result. It is disabled by default; a 503 with `detail.code` `ENGINE_INTEGRATION_DISABLED` means the deployment has not opted in. The existing recommendations endpoint is unchanged. Keep returned `modelStatus` and warnings visible: Model 1 darkness is `EXPERIMENTAL` when enabled, Model 2 conditions are `RULE_BASED`, and Model 2 LightGBM is `MODEL_UNAVAILABLE`. The engine `overallScore` is not a probability. Slots carry `planTargetId` for matching saved requests. This call does not persist a comparison or start a trip.
+
 | Value sent by client | Read it from |
 | --- | --- |
 | `expectedVersion` for draft edits, comparisons and selecting a trip | `plan.inputVersion` |

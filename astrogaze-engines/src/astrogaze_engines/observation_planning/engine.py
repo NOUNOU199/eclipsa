@@ -162,7 +162,7 @@ class ObservationPlanningEngine:
             schedule_quality=sum(s.quality*s.on_target_minutes for s in slots)/total_duration if total_duration else 0,
             evidence_quality=sum(evidence_values)/len(evidence_values) if evidence_values else 0,
             weather_provenance=[w.provenance for w in weather],weather_snapshots=weather,
-            condition_assessments=[self.conditions.assess(w) for w in weather],
+            condition_assessments=[self.conditions.assess(w,created_at_utc) for w in weather],
             astronomy_provenance=[p for r in astronomy_results for p in [r.provenance,*r.input_provenance]],
             conditions_policy=conditions_policy,
             darkness=darkness,quality_flags=sorted(all_flags),warnings=warnings)

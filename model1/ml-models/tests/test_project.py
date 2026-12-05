@@ -8,9 +8,14 @@ import pandas as pd
 
 from src.dew import estimate_dew_risk
 from src.model import GROUP_RADIUS_KM, grouped_split, nearest_distance, scores
-from src.predict import BaselineSkyBrightnessPredictor, read_csv_requests, to_darkness_estimate
-from src.sqm import CLEAN_CSV, COORDS, RAW_CSV, TARGET, csv_fingerprint
-from src.train import INPUTS, REAL_INPUTS, SPLIT_MANIFEST, load_cleaned, load_partitions, load_trained
+from src.predict import (
+    BaselineSkyBrightnessPredictor, InvalidModelOutput, predict_darkness, read_csv_requests,
+    to_darkness_estimate, validate_brightness,
+)
+from src.sqm import CLEAN_CSV, COORDS, RAW_CSV, TARGET, UNIT, csv_fingerprint
+from src.train import (
+    INPUTS, REAL_INPUTS, SPLIT_MANIFEST, TARGET_RANGE, load_cleaned, load_partitions, load_trained,
+)
 
 
 class DataTests(unittest.TestCase):
@@ -58,6 +63,41 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(model.feature_names_, INPUTS)
         self.assertEqual(metadata["dataset_sha256"], csv_fingerprint(CLEAN_CSV))
         self.assertEqual(metadata["split_sha256"], csv_fingerprint(SPLIT_MANIFEST))
+        self.assertEqual(metadata["status"], "EXPERIMENTAL")
+        self.assertEqual(metadata["method"], "CATBOOST")
+        self.assertEqual(metadata["target"], TARGET)
+        self.assertEqual(metadata["unit"], UNIT)
+
+    def test_brightness_output_domain_is_enforced(self):
+        self.assertEqual(TARGET_RANGE, (7.0, 23.0))
+        for value in (float("nan"), float("inf"), -float("inf"), 6.999, 23.001, "bad", None):
+            with self.subTest(value=value), self.assertRaises(InvalidModelOutput):
+                validate_brightness(value)
+        self.assertEqual(validate_brightness(7.0), 7.0)
+        self.assertEqual(validate_brightness(23.0), 23.0)
+
+    def test_safe_prediction_statuses(self):
+        request = self.requests[0][2]
+        success = predict_darkness(request, predictor=self.predictor)
+        self.assertEqual(success["status"], "EXPERIMENTAL")
+        self.assertIsNone(success["reason"])
+        self.assertTrue(math.isfinite(success["prediction"]["brightness"]))
+
+        class RaisingPredictor:
+            def __init__(self, error):
+                self.error = error
+
+            def predict(self, _record):
+                raise self.error
+
+        for error, status in ((ValueError("bad input"), "INVALID_INPUT"),
+                              (InvalidModelOutput("bad output"), "INVALID_OUTPUT"),
+                              (RuntimeError("missing artifact"), "UNAVAILABLE")):
+            with self.subTest(status=status):
+                result = predict_darkness(request, predictor=RaisingPredictor(error))
+                self.assertEqual(result["status"], status)
+                self.assertIsNone(result["prediction"])
+                self.assertIn(str(error), result["reason"])
 
     def test_real_csv_inputs_and_domain_adapter(self):
         data = pd.read_csv(CLEAN_CSV, dtype={"measurement_id": "string"}).set_index("measurement_id")

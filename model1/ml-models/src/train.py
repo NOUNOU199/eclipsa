@@ -16,6 +16,13 @@ SPLIT_MANIFEST = PROCESSED / "baseline_split.csv"
 REAL_INPUTS = PROCESSED / "real_prediction_inputs.csv"
 INPUTS = [*COORDS, "reported_elevation_m", "observation_month"]
 PREDICTION_FIELDS = [*COORDS, "reported_elevation_m", "date"]
+TARGET_RANGE = (7.0, 23.0)
+EXPECTED_METADATA = {
+    "status": "EXPERIMENTAL",
+    "method": "CATBOOST",
+    "target": TARGET,
+    "unit": UNIT,
+}
 PARAMETERS = dict(iterations=400, depth=4, learning_rate=0.04, loss_function="RMSE",
                   random_seed=SEED, thread_count=4, verbose=False, allow_writing_files=False)
 
@@ -28,7 +35,7 @@ def load_cleaned():
             or not np.isfinite(frame[[*INPUTS, TARGET]]).all(axis=None)
             or not frame["latitude"].between(-90, 90).all()
             or not frame["longitude"].between(-180, 180).all()
-            or not frame[TARGET].between(7, 23).all()):
+            or not frame[TARGET].between(*TARGET_RANGE).all()):
         raise ValueError("Cleaned data requires unique measurement IDs and valid coordinates, features and SQM labels.")
     frame = frame.sort_values("measurement_id").reset_index(drop=True)
     frame["spatial_group"] = group_sites(frame)
@@ -115,7 +122,9 @@ def load_trained():
     if not ARTIFACT.is_file() or not METADATA.is_file():
         raise RuntimeError("Baseline artifacts are missing. Run python -m src.train.")
     metadata = json.loads(METADATA.read_text(encoding="utf-8"))
-    if (metadata.get("model_version") != VERSION or metadata.get("preprocessing", {}).get("feature_names") != INPUTS
+    mismatched = [name for name, expected in EXPECTED_METADATA.items() if metadata.get(name) != expected]
+    if (metadata.get("model_version") != VERSION or mismatched
+            or metadata.get("preprocessing", {}).get("feature_names") != INPUTS
             or metadata.get("model_sha256") != sha256_file(ARTIFACT)):
         raise RuntimeError("Baseline model and preprocessing metadata do not match. Run python -m src.train.")
     model = CatBoostRegressor().load_model(str(ARTIFACT))

@@ -14,6 +14,7 @@ from .core.settings import settings
 from .db import DB
 from .environment import darkness
 from .environment import routes as environment_routes
+from .planning import routes as planning_routes
 from .plans import routes
 from .scheduling import routes as scheduling_routes
 from .trips import routes as trip_routes
@@ -95,6 +96,11 @@ router.include_router(
 router.include_router(
     scheduling_routes.router,
     tags=["Recommendations"],
+    responses={**private_errors, **lookup_error},
+)
+router.include_router(
+    planning_routes.router,
+    tags=["Best observation plan"],
     responses={**private_errors, **lookup_error},
 )
 router.include_router(

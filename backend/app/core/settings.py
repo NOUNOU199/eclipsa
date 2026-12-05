@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     darkness_map: DarknessMap | None = None
     routing_base_url: str | None = None
     cors_origins: list[str] = []
+
+    # Backend-to-engine integration spike. Disabled by default.
+    astrogaze_engine_integration_enabled: bool = False
+    astrogaze_engine_root: Path | None = None
+    astrogaze_engine_python: Path | None = None
+    astrogaze_engine_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
+    astrogaze_model1_allow_experimental: bool = False
 
 
 @lru_cache

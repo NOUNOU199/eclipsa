@@ -46,6 +46,8 @@ python -m unittest discover -s tests -v
 
 Training uses the real `cleaned_data.csv` and fits CatBoost only on the 1,137 training observations. The frozen `baseline_split.csv` assigns every measurement to exactly one partition and records its spatial group. Evaluation loads the saved model and scores it and the saved training median on the same 284 held-out observations. See [the evaluation report](reports/baseline_evaluation.md) for the results and limitations.
 
+The saved CatBoost artifact is checked against its preprocessing metadata, `EXPERIMENTAL` publication status, `CATBOOST` method, and SQM target/unit. Every prediction must be finite and inside the documented training domain of 7-23 mag/arcsec^2. `predict_darkness` returns `EXPERIMENTAL` for a valid prediction and `INVALID_INPUT`, `INVALID_OUTPUT`, or `UNAVAILABLE` instead of emitting a fabricated brightness. Bortle class, supported Bortle ranges and uncertainty remain null; none are inferred from SQM.
+
 The prediction CSV supplied with the project contains coordinates, date and reported elevation from three held-out observations. The command writes `data/processed/predictions.csv`. For your own CSV, use columns `latitude`, `longitude`, `reported_elevation_m`, `date` in UTC `YYYY-MM-DD` format, and optionally `measurement_id`. For an individual real request, supply its values directly or use `--input request.json`. For example, the command below uses a recorded site:
 
 ```powershell

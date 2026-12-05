@@ -27,6 +27,7 @@ class Conditions(Contract):
     validAt: datetime
     fetchedAt: datetime | None = None
     issuedAt: datetime | None = None
+    forecastRunId: str | None = None
     regionId: str | None = None
     rawTime: str | None = None
     reason: str | None = None
