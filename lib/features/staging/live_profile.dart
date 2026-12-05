@@ -7,6 +7,7 @@ import '../../shared/providers.dart';
 import '../../shared/repositories.dart';
 import 'api_models.dart';
 import 'event_queue.dart';
+import 'live_account_security.dart';
 import 'live_api.dart';
 import 'live_equipment.dart';
 import 'live_sharing.dart';
@@ -64,6 +65,22 @@ class LiveProfilePage extends ConsumerWidget {
               _ProfileView(observerId: observerId, profile: profile),
         ),
         const SizedBox(height: 20),
+        Panel(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.security_outlined),
+            title: const Text('Account security'),
+            subtitle: const Text(
+              'Email, password, sessions, MFA status, and sign-out controls.',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LiveAccountSecurityPage(observerId: observerId),
+              ),
+            ),
+          ),
+        ),
         Panel(
           child: ListTile(
             contentPadding: EdgeInsets.zero,
@@ -340,6 +357,28 @@ class LiveSessionPage extends ConsumerWidget {
                     ),
                     subtitle: Text(titleCase(slot.kind)),
                   ),
+                const SectionHeading('Original schedule'),
+                if (summary.original.slots.isEmpty)
+                  const Text('No original comparator schedule.')
+                else
+                  for (final slot in summary.original.slots)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Text(
+                        '${liveDate(slot.startsAt, timeZone: timeZone)} – '
+                        '${liveDate(slot.endsAt, timeZone: timeZone)}',
+                      ),
+                      subtitle: Text(titleCase(slot.kind)),
+                    ),
+                if (summary.trip.completed.isNotEmpty ||
+                    summary.trip.skipped.isNotEmpty) ...[
+                  const SectionHeading('Target outcomes'),
+                  for (final id in summary.trip.completed)
+                    Text('Completed · ${shortId(id)}'),
+                  for (final id in summary.trip.skipped)
+                    Text('Skipped · ${shortId(id)}'),
+                ],
                 const SectionHeading('Recorded events'),
                 if (summary.events.isEmpty) const Text('No events recorded.'),
                 for (final event in summary.events)

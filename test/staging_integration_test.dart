@@ -45,11 +45,20 @@ final _populated = {
 
 class _FakeAuth implements StagingAuth {
   final changes = StreamController<String?>.broadcast();
+  final authEvents = StreamController<StagingAuthEvent>.broadcast();
   @override
   AccessSession? currentSession;
   bool acceptRenewal = true;
   int renewals = 0;
   int discards = 0;
+  int confirmationsResent = 0;
+  int recoveryRequests = 0;
+  int passwordUpdates = 0;
+  int emailUpdates = 0;
+  int globalSignOuts = 0;
+  String? registeredEmail;
+  bool autoConfirmRegistration = false;
+  String? lastPassword;
 
   @override
   Stream<String?> get observerChanges => Stream.multi((events) {
@@ -59,6 +68,20 @@ class _FakeAuth implements StagingAuth {
   });
 
   @override
+  Stream<StagingAuthEvent> get events => authEvents.stream;
+
+  @override
+  String? get email => currentSession == null ? null : 'observer@example.test';
+
+  @override
+  bool get emailVerified => currentSession != null;
+
+  @override
+  DateTime? get sessionExpiresAt => currentSession == null
+      ? null
+      : DateTime.now().add(const Duration(hours: 1));
+
+  @override
   Future<void> signIn(String email, String password) async {
     final observerId = email.split('@').first;
     currentSession = (observerId: observerId, token: observerId);
@@ -66,9 +89,76 @@ class _FakeAuth implements StagingAuth {
   }
 
   @override
+  Future<RegistrationResult> register({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    registeredEmail = email;
+    if (autoConfirmRegistration) {
+      await signIn(email, password);
+      return (needsConfirmation: false, email: email);
+    }
+    return (needsConfirmation: true, email: email);
+  }
+
+  @override
+  Future<void> resendConfirmation(String email) async {
+    confirmationsResent++;
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    recoveryRequests++;
+  }
+
+  @override
+  Future<void> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async {
+    passwordUpdates++;
+    lastPassword = password;
+  }
+
+  @override
+  Future<void> updateEmail(String email) async {
+    emailUpdates++;
+  }
+
+  @override
+  bool get mfaChallengeRequired => false;
+
+  @override
+  Future<List<MfaFactorInfo>> mfaFactors() async => const [];
+
+  @override
+  Future<MfaEnrollmentInfo> enrollMfa() async => (
+    factorId: 'factor-1',
+    secret: 'secret',
+    uri: 'otpauth://totp/test',
+    qrCode: '',
+  );
+
+  @override
+  Future<void> verifyMfaEnrollment(String factorId, String code) async {}
+
+  @override
+  Future<void> verifyMfaChallenge(String code) async {}
+
+  @override
+  Future<void> unenrollMfa(String factorId) async {}
+
+  @override
   Future<void> signOut() async {
     currentSession = null;
     changes.add(null);
+  }
+
+  @override
+  Future<void> signOutEverywhere() async {
+    globalSignOuts++;
+    await signOut();
   }
 
   @override
@@ -125,6 +215,7 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
     auth = _FakeAuth();
     addTearDown(auth.changes.close);
+    addTearDown(auth.authEvents.close);
   });
 
   test(

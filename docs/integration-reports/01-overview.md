@@ -19,7 +19,7 @@ it is not an error fallback.
 | Module | Status | Evidence |
 | --- | --- | --- |
 | Configuration and shell | Complete | `StagingConfiguration`, `StagingApp`, `LiveShell`, lazy tabs |
-| Supabase auth | Complete, real-SDK session persistence unverified | `SupabaseStagingAuth`, bearer injection, 401 renew/retry |
+| Supabase auth | Complete core lifecycle; live email/MFA flows unverified | Sign-in, registration, confirmation, recovery/reset, deep links, account security, MFA, global sign-out |
 | API client and errors | Complete | `ApiClient`, 401/403/404/409/422/429/5xx/timeout mapping |
 | Dashboard | Complete | `/me/dashboard`, saved-plan expansion, notifications badge |
 | Explore targets/sites/evidence | Complete | Search, site radius search, evidence, darkness, quiz |
@@ -35,19 +35,20 @@ it is not an error fallback.
 
 ## Partially completed
 
-- Notification pagination: backend supports `limit/offset`; Flutter loads one
-  page of 50.
-- Target search and observer search do not infinite-scroll.
-- Live publish/revoke and two-account privacy journeys are implemented but were
-  not executed with two real accounts.
-- Android debug build depends on the host JDK; iOS simulator build passed.
+- Live email confirmation and password-recovery links were not opened from a
+  physical device; the UI/routing and Supabase calls are tested with fakes.
+- MFA enrollment/challenge is implemented but not exercised against the staging
+  project; backend AAL2 enforcement is still missing.
+- Two-account privacy/publish/revoke journey remains unverified.
+- Android debug build depends on JDK 17 on this host; iOS simulator build passed.
 - Physical iPhone install still needs an Apple signing identity.
 
 ## Verification summary
 
 - `flutter analyze`: no issues.
-- `flutter test`: 37 passing, 2 optional staging tests skipped by default.
+- `flutter test`: 47 passing, 2 optional staging tests skipped by default.
 - Real staging reads passed with a disposable confirmed account.
 - Real staging write journey passed: plan create → versioned PATCH →
   recommendation → trip create → identical event replay → live → summary.
 - `flutter build ios --simulator --debug` passed with staging defines.
+- `flutter build apk --debug` passed with staging defines and JDK 17.

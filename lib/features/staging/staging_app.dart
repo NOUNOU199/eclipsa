@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,6 +8,7 @@ import '../../app/theme.dart';
 import '../../core/api_client.dart';
 import '../../core/widgets.dart';
 import '../../shared/repositories.dart';
+import 'live_auth_flows.dart';
 import 'live_shell.dart';
 import 'staging_auth.dart';
 import 'staging_configuration.dart';
@@ -26,13 +29,21 @@ class _StagingAppState extends State<StagingApp> {
   Future<StagingAuth> _initialize() async {
     final configuration = widget.configuration;
     configuration.validate();
+    final redirect = Uri.parse(configuration.authRedirectUrl);
     final supabase = await Supabase.initialize(
       url: configuration.supabaseUrl,
       publishableKey: configuration.publishableKey,
-      authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
+      authOptions: FlutterAuthClientOptions(
+        detectSessionInUri: true,
+        detectSessionInUriPredicate: (uri) =>
+            uri.scheme == redirect.scheme && uri.host == redirect.host,
+      ),
       debug: false,
     );
-    return SupabaseStagingAuth(supabase.client.auth);
+    return SupabaseStagingAuth(
+      supabase.client.auth,
+      authRedirectUrl: configuration.authRedirectUrl,
+    );
   }
 
   @override
@@ -76,25 +87,119 @@ class _StagingAppState extends State<StagingApp> {
   );
 }
 
-MaterialApp _app(Widget home, {Key? key}) => MaterialApp(
+MaterialApp _app(
+  Widget home, {
+  Key? key,
+  GlobalKey<ScaffoldMessengerState>? messengerKey,
+}) => MaterialApp(
   key: key,
+  scaffoldMessengerKey: messengerKey,
   title: 'AstroGaze',
   theme: astroTheme(),
   debugShowCheckedModeBanner: false,
   home: home,
 );
 
-class StagingEntry extends ConsumerWidget {
+class StagingEntry extends ConsumerStatefulWidget {
   const StagingEntry({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StagingEntry> createState() => _StagingEntryState();
+}
+
+class _StagingEntryState extends ConsumerState<StagingEntry> {
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  StreamSubscription<StagingAuthEvent>? _events;
+  bool _recovering = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _events = ref.read(stagingAuthProvider).events.listen(_onAuthEvent);
+  }
+
+  @override
+  void dispose() {
+    _events?.cancel();
+    super.dispose();
+  }
+
+  void _onAuthEvent(StagingAuthEvent event) {
+    if (!mounted) return;
+    switch (event.type) {
+      case StagingAuthEventType.passwordRecovery:
+        setState(() => _recovering = true);
+      case StagingAuthEventType.signedOut:
+        if (_recovering) setState(() => _recovering = false);
+      case StagingAuthEventType.error:
+        _showLinkError(event.error);
+      case StagingAuthEventType.mfaChallengeVerified:
+        setState(() {});
+      case StagingAuthEventType.initialSession:
+      case StagingAuthEventType.signedIn:
+      case StagingAuthEventType.userUpdated:
+        break;
+    }
+  }
+
+  void _showLinkError(Object? error) {
+    final code = error is AuthException
+        ? (error.code ?? error.statusCode)
+        : null;
+    final linkFailure = {
+      'otp_expired',
+      'flow_state_expired',
+      'flow_state_not_found',
+      'bad_code_verifier',
+      'invalid_grant',
+      'access_denied',
+    }.contains(code);
+    if (!linkFailure) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _messengerKey.currentState?.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'That sign-in link is invalid or has expired. Request a new email.',
+          ),
+        ),
+      );
+    });
+  }
+
+  Future<void> _cancelRecovery() async {
+    setState(() => _recovering = false);
+    try {
+      await ref.read(stagingAuthProvider).signOut();
+    } on FeatureException catch (_) {
+      // The local session state is already reflected by the auth stream.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final observer = ref.watch(stagingObserverProvider);
+    final auth = ref.watch(stagingAuthProvider);
     return _app(
       observer.when(
-        data: (id) => id == null
-            ? const LandingPage(accountEnabled: true)
-            : LiveShell(key: ValueKey(id), observerId: id),
+        data: (id) {
+          if (_recovering) {
+            return ResetPasswordPage(
+              onCompleted: () {
+                if (mounted) setState(() => _recovering = false);
+              },
+              onCancel: _cancelRecovery,
+            );
+          }
+          if (id == null) return const LandingPage(accountEnabled: true);
+          if (auth.mfaChallengeRequired) {
+            return MfaChallengePage(
+              onCompleted: () {
+                if (mounted) setState(() {});
+              },
+            );
+          }
+          return LiveShell(key: ValueKey(id), observerId: id);
+        },
         loading: () => const Scaffold(
           body: SafeArea(
             child: Center(child: LoadingPanel(label: 'Opening your account…')),
@@ -113,7 +218,12 @@ class StagingEntry extends ConsumerWidget {
           ),
         ),
       ),
-      key: ValueKey(observer.asData?.value),
+      key: ValueKey((
+        observer.asData?.value,
+        _recovering,
+        auth.mfaChallengeRequired,
+      )),
+      messengerKey: _messengerKey,
     );
   }
 }

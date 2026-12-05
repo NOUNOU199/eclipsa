@@ -491,6 +491,7 @@ typedef OptionDto = ({
   int? priorityCovered,
   DateTime? readyAt,
   DateTime? finishBy,
+  int? walkMinutes,
   ({
     DateTime? startsAt,
     DateTime? endsAt,
@@ -499,10 +500,19 @@ typedef OptionDto = ({
     String? status,
   })?
   outbound,
+  ({
+    DateTime? startsAt,
+    DateTime? endsAt,
+    int? distanceMeters,
+    int? durationSeconds,
+    String? status,
+  })?
+  inbound,
 });
 
 OptionDto decodeOption(Json json) {
   final route = objectOrNull(json, 'outbound');
+  final inboundRoute = objectOrNull(json, 'inbound');
   return (
     id: strOrNull(json, 'id'),
     scheduleId: strOrNull(json, 'scheduleId'),
@@ -524,6 +534,7 @@ OptionDto decodeOption(Json json) {
     priorityCovered: intOrNull(json, 'priorityCovered'),
     readyAt: instantOrNull(json, 'readyAt'),
     finishBy: instantOrNull(json, 'finishBy'),
+    walkMinutes: intOrNull(json, 'walkMinutes'),
     outbound: route == null
         ? null
         : (
@@ -532,6 +543,15 @@ OptionDto decodeOption(Json json) {
             distanceMeters: intOrNull(route, 'distanceMeters'),
             durationSeconds: intOrNull(route, 'durationSeconds'),
             status: strOrNull(route, 'status'),
+          ),
+    inbound: inboundRoute == null
+        ? null
+        : (
+            startsAt: instantOrNull(inboundRoute, 'startsAt'),
+            endsAt: instantOrNull(inboundRoute, 'endsAt'),
+            distanceMeters: intOrNull(inboundRoute, 'distanceMeters'),
+            durationSeconds: intOrNull(inboundRoute, 'durationSeconds'),
+            status: strOrNull(inboundRoute, 'status'),
           ),
   );
 }

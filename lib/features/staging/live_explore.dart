@@ -7,6 +7,9 @@ import '../../shared/providers.dart';
 import 'api_models.dart';
 import 'live_api.dart';
 import 'live_darkness.dart';
+import 'live_map_picker.dart';
+import 'live_plans.dart';
+import 'live_spot_evaluation.dart';
 import 'live_widgets.dart';
 
 typedef SiteSearchKey = ({
@@ -108,6 +111,70 @@ class _LiveExplorePageState extends ConsumerState<LiveExplorePage>
     super.dispose();
   }
 
+  Future<void> _evaluatePoint() async {
+    final lat = double.tryParse(_lat.text.trim()) ?? 36.7538;
+    final lon = double.tryParse(_lon.text.trim()) ?? 3.0588;
+    final point = await LiveMapPickerPage.show(
+      context,
+      initialLat: lat,
+      initialLon: lon,
+      title: 'Choose a spot to evaluate',
+    );
+    if (point == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SpotEvaluationPage(
+          observerId: widget.observerId,
+          initialLat: point.lat,
+          initialLon: point.lon,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _planFromPoint() async {
+    try {
+      final plan = await ref
+          .read(liveApiProvider)
+          .createPlan(
+            widget.observerId,
+            body: {
+              'origin': {'lat': _pointKey.lat, 'lon': _pointKey.lon},
+              'timeZone': 'Africa/Algiers',
+            },
+          );
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              LivePlanPage(observerId: widget.observerId, planId: plan.id),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        showMessage(
+          context,
+          error is Exception ? error.toString() : 'Could not create the plan.',
+        );
+      }
+    }
+  }
+
+  Future<void> _pickOnMap() async {
+    final lat = double.tryParse(_lat.text.trim()) ?? 36.7538;
+    final lon = double.tryParse(_lon.text.trim()) ?? 3.0588;
+    final point = await LiveMapPickerPage.show(
+      context,
+      initialLat: lat,
+      initialLon: lon,
+      title: 'Choose search location',
+    );
+    if (point == null || !mounted) return;
+    _lat.text = point.lat.toStringAsFixed(5);
+    _lon.text = point.lon.toStringAsFixed(5);
+    _applyPoint();
+  }
+
   void _applyPoint() {
     final lat = double.tryParse(_lat.text.trim());
     final lon = double.tryParse(_lon.text.trim());
@@ -152,6 +219,8 @@ class _LiveExplorePageState extends ConsumerState<LiveExplorePage>
               lon: _lon,
               radius: _radius,
               onApply: _applyPoint,
+              onPickMap: _pickOnMap,
+              onEvaluatePoint: _evaluatePoint,
               observerId: widget.observerId,
             ),
             _DarknessTab(
@@ -159,6 +228,8 @@ class _LiveExplorePageState extends ConsumerState<LiveExplorePage>
               lat: _lat,
               lon: _lon,
               onApply: _applyPoint,
+              onPickMap: _pickOnMap,
+              onPlanHere: _planFromPoint,
               observerId: widget.observerId,
             ),
           ],
@@ -249,6 +320,8 @@ class _SitesTab extends ConsumerWidget {
     required this.lon,
     required this.radius,
     required this.onApply,
+    required this.onPickMap,
+    required this.onEvaluatePoint,
     required this.observerId,
   });
 
@@ -257,6 +330,8 @@ class _SitesTab extends ConsumerWidget {
   final TextEditingController lon;
   final TextEditingController radius;
   final VoidCallback onApply;
+  final VoidCallback onPickMap;
+  final VoidCallback onEvaluatePoint;
   final String observerId;
 
   @override
@@ -274,12 +349,30 @@ class _SitesTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: onApply,
-          icon: const Icon(Icons.travel_explore),
-          label: const Text('Find observing sites'),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: onApply,
+                icon: const Icon(Icons.travel_explore),
+                label: const Text('Find observing sites'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            OutlinedButton.icon(
+              onPressed: onPickMap,
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Map'),
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 6),
+        TextButton.icon(
+          onPressed: onEvaluatePoint,
+          icon: const Icon(Icons.radar),
+          label: const Text('Evaluate a point on the map'),
+        ),
+        const SizedBox(height: 10),
         LiveAsync(
           value: sites,
           retry: () => ref.invalidate(nearbySitesProvider(queryKey)),
@@ -340,6 +433,8 @@ class _DarknessTab extends ConsumerWidget {
     required this.lat,
     required this.lon,
     required this.onApply,
+    required this.onPickMap,
+    required this.onPlanHere,
     required this.observerId,
   });
 
@@ -347,6 +442,8 @@ class _DarknessTab extends ConsumerWidget {
   final TextEditingController lat;
   final TextEditingController lon;
   final VoidCallback onApply;
+  final VoidCallback onPickMap;
+  final VoidCallback onPlanHere;
   final String observerId;
 
   @override
@@ -362,10 +459,22 @@ class _DarknessTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: onApply,
-          icon: const Icon(Icons.dark_mode_outlined),
-          label: const Text('Look up baseline darkness'),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: onApply,
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: const Text('Look up darkness'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            OutlinedButton.icon(
+              onPressed: onPickMap,
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Map'),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         LiveAsync(
@@ -387,6 +496,12 @@ class _DarknessTab extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: onPlanHere,
+          icon: const Icon(Icons.add_location_alt_outlined),
+          label: const Text('Plan from this location'),
         ),
         const SizedBox(height: 18),
         const SectionHeading('Field darkness report'),
@@ -547,6 +662,22 @@ class LiveSitePage extends ConsumerWidget {
                   ('Skyline', site.skylineCoverage),
                   ('Access points', site.accessPoints.length.toString()),
                 ],
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SpotEvaluationPage(
+                      observerId: observerId,
+                      initialLat: site.lat,
+                      initialLon: site.lon,
+                      siteId: site.id,
+                      siteName: site.name,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.radar),
+                label: const Text('Evaluate this spot'),
               ),
               if (site.notes != null) ...[
                 const SizedBox(height: 16),

@@ -9,7 +9,9 @@ following are genuine gaps or hand-offs.
 | --- | --- | --- |
 | AI Copilot endpoint | There is no route or response contract in the 41-path OpenAPI. Implementing one in Flutter would fabricate AI output. | Agree on an endpoint, auth rules, request/response schema, and whether it is read-only advice or an action proposal flow. |
 | Team-controlled confirmed staging account | Staging has `mailer_autoconfirm = false`; disposable signup needs mailbox confirmation. The pass used a disposable confirmed account, but repeatable CI needs a stable account. | Provide a confirmed test observer and rotate its credentials through a secure secret store. |
-| Mobile auth redirect registration | Email confirmation links currently redirect to `http://localhost:3000`; a mobile signup/recovery flow needs a registered deep link. | Register the Flutter URL scheme/app link in Supabase Auth and document the redirect. |
+| Mobile auth redirect registration | Email confirmation/recovery links must redirect to the app. The client uses `app.astrogaze.astrogaze://auth-callback` by default. | Add this exact URL to Supabase Auth Redirect URLs, or change `SUPABASE_AUTH_REDIRECT_URL` and the native config together. |
+| MFA enforcement | TOTP enrollment/challenge is implemented in Flutter, but FastAPI validates only the JWT and does not require AAL2/AMR. | If MFA is a security boundary, validate `aal`/`amr` claims on protected routes. No backend change was made. |
+| Account deletion | Supabase deletion needs privileged admin/service-role access; the mobile app must not hold that key and no approved deletion endpoint exists. | Provide a server-side deletion workflow or documented support process. |
 
 ## Optional product decisions
 

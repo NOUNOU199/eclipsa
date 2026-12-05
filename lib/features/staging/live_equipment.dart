@@ -34,6 +34,179 @@ String gearSummary(GearDto gear) => [
   if (gear.setupMinutes != null) '${gear.setupMinutes} min setup',
 ].join(' · ');
 
+typedef GearChoice = ({
+  String kind,
+  String id,
+  String label,
+  GearDto configuration,
+});
+
+String gearChoiceLabel(GearChoice choice) =>
+    '${choice.label} · ${gearSummary(choice.configuration)}';
+
+Json gearPayload(List<GearChoice> choices) {
+  if (choices.length == 1) {
+    final choice = choices.single;
+    return {choice.kind: choice.id};
+  }
+  final primary = choices.first.configuration;
+  final extras = [
+    for (final choice in choices.skip(1))
+      '${choice.label} (${titleCase(choice.configuration.instrumentType)})',
+  ];
+  return {
+    'configuration': gearConfiguration((
+      instrumentType: primary.instrumentType,
+      apertureMm: primary.apertureMm,
+      focalLengthMm: primary.focalLengthMm,
+      mountType: primary.mountType,
+      tracking: primary.tracking,
+      slewSeconds: primary.slewSeconds,
+      setupMinutes: primary.setupMinutes,
+      windThresholdKmh: primary.windThresholdKmh,
+      accessories: [...primary.accessories, ...extras],
+    )),
+  };
+}
+
+Future<List<GearChoice>?> showGearChoiceDialog(
+  BuildContext context, {
+  required List<PresetDto> presets,
+  required List<EquipmentProfileDto> profiles,
+  List<GearChoice> initial = const [],
+}) => showDialog<List<GearChoice>>(
+  context: context,
+  builder: (_) =>
+      _GearChoiceDialog(presets: presets, profiles: profiles, initial: initial),
+);
+
+class _GearChoiceDialog extends StatefulWidget {
+  const _GearChoiceDialog({
+    required this.presets,
+    required this.profiles,
+    required this.initial,
+  });
+
+  final List<PresetDto> presets;
+  final List<EquipmentProfileDto> profiles;
+  final List<GearChoice> initial;
+
+  @override
+  State<_GearChoiceDialog> createState() => _GearChoiceDialogState();
+}
+
+class _GearChoiceDialogState extends State<_GearChoiceDialog> {
+  late final List<GearChoice> _selected = [...widget.initial];
+
+  List<GearChoice> get _choices => [
+    for (final profile in widget.profiles)
+      (
+        kind: 'profileId',
+        id: profile.id,
+        label: profile.name,
+        configuration: profile.configuration,
+      ),
+    for (final preset in widget.presets)
+      (
+        kind: 'presetId',
+        id: preset.id,
+        label: preset.name,
+        configuration: preset.configuration,
+      ),
+  ];
+
+  bool _isSelected(GearChoice choice) =>
+      _selected.any((item) => item.kind == choice.kind && item.id == choice.id);
+
+  void _toggle(GearChoice choice) {
+    setState(() {
+      final index = _selected.indexWhere(
+        (item) => item.kind == choice.kind && item.id == choice.id,
+      );
+      if (index >= 0) {
+        _selected.removeAt(index);
+      } else {
+        _selected.add(choice);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = _choices;
+    return AlertDialog(
+      title: const Text('Choose equipment'),
+      content: SizedBox(
+        width: 440,
+        height: 460,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Select one or more setups. The first selection is the primary '
+              'rig used for scheduling; additional choices are recorded as '
+              'accessories.',
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: ListView(
+                children: [
+                  if (widget.profiles.isNotEmpty) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4),
+                      child: Text('Personal profiles'),
+                    ),
+                    for (final choice in choices.where(
+                      (item) => item.kind == 'profileId',
+                    ))
+                      _tile(choice),
+                  ],
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4),
+                    child: Text('Public presets'),
+                  ),
+                  for (final choice in choices.where(
+                    (item) => item.kind == 'presetId',
+                  ))
+                    _tile(choice),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _selected.isEmpty
+              ? null
+              : () => Navigator.pop(context, List<GearChoice>.of(_selected)),
+          child: Text('Use ${_selected.length} setup(s)'),
+        ),
+      ],
+    );
+  }
+
+  Widget _tile(GearChoice choice) {
+    final selected = _isSelected(choice);
+    final primary =
+        _selected.isNotEmpty &&
+        _selected.first.kind == choice.kind &&
+        _selected.first.id == choice.id;
+    return CheckboxListTile(
+      contentPadding: EdgeInsets.zero,
+      value: selected,
+      onChanged: (_) => _toggle(choice),
+      title: Text(choice.label),
+      subtitle: Text(gearSummary(choice.configuration)),
+      secondary: primary ? const Chip(label: Text('Primary')) : null,
+    );
+  }
+}
+
 Json gearConfiguration(GearDto gear) => {
   'instrumentType': gear.instrumentType,
   if (gear.apertureMm != null) 'apertureMm': gear.apertureMm,

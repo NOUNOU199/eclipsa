@@ -8,6 +8,7 @@ import '../../shared/repositories.dart';
 import 'api_models.dart';
 import 'live_api.dart';
 import 'live_equipment.dart';
+import 'live_map_picker.dart';
 import 'live_explore.dart'
     show nearbySitesProvider, targetSearchProvider, SiteSearchKey;
 import 'live_trips.dart';
@@ -219,6 +220,7 @@ class _PlanViewState extends ConsumerState<_PlanView> {
   late final TextEditingController _originLon;
   late final TextEditingController _timeZone;
   late final TextEditingController _maxTravel;
+  late final TextEditingController _accessNeeds;
   DateTime? _departure;
   DateTime? _finish;
   DateTime? _return;
@@ -238,9 +240,17 @@ class _PlanViewState extends ConsumerState<_PlanView> {
     _maxTravel = TextEditingController(
       text: plan.maxTravelMinutes?.toString() ?? '',
     );
-    _departure = plan.earliestDepartureAt;
-    _finish = plan.latestFinishAt;
-    _return = plan.latestReturnAt;
+    _accessNeeds = TextEditingController(text: plan.accessNeeds ?? '');
+    final planZone = plan.timeZone ?? 'Africa/Algiers';
+    _departure = plan.earliestDepartureAt == null
+        ? null
+        : instantInZone(plan.earliestDepartureAt!, planZone);
+    _finish = plan.latestFinishAt == null
+        ? null
+        : instantInZone(plan.latestFinishAt!, planZone);
+    _return = plan.latestReturnAt == null
+        ? null
+        : instantInZone(plan.latestReturnAt!, planZone);
   }
 
   @override
@@ -313,6 +323,25 @@ class _PlanViewState extends ConsumerState<_PlanView> {
       'latestFinishAt': toUtc(_finish)?.toIso8601String(),
       'latestReturnAt': toUtc(_return)?.toIso8601String(),
       'maxTravelMinutes': maxTravel,
+      'accessNeeds': _accessNeeds.text.trim().isEmpty
+          ? null
+          : _accessNeeds.text.trim(),
+    });
+  }
+
+  Future<void> _pickOriginOnMap() async {
+    final lat = double.tryParse(_originLat.text.trim()) ?? 36.7538;
+    final lon = double.tryParse(_originLon.text.trim()) ?? 3.0588;
+    final point = await LiveMapPickerPage.show(
+      context,
+      initialLat: lat,
+      initialLon: lon,
+      title: 'Choose starting location',
+    );
+    if (point == null || !mounted) return;
+    setState(() {
+      _originLat.text = point.lat.toStringAsFixed(5);
+      _originLon.text = point.lon.toStringAsFixed(5);
     });
   }
 
@@ -342,45 +371,15 @@ class _PlanViewState extends ConsumerState<_PlanView> {
     );
     final presets = await ref.read(gearPresetsProvider.future);
     if (!mounted) return;
-    final choice = await showDialog<({String kind, String id})>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Choose equipment'),
-        children: [
-          if (profiles.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 8, 24, 4),
-              child: Text('Personal profiles'),
-            ),
-            for (final profile in profiles)
-              SimpleDialogOption(
-                onPressed: () =>
-                    Navigator.pop(context, (kind: 'profileId', id: profile.id)),
-                child: Text(
-                  '${profile.name} · ${gearSummary(profile.configuration)}',
-                ),
-              ),
-          ],
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 8, 24, 4),
-            child: Text('Public presets'),
-          ),
-          for (final preset in presets)
-            SimpleDialogOption(
-              onPressed: () =>
-                  Navigator.pop(context, (kind: 'presetId', id: preset.id)),
-              child: Text(
-                '${preset.name} · ${titleCase(preset.configuration.instrumentType)}',
-              ),
-            ),
-        ],
-      ),
+    final choices = await showGearChoiceDialog(
+      context,
+      presets: presets,
+      profiles: profiles,
     );
-    if (choice != null) {
-      await _patch({
-        'gear': {choice.kind: choice.id},
-      }, success: 'Equipment selected.');
-    }
+    if (choices == null || choices.isEmpty) return;
+    await _patch({
+      'gear': gearPayload(choices),
+    }, success: 'Equipment selected.');
   }
 
   Future<void> _addTarget() async {
@@ -406,9 +405,19 @@ class _PlanViewState extends ConsumerState<_PlanView> {
 
   Future<void> _editTarget(SavedTargetDto target) async {
     final result =
-        await showDialog<({int minutes, int priority, bool mustSee})>(
+        await showDialog<
+          ({
+            int minutes,
+            int priority,
+            bool mustSee,
+            String technique,
+            DateTime? windowStart,
+            DateTime? windowEnd,
+          })
+        >(
           context: context,
-          builder: (context) => _TargetEditDialog(target: target),
+          builder: (context) =>
+              _TargetEditDialog(target: target, timeZone: widget.plan.timeZone),
         );
     if (result == null) return;
     await _patch({
@@ -419,6 +428,19 @@ class _PlanViewState extends ConsumerState<_PlanView> {
             'requiredMinutes': result.minutes,
             'priority': result.priority,
             'mustSee': result.mustSee,
+            'technique': result.technique,
+            'eventWindowStart': result.windowStart == null
+                ? null
+                : wallClockToUtc(
+                    result.windowStart!,
+                    widget.plan.timeZone,
+                  ).toIso8601String(),
+            'eventWindowEnd': result.windowEnd == null
+                ? null
+                : wallClockToUtc(
+                    result.windowEnd!,
+                    widget.plan.timeZone,
+                  ).toIso8601String(),
           },
         ],
       },
@@ -485,6 +507,14 @@ class _PlanViewState extends ConsumerState<_PlanView> {
             Expanded(child: _field(_originLon, 'Origin longitude')),
           ],
         ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: _pickOriginOnMap,
+            icon: const Icon(Icons.map_outlined),
+            label: const Text('Pick starting location on map'),
+          ),
+        ),
         const SizedBox(height: 10),
         _field(_timeZone, 'IANA time zone'),
         const SizedBox(height: 10),
@@ -505,6 +535,8 @@ class _PlanViewState extends ConsumerState<_PlanView> {
         ),
         const SizedBox(height: 10),
         _field(_maxTravel, 'Max travel minutes', numeric: true),
+        const SizedBox(height: 10),
+        _field(_accessNeeds, 'Access needs or transport limits'),
         const SizedBox(height: 14),
         FilledButton(
           onPressed: _busy ? null : _saveInputs,
@@ -626,8 +658,8 @@ class _PlanViewState extends ConsumerState<_PlanView> {
       title: Text(label),
       subtitle: Text(
         timeZone.isEmpty
-            ? liveDate(value)
-            : '${liveDate(value, timeZone: timeZone)} · $timeZone',
+            ? liveWallDate(value)
+            : '${liveWallDate(value)} · $timeZone',
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -760,6 +792,14 @@ class _ComparisonPageState extends ConsumerState<_ComparisonPage> {
                             'Outbound ${(route.durationSeconds! / 60).round()} min'
                             '${route.distanceMeters == null ? '' : ' · ${(route.distanceMeters! / 1000).toStringAsFixed(1)} km'}',
                           ),
+                      if (option.inbound case final route?)
+                        if (route.durationSeconds != null)
+                          Text(
+                            'Return ${(route.durationSeconds! / 60).round()} min'
+                            '${route.distanceMeters == null ? '' : ' · ${(route.distanceMeters! / 1000).toStringAsFixed(1)} km'}',
+                          ),
+                      if (option.walkMinutes != null)
+                        Text('Walk ${option.walkMinutes} min'),
                       for (final warning in option.warnings) Text('⚠ $warning'),
                       for (final reason in option.reasons) Text('• $reason'),
                       const SizedBox(height: 8),
@@ -841,6 +881,31 @@ class _SitePickerDialogState extends ConsumerState<_SitePickerDialog> {
                   ),
                 ),
                 const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Pick on map',
+                  onPressed: () async {
+                    final lat = double.tryParse(_lat.text) ?? 36.7538;
+                    final lon = double.tryParse(_lon.text) ?? 3.0588;
+                    final point = await LiveMapPickerPage.show(
+                      context,
+                      initialLat: lat,
+                      initialLon: lon,
+                      title: 'Choose site search center',
+                    );
+                    if (point == null || !mounted) return;
+                    _lat.text = point.lat.toStringAsFixed(5);
+                    _lon.text = point.lon.toStringAsFixed(5);
+                    setState(
+                      () => _key = (
+                        observerId: widget.observerId,
+                        lat: point.lat,
+                        lon: point.lon,
+                        radiusKm: 50,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.map_outlined),
+                ),
                 IconButton(
                   onPressed: () {
                     final lat = double.tryParse(_lat.text);
@@ -952,8 +1017,9 @@ class _TargetPickerDialogState extends ConsumerState<_TargetPickerDialog> {
 }
 
 class _TargetEditDialog extends StatefulWidget {
-  const _TargetEditDialog({required this.target});
+  const _TargetEditDialog({required this.target, required this.timeZone});
   final SavedTargetDto target;
+  final String? timeZone;
 
   @override
   State<_TargetEditDialog> createState() => _TargetEditDialogState();
@@ -963,6 +1029,47 @@ class _TargetEditDialogState extends State<_TargetEditDialog> {
   late int _minutes = widget.target.requiredMinutes ?? 20;
   late int _priority = widget.target.priority ?? 3;
   late bool _mustSee = widget.target.mustSee ?? false;
+  late String _technique = widget.target.technique ?? 'visual';
+  late DateTime? _windowStart = widget.target.eventWindowStart == null
+      ? null
+      : instantInZone(widget.target.eventWindowStart!, widget.timeZone);
+  late DateTime? _windowEnd = widget.target.eventWindowEnd == null
+      ? null
+      : instantInZone(widget.target.eventWindowEnd!, widget.timeZone);
+
+  Widget _windowTile(
+    String label,
+    DateTime? value,
+    ValueChanged<DateTime?> onChanged,
+  ) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(label),
+    subtitle: Text(
+      value == null ? 'None' : liveDate(value, timeZone: widget.timeZone),
+    ),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Clear',
+          onPressed: () => onChanged(null),
+          icon: const Icon(Icons.clear),
+        ),
+        IconButton(
+          tooltip: 'Pick date and time',
+          onPressed: () async {
+            final picked = await pickDateTime(
+              context,
+              value,
+              timeZone: widget.timeZone,
+            );
+            if (picked != null) onChanged(picked);
+          },
+          icon: const Icon(Icons.event),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -986,6 +1093,22 @@ class _TargetEditDialogState extends State<_TargetEditDialog> {
           ],
           onChanged: (value) => setState(() => _priority = value ?? _priority),
         ),
+        DropdownButtonFormField<String>(
+          initialValue: _technique,
+          decoration: const InputDecoration(labelText: 'Technique'),
+          items: const [
+            DropdownMenuItem(value: 'visual', child: Text('Visual')),
+            DropdownMenuItem(value: 'photo', child: Text('Photo')),
+          ],
+          onChanged: (value) =>
+              setState(() => _technique = value ?? _technique),
+        ),
+        _windowTile('Event window start', _windowStart, (value) {
+          setState(() => _windowStart = value);
+        }),
+        _windowTile('Event window end', _windowEnd, (value) {
+          setState(() => _windowEnd = value);
+        }),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Must see'),
@@ -1004,6 +1127,9 @@ class _TargetEditDialogState extends State<_TargetEditDialog> {
           minutes: _minutes,
           priority: _priority,
           mustSee: _mustSee,
+          technique: _technique,
+          windowStart: _windowStart,
+          windowEnd: _windowEnd,
         )),
         child: const Text('Save'),
       ),
@@ -1019,7 +1145,7 @@ Future<DateTime?> pickDateTime(
   final now = instantInZone(DateTime.now().toUtc(), timeZone);
   final firstDate = DateTime(now.year - 1, now.month, now.day);
   final lastDate = DateTime(now.year + 2, now.month, now.day);
-  var start = initial == null ? now : instantInZone(initial, timeZone);
+  var start = initial ?? now;
   if (start.isBefore(firstDate)) start = firstDate;
   if (start.isAfter(lastDate)) start = lastDate;
   final date = await showDatePicker(

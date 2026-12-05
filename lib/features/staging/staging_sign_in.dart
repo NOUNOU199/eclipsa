@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/widgets.dart';
 import '../../shared/repositories.dart';
 import '../../shared/providers.dart';
+import 'live_auth_flows.dart';
 import 'staging_auth.dart';
 
 class ObserverSignIn extends ConsumerStatefulWidget {
@@ -169,6 +170,31 @@ class _ObserverSignInState extends ConsumerState<ObserverSignIn> {
                       : 'Sign in',
                 ),
               ),
+              if (widget.accountEnabled) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const RegistrationPage(),
+                          ),
+                        ),
+                  child: const Text('Create an account'),
+                ),
+                TextButton(
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ForgotPasswordPage(
+                              initialEmail: _email.text.trim(),
+                            ),
+                          ),
+                        ),
+                  child: const Text('Forgot password?'),
+                ),
+              ],
               if (!widget.accountEnabled)
                 TextButton(
                   onPressed: _submitting ? null : _openDemo,

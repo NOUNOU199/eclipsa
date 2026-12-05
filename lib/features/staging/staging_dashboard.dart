@@ -6,15 +6,23 @@ import '../../core/api_client.dart';
 import '../../core/widgets.dart';
 import '../../shared/providers.dart';
 import 'event_queue.dart';
+import 'live_plans.dart';
+import 'live_profile.dart';
+import 'live_trips.dart';
 import 'staging_auth.dart';
 
 typedef DashboardPlan = ({String id, DateTime createdAt, int inputVersion});
 typedef DashboardTrip = ({
+  String? id,
   String phase,
   DateTime createdAt,
   DateTime? finishedAt,
 });
-typedef DashboardSession = ({DateTime startedAt, double recordedActiveSeconds});
+typedef DashboardSession = ({
+  String? id,
+  DateTime startedAt,
+  double recordedActiveSeconds,
+});
 typedef SavedPlanDetails = ({
   DashboardPlan plan,
   String? timeZone,
@@ -91,6 +99,7 @@ ObserverDashboard _decodeDashboard(Object? body) {
     latestSession: session == null
         ? null
         : (
+            id: session['id'] as String?,
             startedAt: DateTime.parse(session['startedAt'] as String),
             recordedActiveSeconds: (session['recordedActiveSeconds'] as num)
                 .toDouble(),
@@ -115,6 +124,7 @@ DashboardPlan _decodePlan(Map<String, dynamic> json) => (
 );
 
 DashboardTrip _decodeTrip(Map<String, dynamic> json) => (
+  id: json['id'] as String?,
   phase: json['phase'] as String,
   createdAt: DateTime.parse(json['createdAt'] as String),
   finishedAt: json['finishedAt'] == null
@@ -242,6 +252,19 @@ class _DashboardSummary extends StatelessWidget {
                     ? dateLabel(context, active.createdAt)
                     : 'Plan version ${activePlan.inputVersion}',
               ),
+              trailing: active.id == null
+                  ? null
+                  : const Icon(Icons.chevron_right),
+              onTap: active.id == null
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => LiveTripPage(
+                          observerId: observerId,
+                          tripId: active.id!,
+                        ),
+                      ),
+                    ),
             ),
           ),
         ],
@@ -268,6 +291,19 @@ class _DashboardSummary extends StatelessWidget {
               subtitle: Text(
                 dateLabel(context, latest.finishedAt ?? latest.createdAt),
               ),
+              trailing: latest.id == null
+                  ? null
+                  : const Icon(Icons.chevron_right),
+              onTap: latest.id == null
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => LiveTripPage(
+                          observerId: observerId,
+                          tripId: latest.id!,
+                        ),
+                      ),
+                    ),
             ),
           ),
         ],
@@ -279,6 +315,19 @@ class _DashboardSummary extends StatelessWidget {
               subtitle: Text(
                 '${(session.recordedActiveSeconds / 60).floor()} min observing',
               ),
+              trailing: session.id == null
+                  ? null
+                  : const Icon(Icons.chevron_right),
+              onTap: session.id == null
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => LiveSessionPage(
+                          observerId: observerId,
+                          sessionId: session.id!,
+                        ),
+                      ),
+                    ),
             ),
           ),
         ],
@@ -337,6 +386,19 @@ class _SavedPlanDetails extends ConsumerWidget {
                       _ => 'Not set',
                     }),
                   ],
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LivePlanPage(
+                        observerId: observerId,
+                        planId: data.plan.id,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('Open plan'),
                 ),
               ],
             ),

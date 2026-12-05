@@ -19,6 +19,17 @@ String liveDate(DateTime? value, {bool time = true, String? timeZone}) {
       '${local.minute.toString().padLeft(2, '0')}';
 }
 
+String liveWallDate(DateTime? value, {bool time = true}) {
+  if (value == null) return '—';
+  final date =
+      '${value.year.toString().padLeft(4, '0')}-'
+      '${value.month.toString().padLeft(2, '0')}-'
+      '${value.day.toString().padLeft(2, '0')}';
+  if (!time) return date;
+  return '$date ${value.hour.toString().padLeft(2, '0')}:'
+      '${value.minute.toString().padLeft(2, '0')}';
+}
+
 String minutesLabel(int? minutes) => minutes == null ? '—' : '$minutes min';
 
 String titleCase(String value) =>

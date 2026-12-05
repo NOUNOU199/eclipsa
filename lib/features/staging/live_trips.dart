@@ -135,20 +135,30 @@ class _LiveTripPageState extends ConsumerState<LiveTripPage>
       await queue.enqueue(widget.observerId, event);
       final result = await sync.flush(widget.observerId, widget.tripId);
       if (!mounted) return;
-      if (result.error != null) {
+      final error = result.error;
+      final queuedLocally =
+          result.pending > 0 &&
+          error != null &&
+          (error.offline ||
+              error.transient ||
+              (error.statusCode != null &&
+                  (error.statusCode == 429 || error.statusCode! >= 500)));
+      if (error?.statusCode == 409) {
         showMessage(
           context,
-          result.error!.statusCode == 409
-              ? 'The trip changed on another device. Reloading the live state.'
-              : result.error!.message,
+          'The trip changed on another device. Reloading the live state.',
         );
-      } else if (result.pending > 0) {
+      } else if (queuedLocally) {
         showMessage(
           context,
-          'Event saved offline. ${result.pending} event(s) waiting to sync.',
+          'Event saved on this device. ${result.pending} event(s) waiting to sync.',
         );
+      } else if (error != null) {
+        showMessage(context, error.message);
       }
-      ref.invalidate(liveTripProvider(_key));
+      // Keep the last live snapshot visible while offline; it is the only
+      // accepted schedule available until the queue drains.
+      if (!queuedLocally) ref.invalidate(liveTripProvider(_key));
       ref.invalidate(pendingEventsProvider(_key));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -458,11 +468,24 @@ class _LiveTripPageState extends ConsumerState<LiveTripPage>
             'Session active since ${liveDate(session.activeSince ?? session.startedAt, timeZone: timeZone)} · '
             '${(session.recordedActiveSeconds / 60).floor()} min recorded',
           ),
-        if (live.weather case final weather?)
+        if (live.weather case final weather?) ...[
           Text(
             'Weather: ${observationalSummary(weather)}'
             '${live.weatherAgeSeconds == null ? '' : ' · ${(live.weatherAgeSeconds! / 60).floor()} min old'}',
           ),
+          if (weather.measurements case final m?)
+            if (m.dewPointC != null || m.gustSpeedKmh != null)
+              Text(
+                [
+                  if (m.dewPointC case final dew?)
+                    'Dew point ${dew.toStringAsFixed(1)} °C',
+                  if (m.gustSpeedKmh case final gust?)
+                    'Gusts ${gust.toStringAsFixed(1)} km/h',
+                ].join(' · '),
+              ),
+        ],
+        if (live.equipmentActions.isNotEmpty)
+          Text('Gear advice: ${live.equipmentActions.join(' · ')}'),
         if (live.warnings.isNotEmpty) ...[
           const SizedBox(height: 8),
           for (final warning in live.warnings)
@@ -488,11 +511,16 @@ class _LiveTripPageState extends ConsumerState<LiveTripPage>
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (phase == 'saved')
+            if (phase == 'saved') ...[
               FilledButton(
                 onPressed: _busy ? null : () => _act('depart'),
                 child: const Text('Depart'),
               ),
+              OutlinedButton(
+                onPressed: _busy ? null : () => _act('arrive'),
+                child: const Text('Already there'),
+              ),
+            ],
             if (phase == 'traveling') ...[
               OutlinedButton(
                 onPressed: _busy ? null : () => _act('reachParking'),
@@ -724,6 +752,34 @@ class LiveTripSummaryPage extends ConsumerWidget {
                       '${target.requiredMinutes ?? 0} min · priority ${target.priority ?? 3}',
                     ),
                   ),
+                if (summary.trip.completed.isNotEmpty ||
+                    summary.trip.skipped.isNotEmpty) ...[
+                  const SectionHeading('Recorded target outcomes'),
+                  for (final id in summary.trip.completed)
+                    Text('Completed · ${shortId(id)}'),
+                  for (final id in summary.trip.skipped)
+                    Text('Skipped · ${shortId(id)}'),
+                ],
+                const SectionHeading('Original schedule'),
+                if (summary.original.slots.isEmpty)
+                  const Text('No original comparator schedule.')
+                else
+                  for (final slot in summary.original.slots)
+                    Text(
+                      '${liveDate(slot.startsAt, timeZone: timeZone)} – '
+                      '${liveDate(slot.endsAt, timeZone: timeZone)} · '
+                      '${titleCase(slot.kind)}',
+                    ),
+                const SectionHeading('Accepted schedule'),
+                if (summary.accepted.slots.isEmpty)
+                  const Text('No accepted slots.')
+                else
+                  for (final slot in summary.accepted.slots)
+                    Text(
+                      '${liveDate(slot.startsAt, timeZone: timeZone)} – '
+                      '${liveDate(slot.endsAt, timeZone: timeZone)} · '
+                      '${titleCase(slot.kind)}',
+                    ),
                 const SectionHeading('Events'),
                 if (summary.events.isEmpty) const Text('No events recorded.'),
                 for (final event in summary.events)

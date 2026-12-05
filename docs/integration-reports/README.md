@@ -11,10 +11,12 @@ Generated 2026-12-05 for branch `feature/mobile-backend-integration`.
 7. [Testing report](07-testing.md)
 8. [Backend integrity verification](08-backend-integrity.md)
 9. [Final implementation checklist](09-checklist.md)
+10. [Authentication and account lifecycle](10-authentication.md)
+11. [Workflow audit against AstroGaze_Workflow.pdf](11-workflow-audit.md)
 
 The authoritative screen/endpoint map is
 [`../live-integration-map.md`](../live-integration-map.md).
 
-**Validation snapshot:** `flutter analyze` clean; 37 tests passed with 2
+**Validation snapshot:** `flutter analyze` clean; 47 tests passed with 2
 opt-in staging tests skipped by default; iOS simulator and Android debug builds
 passed with staging defines; authenticated staging read + write journey passed.

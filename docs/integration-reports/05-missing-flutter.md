@@ -12,8 +12,9 @@ intentionally separated from the completed work.
 | Notification pagination | `live_notifications.dart`, `inboxProvider`, `LiveNotificationsPage` | Only the first 50 notifications are loaded. Add offset/limit paging or a load-more action. | Medium |
 | Target search pagination | `live_explore.dart`, `targetSearchProvider` | Fetches up to 50 targets; no offset/infinite scroll. | Medium |
 | Observer search pagination | `live_community.dart`, observer search provider | `GET /observers` supports limit/offset but the UI loads one page. | Low |
-| Registration / password recovery | `lib/features/staging/staging_sign_in.dart` | Sign-in only. Supabase signup/recovery flows are not exposed; staging requires email confirmation. | Low |
 | Profile avatar editing | `lib/features/staging/live_profile.dart`, `_ProfileViewState._save` | `avatarUrl` is displayed nowhere and cannot be edited. The backend accepts a URL; image upload needs an external storage decision. | Low |
+| Backend MFA enforcement | `live_account_security.dart` + backend contract | TOTP enrollment/challenge exists, but FastAPI does not enforce AAL2. Requires backend-team validation (no backend change made here). | High |
+| Account deletion | `live_account_security.dart`, `_deleteUnavailable` | No approved server-side deletion endpoint; the UI explains this and does not fabricate a request. | Backend dependency |
 | Equipment detail refresh | `lib/features/staging/live_equipment.dart` | List/create/replace are implemented; the unused `GET /me/equipment/{id}` detail route is not needed because list rows include the full record. | Low |
 | AI Copilot | `lib/features/ai_copilot/copilot.dart` (demo app) | No live Copilot screen is reachable from `LiveShell`; no backend endpoint exists. | Blocked |
 
@@ -22,6 +23,9 @@ intentionally separated from the completed work.
 - An AI Copilot endpoint. The live client must not fabricate responses.
 - A staging, team-controlled confirmed test account (the disposable account
   used for this pass required mailbox confirmation).
+- AAL2/AMR enforcement on protected FastAPI routes if MFA is to be a complete
+  security boundary.
+- An approved privileged account-deletion workflow/endpoint.
 - Optional: profile image upload/storage, if product wants avatars beyond a URL.
 - Optional: a server-provided wall-clock/offset field could simplify client
   time-zone handling, though the current IANA conversion is correct.

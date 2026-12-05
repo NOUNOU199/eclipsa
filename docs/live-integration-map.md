@@ -20,7 +20,9 @@ UI (ConsumerWidget / ConsumerStatefulWidget)
 ```
 
 - Auth: `SupabaseStagingAuth` implements `AccessTokenSource` (session, renew,
-  discard). The bearer token is injected by `ApiClient`; it is never logged.
+  discard). Registration, confirmation resend, password recovery/reset, account
+  security, MFA TOTP, and global sign-out are exposed through the same provider.
+  The bearer token is injected by `ApiClient`; it is never logged.
 - Config: `StagingConfiguration.fromEnvironment()` reads `--dart-define`.
 - Time: schedules and wall-clock inputs are converted with the plan/trip IANA
   `timeZone` (`lib/features/staging/time_zones.dart`), not the device zone.
@@ -32,7 +34,8 @@ UI (ConsumerWidget / ConsumerStatefulWidget)
 
 | Live screen | Endpoints | Models (DTO) | Status |
 | --- | --- | --- | --- |
-| Sign in | `GET /health`, Supabase password sign-in | — | Implemented |
+| Sign in / register | `GET /health`, Supabase sign-in/sign-up/resend/recovery | — | Implemented; confirmation + recovery deep links |
+| Account security | Supabase session, update user, MFA, sign-out scopes | — | Implemented |
 | Home dashboard | `GET /me/dashboard` | `Dashboard`, `PlanSummary`, `Trip`, `ActivityPage` | Implemented |
 | Notifications | `GET /me/notifications`, `PUT /me/notifications/{id}/read`, `POST /me/notifications/read-all` | `Inbox`, `Notice` | Implemented; first page only |
 | Explore · targets | `GET /targets?q=&limit=&offset=`, `GET /targets/{id}` | `Target` | Implemented; search, no infinite scroll |
@@ -81,9 +84,11 @@ UI (ConsumerWidget / ConsumerStatefulWidget)
 ## Validation status
 
 - `flutter analyze`: clean.
-- `flutter test`: 37 passing; 2 optional staging-contract tests skipped unless
+- `flutter test`: 47 passing; 2 optional staging-contract tests skipped unless
   a token and observer ID are supplied.
 - `flutter build ios --simulator --debug`: passed with staging defines.
+- `flutter build apk --debug`: passed with staging defines and JDK 17.
 - Opt-in staging contract test: authenticated reads passed; the write journey
   created a plan, applied a versioned PATCH, obtained a recommendation, started
   a trip, replayed the same event UUID twice, and read live + summary.
+- Auth report: `docs/integration-reports/10-authentication.md`.
