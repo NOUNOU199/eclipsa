@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": "balanced-0.1",
+      "title": "Version",
+      "type": "string"
+    },
+    "quality_weight": {
+      "default": 0.6,
+      "minimum": 0,
+      "title": "Quality Weight",
+      "type": "number"
+    },
+    "travel_weight": {
+      "default": 0.25,
+      "minimum": 0,
+      "title": "Travel Weight",
+      "type": "number"
+    },
+    "evidence_weight": {
+      "default": 0.15,
+      "minimum": 0,
+      "title": "Evidence Weight",
+      "type": "number"
+    }
+  },
+  "title": "RankingPolicy",
+  "type": "object"
+}

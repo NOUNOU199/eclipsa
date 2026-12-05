@@ -1,0 +1,161 @@
+{
+  "$defs": {
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "HorizonPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "elevation_deg": {
+          "maximum": 90,
+          "minimum": -5,
+          "title": "Elevation Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "azimuth_deg",
+        "elevation_deg"
+      ],
+      "title": "HorizonPoint",
+      "type": "object"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "points": {
+      "items": {
+        "$ref": "#/$defs/HorizonPoint"
+      },
+      "title": "Points",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/EvidenceProvenance"
+    },
+    "confidence": {
+      "default": "UNKNOWN",
+      "enum": [
+        "VERIFIED",
+        "REPORTED",
+        "UNKNOWN"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance"
+  ],
+  "title": "HorizonProfile",
+  "type": "object"
+}

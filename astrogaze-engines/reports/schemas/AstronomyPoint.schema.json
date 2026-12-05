@@ -1,0 +1,109 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "time_utc": {
+      "format": "date-time",
+      "title": "Time Utc",
+      "type": "string"
+    },
+    "local_time": {
+      "title": "Local Time",
+      "type": "string"
+    },
+    "ra_deg": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Ra Deg",
+      "type": "number"
+    },
+    "dec_deg": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Dec Deg",
+      "type": "number"
+    },
+    "altitude_deg": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Altitude Deg",
+      "type": "number"
+    },
+    "azimuth_deg": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Azimuth Deg",
+      "type": "number"
+    },
+    "hour_angle_deg": {
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Hour Angle Deg",
+      "type": "number"
+    },
+    "sun_altitude_deg": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Sun Altitude Deg",
+      "type": "number"
+    },
+    "moon_altitude_deg": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Moon Altitude Deg",
+      "type": "number"
+    },
+    "moon_azimuth_deg": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Moon Azimuth Deg",
+      "type": "number"
+    },
+    "moon_illumination": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Moon Illumination",
+      "type": "number"
+    },
+    "moon_separation_deg": {
+      "maximum": 180,
+      "minimum": 0,
+      "title": "Moon Separation Deg",
+      "type": "number"
+    },
+    "horizon_elevation_deg": {
+      "maximum": 90,
+      "minimum": -5,
+      "title": "Horizon Elevation Deg",
+      "type": "number"
+    },
+    "visible": {
+      "title": "Visible",
+      "type": "boolean"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    }
+  },
+  "required": [
+    "time_utc",
+    "local_time",
+    "ra_deg",
+    "dec_deg",
+    "altitude_deg",
+    "azimuth_deg",
+    "hour_angle_deg",
+    "sun_altitude_deg",
+    "moon_altitude_deg",
+    "moon_azimuth_deg",
+    "moon_illumination",
+    "moon_separation_deg",
+    "horizon_elevation_deg",
+    "visible"
+  ],
+  "title": "AstronomyPoint",
+  "type": "object"
+}

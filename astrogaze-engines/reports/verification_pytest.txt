@@ -1,0 +1,14 @@
+........................................................................ [ 70%]
+..............................                                           [100%]
+============================== warnings summary ===============================
+tests/regression/test_reference.py::test_independent_jpl_reference
+  C:\Users\CBBC\Desktop\eclipsa\astrogaze-engines\.venv\Lib\site-packages\skyfield_data\expirations.py:49: RuntimeWarning: The file finals2000A.all has expired. Please upgrade your version of `skyfield-data` or expect computation errors
+    warnings.warn(message, RuntimeWarning)
+
+tests/regression/test_reference.py::test_independent_jpl_reference
+  C:\Users\CBBC\Desktop\eclipsa\astrogaze-engines\.venv\Lib\site-packages\skyfield\searchlib.py:224: DeprecationWarning: Setting the dtype on a NumPy array has been deprecated in NumPy 2.5.
+  Instead of changing the dtype on an array x, create a new array with x.view(new_dtype)
+    y.dtype = int8
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+102 passed, 2 warnings in 116.00s (0:01:55)

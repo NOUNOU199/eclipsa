@@ -1,0 +1,242 @@
+{
+  "pytest": {
+    "tests": 102,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 116.004
+  },
+  "notebook": {
+    "status": "IMPLEMENTED_AND_TESTED",
+    "execution_method": "Jupyter in-process kernel",
+    "error": null,
+    "code_cells": 7,
+    "execution_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "output_counts": [
+      1,
+      1,
+      2,
+      2,
+      1,
+      2,
+      1
+    ],
+    "duration_seconds": 57.19052519998513
+  },
+  "reference": {
+    "reference": "Skyfield + JPL DE421 packaged by skyfield-data; no network",
+    "frames": "Same geodetic WGS84 site, UTC instant converted internally to TT/UT1; topocentric apparent vacuum AltAz; no refraction or solar/lunar radius",
+    "maximum_angular_error_arcsec": 10.659994378080023,
+    "acceptance_tolerance_arcsec": 180,
+    "rise_set_error_seconds": [
+      0.028614,
+      0.007992
+    ],
+    "rise_set_tolerance_seconds": 60,
+    "maximum_moon_illumination_fraction_error": 6.407635789495991e-05,
+    "limitations": [
+      "Limited reference dates and coordinates; does not establish universal scientific accuracy",
+      "Astropy builtin planetary theory differs from JPL numerical ephemerides; bundled Earth orientation/time tables may differ",
+      "No refraction, skyline, weather forecast or event-contact accuracy claim"
+    ]
+  },
+  "demo_selected_site": "nearer_open",
+  "demo_slots": [
+    {
+      "site_id": "nearer_open",
+      "target_id": "M57",
+      "start_utc": "2025-09-20T20:42:53.333333Z",
+      "end_utc": "2025-09-20T21:02:53.333333Z",
+      "duration_minutes": 20.0,
+      "on_target_minutes": 20.0,
+      "observing_segments": [
+        {
+          "start_utc": "2025-09-20T20:42:53.333333Z",
+          "end_utc": "2025-09-20T21:02:53.333333Z"
+        }
+      ],
+      "altitude_deg": 65.00398931283145,
+      "azimuth_deg": 270.62144437511637,
+      "transition_start_utc": "2025-09-20T20:41:23.333333Z",
+      "transition_minutes": 1.5,
+      "quality": 0.6345110361914611,
+      "components": {
+        "geometry_including_single_moon_factor": 0.8905077224517937,
+        "baseline_darkness": 0.3499999999999999,
+        "atmosphere": 0.43666666666666665,
+        "equipment": 1.0
+      },
+      "instructions": [
+        "Point azimuth 270.6\u00c2\u00b0, altitude 65.0\u00c2\u00b0",
+        "Reserve 1.50 min for pointing and settling"
+      ],
+      "meridian_flip_utc": null,
+      "status": "EXPECTED",
+      "quality_flags": []
+    },
+    {
+      "site_id": "nearer_open",
+      "target_id": "M31",
+      "start_utc": "2025-09-20T21:03:45.696004Z",
+      "end_utc": "2025-09-20T21:18:45.696004Z",
+      "duration_minutes": 15.0,
+      "on_target_minutes": 15.0,
+      "observing_segments": [
+        {
+          "start_utc": "2025-09-20T21:03:45.696004Z",
+          "end_utc": "2025-09-20T21:18:45.696004Z"
+        }
+      ],
+      "altitude_deg": 50.035922147990505,
+      "azimuth_deg": 66.75414677425451,
+      "transition_start_utc": "2025-09-20T21:02:53.333333Z",
+      "transition_minutes": 0.8727111867277522,
+      "quality": 0.5964262226567696,
+      "components": {
+        "geometry_including_single_moon_factor": 0.7816939694955322,
+        "baseline_darkness": 0.3499999999999999,
+        "atmosphere": 0.43666666666666665,
+        "equipment": 1.0
+      },
+      "instructions": [
+        "Point azimuth 66.8\u00c2\u00b0, altitude 50.0\u00c2\u00b0",
+        "Reserve 0.87 min for pointing and settling"
+      ],
+      "meridian_flip_utc": null,
+      "status": "EXPECTED",
+      "quality_flags": []
+    }
+  ],
+  "demo_return_home_utc": "2025-09-20T21:57:09.029337+00:00",
+  "no_feasible_demo_selected": null,
+  "preservation": {
+    "recorded_files": 119,
+    "changed_or_deleted": [],
+    "new_files_in_model_projects": [],
+    "verified_unchanged": true,
+    "scope": "Model 1, Model 1 backup, Model 2, datasets, models, reports, notebooks, pre-existing caches, and three original TIFFs",
+    "unreadable_preexisting_paths": [
+      "model1/ml-models/tests/tmpf9dzx96a",
+      "model1/ml-models/tests/tmpk2tle382",
+      "model1/ml-models/tests/tmpvwfgf672",
+      "model1/ml-models/tests/tmpx12kp8js"
+    ]
+  },
+  "git": {
+    "git_status_exit_code": 0,
+    "git_diff_cached_exit_code": 0,
+    "staged_files": [],
+    "suspicious_staged_files": [],
+    "no_staging_operations_performed": true,
+    "large_satellite_files_staged": false,
+    "note": "Pre-existing inaccessible Model 1 test temporary directories can emit read-only status warnings. Virtual environment/runtime caches are ignored."
+  },
+  "execution_records": [
+    {
+      "label": "pytest",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=reports/pytest_results.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 118.24558659998002,
+      "output_log": "reports/verification_pytest.txt"
+    },
+    {
+      "label": "demo",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "astrogaze_engines",
+        "demo"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 21.25360720002209,
+      "output_log": "reports/verification_demo.txt"
+    },
+    {
+      "label": "geography",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "astrogaze_engines",
+        "geography"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 2.6488922999997158,
+      "output_log": "reports/verification_geography.txt"
+    },
+    {
+      "label": "astronomy",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "astrogaze_engines",
+        "astronomy",
+        "--site",
+        "nearer_open"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 4.872841699980199,
+      "output_log": "reports/verification_astronomy.txt"
+    },
+    {
+      "label": "planning",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "astrogaze_engines",
+        "planning",
+        "--site",
+        "nearer_open"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 12.780824799992843,
+      "output_log": "reports/verification_planning.txt"
+    },
+    {
+      "label": "selection",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "astrogaze_engines",
+        "selection"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 19.554861399985384,
+      "output_log": "reports/verification_selection.txt"
+    },
+    {
+      "label": "notebook",
+      "command": [
+        "C:\\Users\\CBBC\\Desktop\\eclipsa\\astrogaze-engines\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "astrogaze_engines",
+        "notebook"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 60.66652499997872,
+      "output_log": "reports/verification_notebook.txt"
+    }
+  ]
+}

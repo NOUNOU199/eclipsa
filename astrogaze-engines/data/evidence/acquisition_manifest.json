@@ -1,0 +1,18 @@
+[
+  {
+    "url": "https://www.joradp.dz/FTP/JO-FRANCAIS/2026/F2026025.pdf",
+    "path": "data/evidence/official_law_26_06.pdf",
+    "retrieved_at_utc": "2026-12-05T00:38:49.907848+00:00",
+    "sha256": "f6d7f5261e997e490d54a1a061648a5635d3263e1f19aed50e5cd1e5ad01e46f",
+    "bytes": 260776,
+    "status": "DOWNLOADED"
+  },
+  {
+    "url": "https://www.joradp.dz/FTP/JO-FRANCAIS/2026/F2026040.pdf",
+    "path": "data/evidence/official_decree_26_206.pdf",
+    "retrieved_at_utc": "2026-12-05T00:38:49.907848+00:00",
+    "sha256": "7cc0cf26f944d20138b24f7894332f2cc4c5cba260dc2303d4ba75d8c8b8f9b0",
+    "bytes": 195904,
+    "status": "DOWNLOADED"
+  }
+]

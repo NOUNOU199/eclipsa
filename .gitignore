@@ -1,29 +1,62 @@
-# Python environment
-/.venv/
 
-# Large VIIRS satellite files
-/model1/*.tif
-/model1/*.tiff
-/model1/*.tgz
+# ==================================
+# PYTHON ENVIRONMENTS
+# ==================================
+.venv/
+**/.venv/
+venv/
+env/
 
-# Python cache
+# ==================================
+# PYTHON CACHE
+# ==================================
+__pycache__/
 **/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+pytest-cache-files-*/
+**/pytest-cache-files-*/
+.cache/
+**/.cache/
+.ipynb_checkpoints/
 **/.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
 
-# Secrets
+# ==================================
+# ENVIRONMENT VARIABLES / SECRETS
+# ==================================
 .env
 .env.*
 !.env.example
 
-# VIIRS satellite files
-/*.tif
-/*.tiff
-/*.tgz
+# ==================================
+# LARGE SATELLITE IMAGERY
+# ==================================
+*.tif
+*.tiff
+*.tgz
+*.ovr
+*.tfw
 
-# Model 1 satellite data
-/model1/ml-models/data/raw/viirs/
+# ==================================
+# TEMPORARY FILES
+# ==================================
+*.tmp
+*.temp
+*.log
+*.swp
 
-# All large raster archives
-**/*.tif
-**/*.tiff
-**/*.tgz
+# ==================================
+# PYTHON BUILD FILES
+# ==================================
+build/
+dist/
+*.egg-info/
+
+# ==================================
+# OPERATING SYSTEM
+# ==================================
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,150 @@
+{
+  "$defs": {
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "site_id": {
+      "title": "Site Id",
+      "type": "string"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    },
+    "start_utc": {
+      "format": "date-time",
+      "title": "Start Utc",
+      "type": "string"
+    },
+    "end_utc": {
+      "format": "date-time",
+      "title": "End Utc",
+      "type": "string"
+    },
+    "duration_minutes": {
+      "exclusiveMinimum": 0,
+      "title": "Duration Minutes",
+      "type": "number"
+    },
+    "on_target_minutes": {
+      "exclusiveMinimum": 0,
+      "title": "On Target Minutes",
+      "type": "number"
+    },
+    "observing_segments": {
+      "items": {
+        "$ref": "#/$defs/TimeWindow"
+      },
+      "title": "Observing Segments",
+      "type": "array"
+    },
+    "altitude_deg": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Altitude Deg",
+      "type": "number"
+    },
+    "azimuth_deg": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Azimuth Deg",
+      "type": "number"
+    },
+    "transition_start_utc": {
+      "format": "date-time",
+      "title": "Transition Start Utc",
+      "type": "string"
+    },
+    "transition_minutes": {
+      "minimum": 0,
+      "title": "Transition Minutes",
+      "type": "number"
+    },
+    "quality": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Quality",
+      "type": "number"
+    },
+    "components": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Components",
+      "type": "object"
+    },
+    "instructions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Instructions",
+      "type": "array"
+    },
+    "meridian_flip_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Meridian Flip Utc"
+    },
+    "status": {
+      "default": "EXPECTED",
+      "enum": [
+        "EXPECTED",
+        "COMPLETED",
+        "IN_PROGRESS"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "quality_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Flags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "site_id",
+    "target_id",
+    "start_utc",
+    "end_utc",
+    "duration_minutes",
+    "on_target_minutes",
+    "altitude_deg",
+    "azimuth_deg",
+    "transition_start_utc",
+    "transition_minutes",
+    "quality"
+  ],
+  "title": "ObservationSlot",
+  "type": "object"
+}

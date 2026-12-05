@@ -1,0 +1,601 @@
+{
+  "$defs": {
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "HorizonPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "elevation_deg": {
+          "maximum": 90,
+          "minimum": -5,
+          "title": "Elevation Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "azimuth_deg",
+        "elevation_deg"
+      ],
+      "title": "HorizonPoint",
+      "type": "object"
+    },
+    "HorizonProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/HorizonPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "confidence": {
+          "default": "UNKNOWN",
+          "enum": [
+            "VERIFIED",
+            "REPORTED",
+            "UNKNOWN"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance"
+      ],
+      "title": "HorizonProfile",
+      "type": "object"
+    },
+    "Origin": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "elevation_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation M"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "observing_possible": {
+          "default": true,
+          "title": "Observing Possible",
+          "type": "boolean"
+        },
+        "observing_access": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Observing Access",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "title": "Origin",
+      "type": "object"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    },
+    "RouteEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "ROUTE_UNAVAILABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "outbound_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outbound Distance Km"
+        },
+        "outbound_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outbound Minutes"
+        },
+        "return_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Distance Km"
+        },
+        "return_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Minutes"
+        },
+        "walking_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Walking Distance M"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "status",
+        "provenance"
+      ],
+      "title": "RouteEstimate",
+      "type": "object"
+    },
+    "SiteCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "elevation_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation M"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "observing_possible": {
+          "default": true,
+          "title": "Observing Possible",
+          "type": "boolean"
+        },
+        "observing_access": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Observing Access",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "access_status": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Access Status",
+          "type": "string"
+        },
+        "access_point": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Origin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "walk_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Walk Distance M"
+        },
+        "opening_windows": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/TimeWindow"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opening Windows"
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HorizonProfile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "slope_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slope Deg"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "terrain_provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "route": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality_flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "id",
+        "name",
+        "provenance"
+      ],
+      "title": "SiteCandidate",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "site": {
+      "$ref": "#/$defs/SiteCandidate"
+    },
+    "feasible": {
+      "title": "Feasible",
+      "type": "boolean"
+    },
+    "hard_failures": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Hard Failures",
+      "type": "array"
+    },
+    "available_windows": {
+      "items": {
+        "$ref": "#/$defs/TimeWindow"
+      },
+      "title": "Available Windows",
+      "type": "array"
+    },
+    "departure_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Departure Utc"
+    },
+    "arrival_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Arrival Utc"
+    },
+    "ready_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ready Utc"
+    },
+    "latest_finish_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Finish Utc"
+    },
+    "return_duration_minutes": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return Duration Minutes"
+    },
+    "provisional": {
+      "default": false,
+      "title": "Provisional",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "site",
+    "feasible"
+  ],
+  "title": "GeographicSite",
+  "type": "object"
+}

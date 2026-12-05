@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "ConditionRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "risk": {
+          "enum": [
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "UNKNOWN"
+          ],
+          "title": "Risk",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk",
+        "explanation"
+      ],
+      "title": "ConditionRisk",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "cloud_cover": {
+      "$ref": "#/$defs/ConditionRisk"
+    },
+    "precipitation": {
+      "$ref": "#/$defs/ConditionRisk"
+    },
+    "temperature": {
+      "$ref": "#/$defs/ConditionRisk"
+    },
+    "humidity": {
+      "$ref": "#/$defs/ConditionRisk"
+    },
+    "dew": {
+      "$ref": "#/$defs/ConditionRisk"
+    },
+    "wind": {
+      "$ref": "#/$defs/ConditionRisk"
+    }
+  },
+  "required": [
+    "cloud_cover",
+    "precipitation",
+    "temperature",
+    "humidity",
+    "dew",
+    "wind"
+  ],
+  "title": "ConditionRisks",
+  "type": "object"
+}

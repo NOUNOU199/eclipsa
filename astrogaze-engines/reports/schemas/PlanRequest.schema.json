@@ -1,0 +1,1283 @@
+{
+  "$defs": {
+    "ConditionsPolicy": {
+      "additionalProperties": false,
+      "description": "Additional engine policy, separate from the unmodified Model 2 risk rules.",
+      "properties": {
+        "version": {
+          "default": "conditions-policy-0.1",
+          "title": "Version",
+          "type": "string"
+        },
+        "wind_gust_high_mps": {
+          "default": 8.333333333333334,
+          "exclusiveMinimum": 0,
+          "title": "Wind Gust High Mps",
+          "type": "number"
+        }
+      },
+      "title": "ConditionsPolicy",
+      "type": "object"
+    },
+    "EphemerisSample": {
+      "additionalProperties": false,
+      "properties": {
+        "time_utc": {
+          "format": "date-time",
+          "title": "Time Utc",
+          "type": "string"
+        },
+        "ra_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Ra Deg",
+          "type": "number"
+        },
+        "dec_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Dec Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time_utc",
+        "ra_deg",
+        "dec_deg"
+      ],
+      "title": "EphemerisSample",
+      "type": "object"
+    },
+    "EquipmentProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "instrument_type": {
+          "enum": [
+            "none",
+            "binoculars",
+            "telescope",
+            "camera"
+          ],
+          "title": "Instrument Type",
+          "type": "string"
+        },
+        "aperture_mm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aperture Mm"
+        },
+        "focal_length_mm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focal Length Mm"
+        },
+        "mount_type": {
+          "default": "unknown",
+          "enum": [
+            "none",
+            "altaz",
+            "equatorial",
+            "unknown"
+          ],
+          "title": "Mount Type",
+          "type": "string"
+        },
+        "tracking": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tracking"
+        },
+        "slew_speed_deg_s": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slew Speed Deg S"
+        },
+        "settling_seconds": {
+          "default": 30,
+          "minimum": 0,
+          "title": "Settling Seconds",
+          "type": "number"
+        },
+        "meridian_flip_required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Meridian Flip Required"
+        },
+        "meridian_flip_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Meridian Flip Minutes",
+          "type": "number"
+        },
+        "exposure_seconds": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exposure Seconds"
+        },
+        "filter_configuration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filter Configuration"
+        },
+        "dew_protection": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dew Protection"
+        },
+        "setup_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Setup Minutes",
+          "type": "number"
+        },
+        "packing_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Packing Minutes",
+          "type": "number"
+        },
+        "max_wind_speed_mps": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Wind Speed Mps"
+        },
+        "max_gust_mps": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Gust Mps"
+        },
+        "solar_protection_certified": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solar Protection Certified"
+        },
+        "solar_protection_instrument_compatible": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Solar Protection Instrument Compatible"
+        }
+      },
+      "required": [
+        "instrument_type"
+      ],
+      "title": "EquipmentProfile",
+      "type": "object"
+    },
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "HorizonPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "elevation_deg": {
+          "maximum": 90,
+          "minimum": -5,
+          "title": "Elevation Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "azimuth_deg",
+        "elevation_deg"
+      ],
+      "title": "HorizonPoint",
+      "type": "object"
+    },
+    "HorizonProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/HorizonPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "confidence": {
+          "default": "UNKNOWN",
+          "enum": [
+            "VERIFIED",
+            "REPORTED",
+            "UNKNOWN"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance"
+      ],
+      "title": "HorizonProfile",
+      "type": "object"
+    },
+    "ObserverProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "custom",
+          "title": "Name",
+          "type": "string"
+        },
+        "technique": {
+          "$ref": "#/$defs/ObservingTechnique"
+        },
+        "dark_adaptation_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Dark Adaptation Minutes",
+          "type": "number"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "technique"
+      ],
+      "title": "ObserverProfile",
+      "type": "object"
+    },
+    "ObservingTechnique": {
+      "enum": [
+        "naked_eye",
+        "binocular",
+        "visual_telescope",
+        "astrophotography"
+      ],
+      "title": "ObservingTechnique",
+      "type": "string"
+    },
+    "Origin": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "elevation_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation M"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "observing_possible": {
+          "default": true,
+          "title": "Observing Possible",
+          "type": "boolean"
+        },
+        "observing_access": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Observing Access",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "title": "Origin",
+      "type": "object"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    },
+    "RankingPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "default": "balanced-0.1",
+          "title": "Version",
+          "type": "string"
+        },
+        "quality_weight": {
+          "default": 0.6,
+          "minimum": 0,
+          "title": "Quality Weight",
+          "type": "number"
+        },
+        "travel_weight": {
+          "default": 0.25,
+          "minimum": 0,
+          "title": "Travel Weight",
+          "type": "number"
+        },
+        "evidence_weight": {
+          "default": 0.15,
+          "minimum": 0,
+          "title": "Evidence Weight",
+          "type": "number"
+        }
+      },
+      "title": "RankingPolicy",
+      "type": "object"
+    },
+    "RouteEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "ROUTE_UNAVAILABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "outbound_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outbound Distance Km"
+        },
+        "outbound_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outbound Minutes"
+        },
+        "return_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Distance Km"
+        },
+        "return_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Minutes"
+        },
+        "walking_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Walking Distance M"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "status",
+        "provenance"
+      ],
+      "title": "RouteEstimate",
+      "type": "object"
+    },
+    "SiteCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "elevation_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation M"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "observing_possible": {
+          "default": true,
+          "title": "Observing Possible",
+          "type": "boolean"
+        },
+        "observing_access": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Observing Access",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "access_status": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Access Status",
+          "type": "string"
+        },
+        "access_point": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Origin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "walk_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Walk Distance M"
+        },
+        "opening_windows": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/TimeWindow"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opening Windows"
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HorizonProfile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "slope_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slope Deg"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "terrain_provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "route": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality_flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "id",
+        "name",
+        "provenance"
+      ],
+      "title": "SiteCandidate",
+      "type": "object"
+    },
+    "TargetCategory": {
+      "enum": [
+        "sun",
+        "moon",
+        "planet",
+        "minor_planet",
+        "comet",
+        "star",
+        "double_star",
+        "variable_star",
+        "open_cluster",
+        "globular_cluster",
+        "nebula",
+        "galaxy",
+        "solar_eclipse",
+        "lunar_eclipse",
+        "occultation",
+        "transit",
+        "meteor_shower",
+        "event"
+      ],
+      "title": "TargetCategory",
+      "type": "string"
+    },
+    "TargetDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/TargetCategory"
+        },
+        "ra_deg": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ra Deg"
+        },
+        "dec_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dec Deg"
+        },
+        "body_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body Name"
+        },
+        "ephemeris": {
+          "items": {
+            "$ref": "#/$defs/EphemerisSample"
+          },
+          "title": "Ephemeris",
+          "type": "array"
+        },
+        "ephemeris_site_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ephemeris Site Id"
+        },
+        "event_windows": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Event Windows",
+          "type": "array"
+        },
+        "event_site_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Site Ids",
+          "type": "array"
+        },
+        "solar_hazard": {
+          "default": false,
+          "title": "Solar Hazard",
+          "type": "boolean"
+        },
+        "min_altitude_deg": {
+          "default": 15,
+          "maximum": 90,
+          "minimum": 0,
+          "title": "Min Altitude Deg",
+          "type": "number"
+        },
+        "max_sun_altitude_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Sun Altitude Deg"
+        },
+        "min_moon_separation_deg": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Moon Separation Deg"
+        },
+        "min_sqm_mag_arcsec2": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Sqm Mag Arcsec2"
+        },
+        "min_aperture_mm": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Min Aperture Mm",
+          "type": "number"
+        },
+        "allowed_techniques": {
+          "items": {
+            "$ref": "#/$defs/ObservingTechnique"
+          },
+          "title": "Allowed Techniques",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "provenance"
+      ],
+      "title": "TargetDefinition",
+      "type": "object"
+    },
+    "TargetRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/TargetDefinition"
+        },
+        "duration_minutes": {
+          "exclusiveMinimum": 0,
+          "title": "Duration Minutes",
+          "type": "number"
+        },
+        "priority": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "title": "Priority",
+          "type": "number"
+        },
+        "must_see": {
+          "default": false,
+          "title": "Must See",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target",
+        "duration_minutes"
+      ],
+      "title": "TargetRequest",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    },
+    "TravelConstraints": {
+      "additionalProperties": false,
+      "description": "Drive limits apply per leg; total trip includes both legs and observation.",
+      "properties": {
+        "max_drive_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Drive Minutes"
+        },
+        "max_drive_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Drive Distance Km"
+        },
+        "max_walk_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Walk Distance M"
+        },
+        "max_total_trip_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Total Trip Minutes"
+        },
+        "earliest_departure_utc": {
+          "format": "date-time",
+          "title": "Earliest Departure Utc",
+          "type": "string"
+        },
+        "latest_observation_finish_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest Observation Finish Utc"
+        },
+        "return_by_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return By Utc"
+        },
+        "travel_mode": {
+          "default": "driving-car",
+          "enum": [
+            "driving-car",
+            "cycling-regular",
+            "foot-walking"
+          ],
+          "title": "Travel Mode",
+          "type": "string"
+        },
+        "travel_buffer_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Travel Buffer Minutes",
+          "type": "number"
+        },
+        "walking_speed_mps": {
+          "default": 1.2,
+          "exclusiveMinimum": 0,
+          "title": "Walking Speed Mps",
+          "type": "number"
+        },
+        "setup_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Setup Minutes",
+          "type": "number"
+        },
+        "packing_minutes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Packing Minutes",
+          "type": "number"
+        }
+      },
+      "required": [
+        "earliest_departure_utc"
+      ],
+      "title": "TravelConstraints",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "created_at_utc": {
+      "format": "date-time",
+      "title": "Created At Utc",
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/Origin"
+    },
+    "available_windows": {
+      "items": {
+        "$ref": "#/$defs/TimeWindow"
+      },
+      "minItems": 1,
+      "title": "Available Windows",
+      "type": "array"
+    },
+    "travel": {
+      "$ref": "#/$defs/TravelConstraints"
+    },
+    "targets": {
+      "items": {
+        "$ref": "#/$defs/TargetRequest"
+      },
+      "minItems": 1,
+      "title": "Targets",
+      "type": "array"
+    },
+    "observer": {
+      "$ref": "#/$defs/ObserverProfile"
+    },
+    "equipment": {
+      "$ref": "#/$defs/EquipmentProfile"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/SiteCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "include_origin": {
+      "default": true,
+      "title": "Include Origin",
+      "type": "boolean"
+    },
+    "fixed_site_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fixed Site Id"
+    },
+    "must_see_policy": {
+      "default": "REQUIRE_ALL",
+      "enum": [
+        "REQUIRE_ALL",
+        "BEST_EFFORT"
+      ],
+      "title": "Must See Policy",
+      "type": "string"
+    },
+    "step_minutes": {
+      "default": 5,
+      "exclusiveMinimum": 0,
+      "title": "Step Minutes",
+      "type": "number"
+    },
+    "boundary_check_seconds": {
+      "default": 30,
+      "exclusiveMinimum": 0,
+      "title": "Boundary Check Seconds",
+      "type": "number"
+    },
+    "policy": {
+      "$ref": "#/$defs/RankingPolicy"
+    },
+    "conditions_policy": {
+      "$ref": "#/$defs/ConditionsPolicy"
+    },
+    "synthetic_demo": {
+      "default": false,
+      "title": "Synthetic Demo",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "request_id",
+    "created_at_utc",
+    "origin",
+    "available_windows",
+    "travel",
+    "targets",
+    "observer",
+    "equipment"
+  ],
+  "title": "PlanRequest",
+  "type": "object"
+}

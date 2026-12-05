@@ -1,0 +1,128 @@
+{
+  "additionalProperties": false,
+  "description": "Drive limits apply per leg; total trip includes both legs and observation.",
+  "properties": {
+    "max_drive_minutes": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Drive Minutes"
+    },
+    "max_drive_distance_km": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Drive Distance Km"
+    },
+    "max_walk_distance_m": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Walk Distance M"
+    },
+    "max_total_trip_minutes": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Total Trip Minutes"
+    },
+    "earliest_departure_utc": {
+      "format": "date-time",
+      "title": "Earliest Departure Utc",
+      "type": "string"
+    },
+    "latest_observation_finish_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Observation Finish Utc"
+    },
+    "return_by_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return By Utc"
+    },
+    "travel_mode": {
+      "default": "driving-car",
+      "enum": [
+        "driving-car",
+        "cycling-regular",
+        "foot-walking"
+      ],
+      "title": "Travel Mode",
+      "type": "string"
+    },
+    "travel_buffer_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Travel Buffer Minutes",
+      "type": "number"
+    },
+    "walking_speed_mps": {
+      "default": 1.2,
+      "exclusiveMinimum": 0,
+      "title": "Walking Speed Mps",
+      "type": "number"
+    },
+    "setup_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Setup Minutes",
+      "type": "number"
+    },
+    "packing_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Packing Minutes",
+      "type": "number"
+    }
+  },
+  "required": [
+    "earliest_departure_utc"
+  ],
+  "title": "TravelConstraints",
+  "type": "object"
+}

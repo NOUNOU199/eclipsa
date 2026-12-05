@@ -1,0 +1,1 @@
+SYNTHETIC DEMO DATA: winner=nearer_open; blocked-case winner=None

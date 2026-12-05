@@ -1,0 +1,348 @@
+{
+  "$defs": {
+    "AstronomyPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "time_utc": {
+          "format": "date-time",
+          "title": "Time Utc",
+          "type": "string"
+        },
+        "local_time": {
+          "title": "Local Time",
+          "type": "string"
+        },
+        "ra_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Ra Deg",
+          "type": "number"
+        },
+        "dec_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Dec Deg",
+          "type": "number"
+        },
+        "altitude_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Altitude Deg",
+          "type": "number"
+        },
+        "azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "hour_angle_deg": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Hour Angle Deg",
+          "type": "number"
+        },
+        "sun_altitude_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Sun Altitude Deg",
+          "type": "number"
+        },
+        "moon_altitude_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Moon Altitude Deg",
+          "type": "number"
+        },
+        "moon_azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Moon Azimuth Deg",
+          "type": "number"
+        },
+        "moon_illumination": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Moon Illumination",
+          "type": "number"
+        },
+        "moon_separation_deg": {
+          "maximum": 180,
+          "minimum": 0,
+          "title": "Moon Separation Deg",
+          "type": "number"
+        },
+        "horizon_elevation_deg": {
+          "maximum": 90,
+          "minimum": -5,
+          "title": "Horizon Elevation Deg",
+          "type": "number"
+        },
+        "visible": {
+          "title": "Visible",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "time_utc",
+        "local_time",
+        "ra_deg",
+        "dec_deg",
+        "altitude_deg",
+        "azimuth_deg",
+        "hour_angle_deg",
+        "sun_altitude_deg",
+        "moon_altitude_deg",
+        "moon_azimuth_deg",
+        "moon_illumination",
+        "moon_separation_deg",
+        "horizon_elevation_deg",
+        "visible"
+      ],
+      "title": "AstronomyPoint",
+      "type": "object"
+    },
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "site_id": {
+      "title": "Site Id",
+      "type": "string"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    },
+    "interval": {
+      "$ref": "#/$defs/TimeWindow"
+    },
+    "capability": {
+      "enum": [
+        "AVAILABLE",
+        "BLOCKED_BY_PROVIDER",
+        "BLOCKED_BY_DATA",
+        "SOLAR_BLOCKED"
+      ],
+      "title": "Capability",
+      "type": "string"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/AstronomyPoint"
+      },
+      "title": "Points",
+      "type": "array"
+    },
+    "rise_utc": {
+      "items": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "title": "Rise Utc",
+      "type": "array"
+    },
+    "set_utc": {
+      "items": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "title": "Set Utc",
+      "type": "array"
+    },
+    "transit_utc": {
+      "items": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "title": "Transit Utc",
+      "type": "array"
+    },
+    "visibility_windows": {
+      "items": {
+        "$ref": "#/$defs/TimeWindow"
+      },
+      "title": "Visibility Windows",
+      "type": "array"
+    },
+    "twilight": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/TimeWindow"
+        },
+        "type": "array"
+      },
+      "title": "Twilight",
+      "type": "object"
+    },
+    "horizon_assessment": {
+      "title": "Horizon Assessment",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/EvidenceProvenance"
+    },
+    "input_provenance": {
+      "items": {
+        "$ref": "#/$defs/EvidenceProvenance"
+      },
+      "title": "Input Provenance",
+      "type": "array"
+    },
+    "quality_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quality Flags",
+      "type": "array"
+    },
+    "algorithm_version": {
+      "default": "astronomy-0.1",
+      "title": "Algorithm Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "site_id",
+    "target_id",
+    "interval",
+    "capability",
+    "horizon_assessment",
+    "provenance"
+  ],
+  "title": "AstronomyResult",
+  "type": "object"
+}

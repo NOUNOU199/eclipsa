@@ -1,0 +1,205 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "instrument_type": {
+      "enum": [
+        "none",
+        "binoculars",
+        "telescope",
+        "camera"
+      ],
+      "title": "Instrument Type",
+      "type": "string"
+    },
+    "aperture_mm": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aperture Mm"
+    },
+    "focal_length_mm": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Focal Length Mm"
+    },
+    "mount_type": {
+      "default": "unknown",
+      "enum": [
+        "none",
+        "altaz",
+        "equatorial",
+        "unknown"
+      ],
+      "title": "Mount Type",
+      "type": "string"
+    },
+    "tracking": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tracking"
+    },
+    "slew_speed_deg_s": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Slew Speed Deg S"
+    },
+    "settling_seconds": {
+      "default": 30,
+      "minimum": 0,
+      "title": "Settling Seconds",
+      "type": "number"
+    },
+    "meridian_flip_required": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Meridian Flip Required"
+    },
+    "meridian_flip_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Meridian Flip Minutes",
+      "type": "number"
+    },
+    "exposure_seconds": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Exposure Seconds"
+    },
+    "filter_configuration": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Filter Configuration"
+    },
+    "dew_protection": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dew Protection"
+    },
+    "setup_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Setup Minutes",
+      "type": "number"
+    },
+    "packing_minutes": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Packing Minutes",
+      "type": "number"
+    },
+    "max_wind_speed_mps": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Wind Speed Mps"
+    },
+    "max_gust_mps": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Gust Mps"
+    },
+    "solar_protection_certified": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Solar Protection Certified"
+    },
+    "solar_protection_instrument_compatible": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Solar Protection Instrument Compatible"
+    }
+  },
+  "required": [
+    "instrument_type"
+  ],
+  "title": "EquipmentProfile",
+  "type": "object"
+}

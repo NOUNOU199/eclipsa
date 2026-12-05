@@ -1,0 +1,390 @@
+{
+  "$defs": {
+    "EphemerisSample": {
+      "additionalProperties": false,
+      "properties": {
+        "time_utc": {
+          "format": "date-time",
+          "title": "Time Utc",
+          "type": "string"
+        },
+        "ra_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Ra Deg",
+          "type": "number"
+        },
+        "dec_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Dec Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time_utc",
+        "ra_deg",
+        "dec_deg"
+      ],
+      "title": "EphemerisSample",
+      "type": "object"
+    },
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "ObservingTechnique": {
+      "enum": [
+        "naked_eye",
+        "binocular",
+        "visual_telescope",
+        "astrophotography"
+      ],
+      "title": "ObservingTechnique",
+      "type": "string"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    },
+    "TargetCategory": {
+      "enum": [
+        "sun",
+        "moon",
+        "planet",
+        "minor_planet",
+        "comet",
+        "star",
+        "double_star",
+        "variable_star",
+        "open_cluster",
+        "globular_cluster",
+        "nebula",
+        "galaxy",
+        "solar_eclipse",
+        "lunar_eclipse",
+        "occultation",
+        "transit",
+        "meteor_shower",
+        "event"
+      ],
+      "title": "TargetCategory",
+      "type": "string"
+    },
+    "TargetDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "category": {
+          "$ref": "#/$defs/TargetCategory"
+        },
+        "ra_deg": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ra Deg"
+        },
+        "dec_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dec Deg"
+        },
+        "body_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body Name"
+        },
+        "ephemeris": {
+          "items": {
+            "$ref": "#/$defs/EphemerisSample"
+          },
+          "title": "Ephemeris",
+          "type": "array"
+        },
+        "ephemeris_site_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ephemeris Site Id"
+        },
+        "event_windows": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Event Windows",
+          "type": "array"
+        },
+        "event_site_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Site Ids",
+          "type": "array"
+        },
+        "solar_hazard": {
+          "default": false,
+          "title": "Solar Hazard",
+          "type": "boolean"
+        },
+        "min_altitude_deg": {
+          "default": 15,
+          "maximum": 90,
+          "minimum": 0,
+          "title": "Min Altitude Deg",
+          "type": "number"
+        },
+        "max_sun_altitude_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Sun Altitude Deg"
+        },
+        "min_moon_separation_deg": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Moon Separation Deg"
+        },
+        "min_sqm_mag_arcsec2": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Sqm Mag Arcsec2"
+        },
+        "min_aperture_mm": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Min Aperture Mm",
+          "type": "number"
+        },
+        "allowed_techniques": {
+          "items": {
+            "$ref": "#/$defs/ObservingTechnique"
+          },
+          "title": "Allowed Techniques",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "provenance"
+      ],
+      "title": "TargetDefinition",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "target": {
+      "$ref": "#/$defs/TargetDefinition"
+    },
+    "duration_minutes": {
+      "exclusiveMinimum": 0,
+      "title": "Duration Minutes",
+      "type": "number"
+    },
+    "priority": {
+      "default": 1,
+      "exclusiveMinimum": 0,
+      "title": "Priority",
+      "type": "number"
+    },
+    "must_see": {
+      "default": false,
+      "title": "Must See",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "target",
+    "duration_minutes"
+  ],
+  "title": "TargetRequest",
+  "type": "object"
+}

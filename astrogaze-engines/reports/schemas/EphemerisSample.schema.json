@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "time_utc": {
+      "format": "date-time",
+      "title": "Time Utc",
+      "type": "string"
+    },
+    "ra_deg": {
+      "exclusiveMaximum": 360,
+      "minimum": 0,
+      "title": "Ra Deg",
+      "type": "number"
+    },
+    "dec_deg": {
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Dec Deg",
+      "type": "number"
+    }
+  },
+  "required": [
+    "time_utc",
+    "ra_deg",
+    "dec_deg"
+  ],
+  "title": "EphemerisSample",
+  "type": "object"
+}

@@ -1,0 +1,1445 @@
+{
+  "$defs": {
+    "ConditionAssessment": {
+      "additionalProperties": false,
+      "description": "Typed extension of the original Model 2 response; JSON field names are retained.",
+      "properties": {
+        "method": {
+          "const": "RULE_BASED",
+          "title": "Method",
+          "type": "string"
+        },
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "timestamp_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp Utc"
+        },
+        "weather_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weather Source"
+        },
+        "overall_suitability": {
+          "enum": [
+            "FAVORABLE",
+            "MARGINAL",
+            "UNFAVORABLE",
+            "UNKNOWN"
+          ],
+          "title": "Overall Suitability",
+          "type": "string"
+        },
+        "explanation": {
+          "default": "Operational conditions unavailable",
+          "title": "Explanation",
+          "type": "string"
+        },
+        "risks": {
+          "$ref": "#/$defs/ConditionRisks"
+        },
+        "data_quality": {
+          "$ref": "#/$defs/ConditionDataQuality"
+        },
+        "thresholds": {
+          "additionalProperties": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Thresholds",
+          "type": "object"
+        },
+        "evidence_provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "independent_factors": {
+          "$ref": "#/$defs/IndependentAtmosphericFactors"
+        },
+        "evidence_warning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Warning"
+        }
+      },
+      "required": [
+        "method",
+        "rule_version",
+        "overall_suitability",
+        "risks",
+        "data_quality",
+        "evidence_provenance",
+        "independent_factors"
+      ],
+      "title": "ConditionAssessment",
+      "type": "object"
+    },
+    "ConditionDataQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE",
+            "INVALID",
+            "UNKNOWN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "invalid_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Invalid Fields",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ConditionDataQuality",
+      "type": "object"
+    },
+    "ConditionRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "risk": {
+          "enum": [
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "UNKNOWN"
+          ],
+          "title": "Risk",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "risk",
+        "explanation"
+      ],
+      "title": "ConditionRisk",
+      "type": "object"
+    },
+    "ConditionRisks": {
+      "additionalProperties": false,
+      "properties": {
+        "cloud_cover": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "precipitation": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "temperature": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "humidity": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "dew": {
+          "$ref": "#/$defs/ConditionRisk"
+        },
+        "wind": {
+          "$ref": "#/$defs/ConditionRisk"
+        }
+      },
+      "required": [
+        "cloud_cover",
+        "precipitation",
+        "temperature",
+        "humidity",
+        "dew",
+        "wind"
+      ],
+      "title": "ConditionRisks",
+      "type": "object"
+    },
+    "ConditionsPolicy": {
+      "additionalProperties": false,
+      "description": "Additional engine policy, separate from the unmodified Model 2 risk rules.",
+      "properties": {
+        "version": {
+          "default": "conditions-policy-0.1",
+          "title": "Version",
+          "type": "string"
+        },
+        "wind_gust_high_mps": {
+          "default": 8.333333333333334,
+          "exclusiveMinimum": 0,
+          "title": "Wind Gust High Mps",
+          "type": "number"
+        }
+      },
+      "title": "ConditionsPolicy",
+      "type": "object"
+    },
+    "DarknessEstimate": {
+      "additionalProperties": false,
+      "description": "Wrap original Model 1 DarknessEstimate unmodified in domain_payload.",
+      "properties": {
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "brightness_mag_arcsec2": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brightness Mag Arcsec2"
+        },
+        "reference_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Date"
+        },
+        "domain_payload": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Domain Payload"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "site_id",
+        "provenance"
+      ],
+      "title": "DarknessEstimate",
+      "type": "object"
+    },
+    "EvidenceProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issued At Utc"
+        },
+        "valid_from_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From Utc"
+        },
+        "valid_to_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To Utc"
+        },
+        "retrieved_at_utc": {
+          "format": "date-time",
+          "title": "Retrieved At Utc",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityFlag",
+          "default": "UNKNOWN"
+        },
+        "version": {
+          "default": "unknown",
+          "title": "Version",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source",
+        "method",
+        "retrieved_at_utc"
+      ],
+      "title": "EvidenceProvenance",
+      "type": "object"
+    },
+    "GeographicSite": {
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "$ref": "#/$defs/SiteCandidate"
+        },
+        "feasible": {
+          "title": "Feasible",
+          "type": "boolean"
+        },
+        "hard_failures": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hard Failures",
+          "type": "array"
+        },
+        "available_windows": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Available Windows",
+          "type": "array"
+        },
+        "departure_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Departure Utc"
+        },
+        "arrival_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arrival Utc"
+        },
+        "ready_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ready Utc"
+        },
+        "latest_finish_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest Finish Utc"
+        },
+        "return_duration_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Duration Minutes"
+        },
+        "provisional": {
+          "default": false,
+          "title": "Provisional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "site",
+        "feasible"
+      ],
+      "title": "GeographicSite",
+      "type": "object"
+    },
+    "HorizonPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "elevation_deg": {
+          "maximum": 90,
+          "minimum": -5,
+          "title": "Elevation Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "azimuth_deg",
+        "elevation_deg"
+      ],
+      "title": "HorizonPoint",
+      "type": "object"
+    },
+    "HorizonProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/HorizonPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "confidence": {
+          "default": "UNKNOWN",
+          "enum": [
+            "VERIFIED",
+            "REPORTED",
+            "UNKNOWN"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance"
+      ],
+      "title": "HorizonProfile",
+      "type": "object"
+    },
+    "IndependentAtmosphericFactors": {
+      "additionalProperties": false,
+      "properties": {
+        "wind_gust_mps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Gust Mps"
+        },
+        "seeing_arcsec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seeing Arcsec"
+        },
+        "transparency_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transparency Fraction"
+        },
+        "aerosol_optical_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aerosol Optical Depth"
+        }
+      },
+      "title": "IndependentAtmosphericFactors",
+      "type": "object"
+    },
+    "ObservationSlot": {
+      "additionalProperties": false,
+      "properties": {
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        },
+        "duration_minutes": {
+          "exclusiveMinimum": 0,
+          "title": "Duration Minutes",
+          "type": "number"
+        },
+        "on_target_minutes": {
+          "exclusiveMinimum": 0,
+          "title": "On Target Minutes",
+          "type": "number"
+        },
+        "observing_segments": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Observing Segments",
+          "type": "array"
+        },
+        "altitude_deg": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Altitude Deg",
+          "type": "number"
+        },
+        "azimuth_deg": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Azimuth Deg",
+          "type": "number"
+        },
+        "transition_start_utc": {
+          "format": "date-time",
+          "title": "Transition Start Utc",
+          "type": "string"
+        },
+        "transition_minutes": {
+          "minimum": 0,
+          "title": "Transition Minutes",
+          "type": "number"
+        },
+        "quality": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Quality",
+          "type": "number"
+        },
+        "components": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Components",
+          "type": "object"
+        },
+        "instructions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Instructions",
+          "type": "array"
+        },
+        "meridian_flip_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Meridian Flip Utc"
+        },
+        "status": {
+          "default": "EXPECTED",
+          "enum": [
+            "EXPECTED",
+            "COMPLETED",
+            "IN_PROGRESS"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "quality_flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "site_id",
+        "target_id",
+        "start_utc",
+        "end_utc",
+        "duration_minutes",
+        "on_target_minutes",
+        "altitude_deg",
+        "azimuth_deg",
+        "transition_start_utc",
+        "transition_minutes",
+        "quality"
+      ],
+      "title": "ObservationSlot",
+      "type": "object"
+    },
+    "Origin": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "elevation_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation M"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "observing_possible": {
+          "default": true,
+          "title": "Observing Possible",
+          "type": "boolean"
+        },
+        "observing_access": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Observing Access",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "title": "Origin",
+      "type": "object"
+    },
+    "QualityFlag": {
+      "enum": [
+        "VALID",
+        "PARTIAL",
+        "STALE",
+        "UNKNOWN",
+        "OUT_OF_DOMAIN",
+        "UNAVAILABLE",
+        "EXPERIMENTAL"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    },
+    "RouteEstimate": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "ROUTE_UNAVAILABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "outbound_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outbound Distance Km"
+        },
+        "outbound_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outbound Minutes"
+        },
+        "return_distance_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Distance Km"
+        },
+        "return_minutes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Minutes"
+        },
+        "walking_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Walking Distance M"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "status",
+        "provenance"
+      ],
+      "title": "RouteEstimate",
+      "type": "object"
+    },
+    "SiteCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "elevation_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation M"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "observing_possible": {
+          "default": true,
+          "title": "Observing Possible",
+          "type": "boolean"
+        },
+        "observing_access": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Observing Access",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "access_status": {
+          "default": "UNKNOWN",
+          "enum": [
+            "OPEN",
+            "CLOSED",
+            "PRIVATE",
+            "UNKNOWN"
+          ],
+          "title": "Access Status",
+          "type": "string"
+        },
+        "access_point": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Origin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "walk_distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Walk Distance M"
+        },
+        "opening_windows": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/TimeWindow"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opening Windows"
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HorizonProfile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "slope_deg": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slope Deg"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        },
+        "terrain_provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "route": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RouteEstimate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality_flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "id",
+        "name",
+        "provenance"
+      ],
+      "title": "SiteCandidate",
+      "type": "object"
+    },
+    "SiteScheduleDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "available_windows": {
+          "items": {
+            "$ref": "#/$defs/TimeWindow"
+          },
+          "title": "Available Windows",
+          "type": "array"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/ObservationSlot"
+          },
+          "title": "Slots",
+          "type": "array"
+        },
+        "missed_targets": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Missed Targets",
+          "type": "object"
+        },
+        "must_see_completed": {
+          "default": 0,
+          "title": "Must See Completed",
+          "type": "integer"
+        },
+        "priority_coverage": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Priority Coverage",
+          "type": "number"
+        },
+        "schedule_quality": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Schedule Quality",
+          "type": "number"
+        },
+        "evidence_quality": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Evidence Quality",
+          "type": "number"
+        },
+        "weather_provenance": {
+          "items": {
+            "$ref": "#/$defs/EvidenceProvenance"
+          },
+          "title": "Weather Provenance",
+          "type": "array"
+        },
+        "weather_snapshots": {
+          "items": {
+            "$ref": "#/$defs/WeatherSnapshot"
+          },
+          "title": "Weather Snapshots",
+          "type": "array"
+        },
+        "condition_assessments": {
+          "items": {
+            "$ref": "#/$defs/ConditionAssessment"
+          },
+          "title": "Condition Assessments",
+          "type": "array"
+        },
+        "astronomy_provenance": {
+          "items": {
+            "$ref": "#/$defs/EvidenceProvenance"
+          },
+          "title": "Astronomy Provenance",
+          "type": "array"
+        },
+        "conditions_policy": {
+          "$ref": "#/$defs/ConditionsPolicy"
+        },
+        "darkness": {
+          "$ref": "#/$defs/DarknessEstimate"
+        },
+        "quality_flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "scheduler_type": {
+          "default": "deterministic greedy heuristic; no global optimality claim",
+          "title": "Scheduler Type",
+          "type": "string"
+        },
+        "algorithm_version": {
+          "default": "scheduler-0.1",
+          "title": "Algorithm Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "site_id",
+        "available_windows",
+        "darkness"
+      ],
+      "title": "SiteScheduleDraft",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start_utc": {
+          "format": "date-time",
+          "title": "Start Utc",
+          "type": "string"
+        },
+        "end_utc": {
+          "format": "date-time",
+          "title": "End Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    },
+    "WeatherSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "interval": {
+          "$ref": "#/$defs/TimeWindow"
+        },
+        "temperature_c": {
+          "anyOf": [
+            {
+              "maximum": 70,
+              "minimum": -100,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature C"
+        },
+        "dew_point_c": {
+          "anyOf": [
+            {
+              "maximum": 70,
+              "minimum": -120,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dew Point C"
+        },
+        "humidity_pct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Humidity Pct"
+        },
+        "cloud_cover_pct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cloud Cover Pct"
+        },
+        "precipitation_mm_1h": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precipitation Mm 1H"
+        },
+        "wind_speed_mps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Speed Mps"
+        },
+        "wind_gust_mps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Gust Mps"
+        },
+        "seeing_arcsec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seeing Arcsec"
+        },
+        "transparency_fraction": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transparency Fraction"
+        },
+        "aerosol_optical_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aerosol Optical Depth"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EvidenceProvenance"
+        }
+      },
+      "required": [
+        "site_id",
+        "interval",
+        "provenance"
+      ],
+      "title": "WeatherSnapshot",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "geography": {
+      "$ref": "#/$defs/GeographicSite"
+    },
+    "schedule": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SiteScheduleDraft"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "hard_failures": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Hard Failures",
+      "type": "array"
+    },
+    "eligible": {
+      "title": "Eligible",
+      "type": "boolean"
+    },
+    "component_scores": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Component Scores",
+      "type": "object"
+    },
+    "overall_score": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Overall Score"
+    },
+    "explanations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Explanations",
+      "type": "array"
+    },
+    "return_home_utc": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Return Home Utc"
+    }
+  },
+  "required": [
+    "geography",
+    "eligible",
+    "explanations"
+  ],
+  "title": "RankedSitePlan",
+  "type": "object"
+}
