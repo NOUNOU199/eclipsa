@@ -127,9 +127,19 @@
   color: var(--text);
 }
 
-.wordmark__star {
-  color: #ffffff;
-  filter: drop-shadow(0 0 6px rgba(159, 180, 255, 0.55));
+/* Brand lockup and mark (generated in components/Brand.tsx). A soft moon-rim
+   glow, never a halo: see DESIGN.md, "Brand mark". */
+.brand {
+  display: block;
+  flex: none;
+  color: inherit;
+  filter: drop-shadow(0 0 6px rgba(159, 180, 255, 0.35));
+}
+
+/* Night vision: no blue light, no glow. */
+.is-night .brand,
+:root[data-night-vision] .brand {
+  filter: none;
 }
 
 .navbar__nav {

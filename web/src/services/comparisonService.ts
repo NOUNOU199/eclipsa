@@ -45,6 +45,8 @@ type ComparisonSite = {
   cloud: number | null;
   moon: string;
   travelMinutes: number | null;
+  readyAt?: string | null;
+  finishBy?: string | null;
 };
 
 export type ComparisonResult = {
@@ -81,6 +83,8 @@ type BackendComparison = {
       measurements: { cloudCoverPct: number | null } | null;
     }[];
     outbound: { durationSeconds: number | null } | null;
+    readyAt?: string | null;
+    finishBy?: string | null;
     moonIlluminationPct: number | null;
     observedMinutes: number;
     slots: {
@@ -108,11 +112,14 @@ async function fetchBackendComparison(
     );
   } else {
     const plan = await api<Saved>(path);
-    comparison = await api<BackendComparison>(path + "/recommendations", {
+    const today = Temporal.Now.plainDateISO(plan.timeZone ?? "UTC");
+    const weather = night && Temporal.PlainDate.compare(night, today) < 0 ? "organizer" : "live";
+    const nightQuery = night ? "?" + new URLSearchParams({ nightDate: night }) : "";
+    comparison = await api<BackendComparison>(path + "/recommendations" + nightQuery, {
       method: "POST",
       body: {
         expectedVersion: plan.inputVersion,
-        weather: "organizer",
+        weather,
         packMinutes: 10,
         candidateLimit: 3,
       },
@@ -139,6 +146,8 @@ async function fetchBackendComparison(
       usable: option.observedMinutes > 0,
       score: null,
       rank: option.rank,
+      readyAt: option.readyAt,
+      finishBy: option.finishBy,
       minutes: option.observedMinutes,
       slots: option.slots
         .filter((slot) => slot.kind === "observe")

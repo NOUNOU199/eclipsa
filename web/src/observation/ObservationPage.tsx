@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import StarGlyph from "../components/StarGlyph";
+import { BrandLockup } from "../components/Brand";
 import {
   ObservationProvider,
   useObservation,
@@ -24,8 +24,9 @@ import { relativeSavedLabel } from "./time";
 import { goToField, STEP_NAVIGATE_EVENT } from "./focus";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import type { SectionId } from "./types";
-import { ArrowLeftIcon, ArrowRightIcon, MoonIcon } from "./Icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "./Icons";
 import "../styles/observation.css";
+import { NightVisionToggle, useNightVision } from "./NightVision";
 
 type RailMode = "expanded" | "collapsed" | "hidden";
 
@@ -123,12 +124,11 @@ function WizardNav({
 
 function ObservationInner() {
   const { id } = useParams();
+  const { enabled: nightVision } = useNightVision();
   const {
     request,
     loading,
     readOnly,
-    nightVision,
-    toggleNightVision,
     offline,
     saveNow,
     saveState,
@@ -358,8 +358,7 @@ function ObservationInner() {
       <header className="obs-topbar">
         <div className="obs-topbar__left">
           <Link className="obs-brand" to="/" aria-label={`${S.brand} home`}>
-            <StarGlyph className="obs-brand__star" size={12} />
-            <span>{S.brand}</span>
+            <BrandLockup height={18} />
           </Link>
           <Link className="obs-topbar__back" to="/dashboard">
             <ArrowLeftIcon size={14} />
@@ -409,16 +408,7 @@ function ObservationInner() {
             <Menu size={15} strokeWidth={1.8} aria-hidden="true" />
             Steps
           </button>
-          <button
-            type="button"
-            className={`obs-night-toggle${nightVision ? " is-on" : ""}`}
-            aria-pressed={nightVision}
-            title={nightVision ? S.nav.nightVisionOn : S.nav.nightVisionOff}
-            onClick={toggleNightVision}
-          >
-            <MoonIcon size={15} />
-            <span>{S.nav.nightVision}</span>
-          </button>
+          <NightVisionToggle />
         </div>
       </header>
 

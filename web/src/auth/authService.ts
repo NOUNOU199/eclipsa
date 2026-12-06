@@ -1,5 +1,32 @@
 import { auth, currentSession, setSession, type Session, type User } from "../services/api";
 
+const returnKey = "astrogaze.auth.returnTo";
+
+export function rememberAuthReturn(path: string) {
+  try {
+    const target = new URL(path, location.origin);
+    if (target.origin === location.origin && !target.pathname.startsWith("/auth/")) {
+      sessionStorage.setItem(returnKey, target.pathname + target.search + target.hash);
+    }
+  } catch {
+    // Sign-in still works when browser storage is unavailable.
+  }
+}
+
+export function takeAuthReturn() {
+  try {
+    const path = sessionStorage.getItem(returnKey);
+    sessionStorage.removeItem(returnKey);
+    if (path) {
+      const target = new URL(path, location.origin);
+      if (target.origin === location.origin) return target.pathname + target.search + target.hash;
+    }
+  } catch {
+    // Open the dashboard by default.
+  }
+  return "/dashboard";
+}
+
 type Credentials = { email: string; password: string };
 export const authService = {
   async signIn(input: Credentials) {

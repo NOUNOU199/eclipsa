@@ -260,3 +260,29 @@ def test_edit_during_provider_call_is_atomic(clients, monkeypatch):
             )
             == 0
         )
+
+
+def test_standard_comparison_uses_selected_candidate_night(clients, night_data):
+    web = clients[0]
+    plan = create(
+        web,
+        candidateNights=[
+            {
+                "earliestDepartureAt": "2026-12-03T20:45Z",
+                "latestFinishAt": "2026-12-03T22:00Z",
+            }
+        ],
+    )
+    path = f"{API}/plans/{plan['id']}/recommendations"
+    body = {"expectedVersion": 1, "weather": "organizer"}
+    wrong_date = web.post(path, params={"nightDate": "2026-12-04"}, json=body)
+    assert wrong_date.status_code == 422
+    run = web.post(path, params={"nightDate": "2026-12-03"}, json=body)
+    assert run.status_code == 201, run.text
+    assert run.json()["plan"]["earliestDepartureAt"] == "2026-12-03T20:45:00Z"
+    assert run.json()["plan"]["latestFinishAt"] == "2026-12-03T22:00:00Z"
+    assert web.get(path + "/" + run.json()["id"]).json() == run.json()
+    assert (
+        web.get(f"{API}/plans/{plan['id']}").json()["earliestDepartureAt"]
+        == "2026-12-01T20:45:00Z"
+    )

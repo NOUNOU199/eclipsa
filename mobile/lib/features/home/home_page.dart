@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/brand.dart';
 import '../../core/widgets.dart';
 import '../../core/image_credits.dart';
 import '../../shared/models.dart';
@@ -33,25 +34,7 @@ class HomePage extends ConsumerWidget {
     final heroImage = ref.watch(featuredImageProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.blur_circular, size: 27),
-            SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'AstroGaze',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -.7,
-                ),
-              ),
-            ),
-          ],
-        ),
+        title: const BrandLockup(height: 20),
         actions: [
           IconButton(
             tooltip: 'Notifications',
@@ -241,7 +224,7 @@ class _HomeHero extends StatelessWidget {
   final String image;
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: BorderRadius.circular(AstroSpace.radius),
     child: Stack(
       children: [
         Positioned.fill(
@@ -254,10 +237,10 @@ class _HomeHero extends StatelessWidget {
                 begin: Alignment.bottomLeft,
                 end: Alignment.topRight,
                 colors: [
-                  Color(0xff0b0a09),
-                  Color(0xeb0b0a09),
-                  Color(0x3b080808),
-                  Color(0x1a080808),
+                  Color(0xff0a0b10),
+                  Color(0xeb0a0b10),
+                  Color(0x3b0a0b10),
+                  Color(0x1a0a0b10),
                 ],
                 stops: [0, .27, .76, 1],
               ),
@@ -269,14 +252,22 @@ class _HomeHero extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Look up.\nGo further.',
+              Text.rich(
+                const TextSpan(
+                  text: 'Look up.\n',
+                  children: [
+                    TextSpan(
+                      text: 'Go further.',
+                      style: TextStyle(color: AstroColors.haze),
+                    ),
+                  ],
+                ),
                 style: Theme.of(context).textTheme.displaySmall,
               ),
-              const SizedBox(height: 10),
-              const Text(
+              const SizedBox(height: 12),
+              Text(
                 'Plan your next night under the stars.',
-                style: TextStyle(color: Color(0xffdddddd), fontSize: 14),
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 17),
               FilledButton.icon(

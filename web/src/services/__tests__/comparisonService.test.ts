@@ -50,10 +50,17 @@ describe("comparisonFor backend scheduler mode", () => {
         reasons: [],
       } as never);
 
-    const result = await comparisonFor(planId, "2026-12-05", null, "backend");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-06T12:00:00Z"));
+    let result;
+    try {
+      result = await comparisonFor(planId, "2026-12-05", null, "backend");
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect(api).toHaveBeenNthCalledWith(1, "/plans/plan-demo");
-    expect(api).toHaveBeenNthCalledWith(2, "/plans/plan-demo/recommendations", {
+    expect(api).toHaveBeenNthCalledWith(2, "/plans/plan-demo/recommendations?nightDate=2026-12-05", {
       method: "POST",
       body: {
         expectedVersion: 4,

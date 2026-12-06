@@ -34,7 +34,7 @@ Use the same account on both clients. See [the integration guide](CLIENT_INTEGRA
 | Supabase project URL | `https://dwzilrdnttspgknrsgyk.supabase.co` |
 | Supabase publishable key | Copy it from Supabase Project Settings → API Keys |
 
-For the web client, copy [web/.env.example](web/.env.example) to `web/.env.local` and set the corresponding `VITE_` values. Start it from `web/` with `npm ci` and `npm run dev -- --host 127.0.0.1 --port 5174`.
+For the web client, copy [web/.env.example](web/.env.example) to `web/.env.account.local` and set the three `VITE_` connection values above. From `web/`, run `npm ci` and `npm run dev`, then open [the local preview](http://127.0.0.1:5174). The default command requires hosted URLs and explicit account-mode settings. Use `npm run dev:local` for the local services configured in `web/.env.local`.
 
 For Flutter setup, simulator and device commands, and supported shared workflows, see [the mobile guide](mobile/README.md).
 
@@ -121,14 +121,14 @@ VITE_ASTROGAZE_GOOGLE_AUTH=false
 Start Vite:
 
 ```sh
-npm run dev -- --host 127.0.0.1 --port 5174
+npm run dev:local
 ```
 
 Open [http://127.0.0.1:5174](http://127.0.0.1:5174), create a local account, and sign in. For local email confirmation and password recovery, use the redirect URLs from the local Supabase configuration. Never put a Supabase service-role key, database password, or JWT signing secret in the web environment.
 
 ### Use hosted Supabase Auth instead
 
-To use the team's hosted Supabase project for sign-in while keeping the application database local, set `SUPABASE_ISSUER` in `backend/.env` to the project's Auth issuer and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `web/.env.local` to that same project. Point both web and mobile clients at the same FastAPI base URL and Supabase project to share account data. Use only the project's publishable client key; signing secrets and service-role keys stay server-side. See [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md#connect-to-shared-staging) for shared staging settings and callback requirements.
+To use the team's hosted Supabase project for sign-in while keeping the application database local, set `SUPABASE_ISSUER` in `backend/.env` to the project's Auth issuer and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `web/.env.local` to that same project. Start this mixed setup with `npm run dev:local`. Point both web and mobile clients at the same FastAPI base URL and Supabase project to share account data. Use only the project's publishable client key; signing secrets and service-role keys stay server-side. See [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md#connect-to-shared-staging) for shared staging settings and callback requirements.
 
 ## Optional best-plan engine
 

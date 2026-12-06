@@ -72,6 +72,16 @@ def supersede(db: Session, trip_id: UUID) -> None:
     )
 
 
+@router.get("/plans/{planId}/trips")
+def open_trip(planId: UUID, owner: Owner, db: DB) -> Trip | None:
+    plan_row(db, owner, planId)
+    progress = db.scalar(
+        text("SELECT progress FROM trips WHERE plan_id=:id AND finished_at IS NULL"),
+        {"id": planId},
+    )
+    return Trip.model_validate(progress) if progress is not None else None
+
+
 @router.post("/plans/{planId}/trips", status_code=201)
 def select(planId: UUID, request: Selection, owner: Owner, db: DB) -> Trip:
     with db.begin():

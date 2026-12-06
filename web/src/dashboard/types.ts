@@ -24,6 +24,8 @@ export type PlanSummary = {
   targetCount?: number;
   updatedAt?: string;
   hasComparison?: boolean;
+  inputVersion?: number;
+  canDeleteDraft?: boolean;
   comparisonId?: string;
 };
 

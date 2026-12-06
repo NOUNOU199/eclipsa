@@ -92,7 +92,7 @@ function SessionContent({ session }: { session: SessionSummary }) {
               cy="64"
               r={radius}
               fill="none"
-              stroke="rgba(159, 180, 255, 0.16)"
+              stroke="var(--d-glow-soft)"
               strokeWidth="7"
             />
             <circle
@@ -111,8 +111,8 @@ function SessionContent({ session }: { session: SessionSummary }) {
             />
             <defs>
               <linearGradient id="session-ring" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#9FB4FF" />
-                <stop offset="100%" stopColor="#52668F" />
+                <stop offset="0%" stopColor="var(--d-blue)" />
+                <stop offset="100%" stopColor="var(--d-blue-deep)" />
               </linearGradient>
             </defs>
           </svg>

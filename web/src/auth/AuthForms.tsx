@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import {
   useEffect,
   useRef,
@@ -6,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { authStrings } from "./authStrings";
-import { authService } from "./authService";
+import { authService, takeAuthReturn } from "./authService";
 
 type AuthMode = "login" | "signup";
 type FieldName = "name" | "email" | "password";
@@ -212,6 +213,7 @@ function validateField(
 
 export default function AuthForm({ mode, active, onNavigate }: AuthFormProps) {
   const copy = authStrings[mode];
+  const { state } = useLocation();
   const formId = `auth-${mode}`;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -222,7 +224,7 @@ export default function AuthForm({ mode, active, onNavigate }: AuthFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(state?.passwordUpdated ? "Password updated. Sign in with your new password." : "");
   const redirect = useRef(0);
   const firstField = useRef<HTMLInputElement>(null);
 
@@ -257,7 +259,7 @@ export default function AuthForm({ mode, active, onNavigate }: AuthFormProps) {
   const finish = () => {
     setSuccess(true);
     redirect.current = window.setTimeout(() => {
-      window.location.assign("/dashboard");
+      window.location.assign(takeAuthReturn());
     }, 900);
   };
 

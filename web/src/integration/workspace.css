@@ -1,16 +1,413 @@
-.integrated{width:min(1120px,calc(100% - 32px));margin-inline:auto;padding-block:24px 64px;color:#fff}
-.integrated header,.integrated .int-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-.integrated header{justify-content:space-between;align-items:center;border-bottom:1px solid #2a2a2a;padding-bottom:18px}
-.integrated nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.integrated .int-brand{font-weight:700;font-size:1.3rem}
-.integrated h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:32px 0 16px}
-.integrated h2{font-size:1.25rem;margin:0 0 10px}.integrated h3{margin:0 0 10px}
-.integrated a{color:#fff;text-decoration:underline;text-underline-offset:.2em}.integrated nav a{text-decoration:none}
-.integrated article{background:#101115;border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin:12px 0}
-.integrated p{margin:8px 0 14px;color:#bdbdbd}.integrated .int-error{color:#ffb8b8}
-.integrated button,.integrated input,.integrated select,.integrated textarea{color:inherit;background:#16171d;border:1px solid #666;border-radius:8px;padding:8px 12px;min-width:0;font:inherit}
-.integrated button{border-radius:999px;cursor:pointer}.integrated button:disabled{opacity:.45;cursor:default}
-.integrated label{display:grid;gap:5px;margin:8px 0;color:#ddd;min-width:0}.integrated label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
-.integrated form{margin-bottom:14px}.integrated .int-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.integrated .int-row input,.integrated .int-row select{max-width:85vw}
-.integrated ul,.integrated ol{padding-inline-start:25px}.integrated dt{display:inline;color:#bbb}.integrated dd{display:inline;margin-left:12px}
+.integrated {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+  padding-block: 24px 64px;
+  color: var(--d-text, var(--text));
+}
+
+.integrated .int-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+}
+
+.integrated h1 {
+  font-size: clamp(1.625rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.integrated h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.integrated h3 {
+  margin: 0 0 8px;
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+
+.integrated a {
+  color: inherit;
+}
+
+.integrated article {
+  margin-block: 12px;
+  padding: clamp(14px, 2vw, 20px);
+  border: 1px solid var(--d-border, var(--border));
+  border-radius: 16px;
+  background: var(--d-surface, #111219);
+}
+
+.integrated p {
+  margin-block: 6px 12px;
+  color: var(--d-text-2, var(--muted-strong));
+}
+
+.integrated .int-error { color: var(--d-danger, #ffb8b8); }
+
+.integrated :is(button, input, select, textarea) {
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--d-border, var(--border));
+  border-radius: 10px;
+  color: var(--d-text, var(--text));
+  background: var(--d-surface-2, #15171f);
+  font: inherit;
+  font-size: 13px;
+}
+
+.integrated :is(input, select, textarea)::placeholder,
+.integrated select:required:invalid {
+  color: var(--d-text-2, var(--muted-strong));
+}
+
+.integrated button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 999px;
+  font-weight: 550;
+}
+
+.integrated button:hover:not(:disabled) {
+  border-color: var(--d-text-2, var(--muted-strong));
+}
+
+.integrated button:disabled { opacity: .5; cursor: not-allowed; }
+
+.integrated label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin-block: 6px;
+  color: var(--muted-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.integrated label:has(input[type=checkbox]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.integrated input[type=checkbox] { min-height: auto; }
+.integrated label :is(input:not([type=checkbox]), select, textarea) { width: 100%; }
+.integrated select { max-width: 100%; }
+.integrated form { margin-bottom: 12px; }
+
+.integrated .int-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+
+.integrated dt { color: var(--d-text-2, var(--muted-strong)); }
+
+.int-page-heading,
+.int-trip-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.int-page-heading {
+  margin: 22px 0 16px;
+}
+
+.int-page-heading h1 {
+  margin: 0;
+}
+
+.int-trip-meta {
+  margin-bottom: 14px;
+}
+
+.integrated .int-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.integrated .int-link:hover {
+  color: var(--d-blue, var(--glow));
+}
+
+.integrated .int-primary {
+  background: var(--d-text, #fff);
+  color: var(--d-bg, #0a0b10);
+}
+
+.dashboard.is-night .integrated,
+.dashboard.is-night .integrated :is(a, label, button, input, select, textarea, p) {
+  color: var(--d-text);
+}
+
+.dashboard.is-night .integrated :is(article, button, input, select, textarea) {
+  background: var(--d-surface);
+  border-color: var(--d-border);
+}
+
+.dashboard.is-night .integrated .int-primary {
+  background: var(--d-blue);
+  color: var(--d-bg);
+}
+
+.dashboard.is-night .night-vision-toggle {
+  border-color: var(--d-border);
+}
+
+.int-narrow {
+  max-width: 640px;
+}
+
+.int-avatar {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.int-inbox-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.integrated .int-activity-list {
+  padding: 0;
+}
+
+.int-activity-list li {
+  margin-block: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--d-border, var(--border));
+  border-radius: 16px;
+}
+
+.int-activity-list li p {
+  margin: 0;
+}
+
+.integrated .int-session-controls {
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--d-surface, #111219);
+  border-color: var(--d-border, var(--border));
+}
+
+.int-session-controls__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.integrated .int-session-controls__head h2 {
+  margin: 0;
+}
+
+.int-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.integrated .int-session-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-color: var(--d-border);
+  background: var(--d-surface-2);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.integrated .int-session-controls button:hover:not(:disabled) {
+  border-color: var(--d-text-2);
+}
+
+.int-session-tools {
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--d-border);
+}
+
+.int-session-tools > .ui-disclosure__body {
+  width: min(100%, 640px);
+}
+
+.integrated .int-tool {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--d-border);
+}
+
+.int-tool:last-child {
+  border-bottom: 0;
+}
+
+.integrated .int-tool h3 {
+  margin: 0;
+  color: var(--d-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.integrated .int-tool label {
+  gap: 6px;
+  margin: 0;
+  color: var(--d-text-2);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.integrated .int-help {
+  margin: 0;
+  color: var(--d-text-2);
+  font-size: 13px;
+}
+
+.integrated .int-tool :is(input, select, textarea) {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  color: var(--d-text);
+  background: var(--d-surface-2);
+  font-size: 14px;
+}
+
+.int-tool > button {
+  justify-self: start;
+}
+
+.int-tool textarea {
+  resize: vertical;
+}
+
+.int-field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.int-field-grid--time {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 560px) {
+  .int-field-grid--time { grid-template-columns: 1fr; }
+  .int-tool label { overflow-wrap: anywhere; }
+  .integrated .int-session-controls button { min-height: 44px; }
+}
+
+.int-page-intro {
+  max-width: 64ch;
+}
+
+.int-conditions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.int-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.integrated .int-card-heading h2 { margin: 0; }
+
+.integrated .int-card-form,
+.int-report-questions {
+  display: grid;
+  gap: 10px;
+}
+
+.integrated .int-card-form > button,
+.int-conditions-disclosure .ui-disclosure__body > button {
+  justify-self: start;
+}
+
+.integrated input[type=number] {
+  appearance: textfield;
+}
+
+.integrated input[type=number]::-webkit-inner-spin-button,
+.integrated input[type=number]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.int-location-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.int-report-questions label {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--d-border-soft);
+}
+
+.int-evidence-result {
+  padding: 12px;
+  border: 1px solid var(--d-border);
+  border-radius: 12px;
+  background: var(--d-bg-soft);
+  font-size: 13px;
+}
+
+.int-evidence-result dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 8px 12px;
+}
+
+.int-evidence-result dt { font-size: 12px; }
+.int-evidence-result dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.int-conditions-disclosure { margin-top: 12px; border-top: 1px solid var(--d-border); }
+
+.integrated .obs-session .obs-btn--light {
+  color: var(--d-bg);
+  background: var(--d-text);
+}
+
+.dashboard.is-night .integrated .obs-session .obs-btn--light {
+  background: var(--d-blue);
+}
+
+@media (max-width: 960px) {
+  .int-conditions-grid { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 450px) {
+  .int-conditions-card .int-field-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .int-conditions-card .int-field-grid--time { grid-template-columns: minmax(0, 1fr); }
+  .int-conditions-card button { min-height: 44px; }
+}

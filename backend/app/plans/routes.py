@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Query, Response
 from sqlalchemy import text
 
 from ..core.auth import Owner
@@ -90,6 +90,14 @@ def update(
     db: DB,
 ) -> SavedPlan:
     return service.patch(db, owner, planId, body)
+
+
+@router.delete("/plans/{planId}", status_code=204)
+def remove_draft(
+    planId: UUID, owner: Owner, db: DB, expectedVersion: Annotated[int, Query(ge=1)]
+) -> Response:
+    service.delete_draft(db, owner, planId, expectedVersion)
+    return Response(status_code=204)
 
 
 @router.get("/me/plans")

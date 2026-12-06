@@ -32,13 +32,13 @@ function initials(name: string) {
     .join("");
 }
 
-function FeedRow({ item }: { item: FeedItem }) {
+export function FeedRow({ item, page = false }: { item: FeedItem; page?: boolean }) {
   const kind = KIND_META[item.kind ?? "observation"];
   const KindIcon = kind.Icon;
   const name = item.displayName ?? item.handle;
 
   return (
-    <Link className="dash-feed__item" to="/community" data-anim="feed-row">
+    <Link className={`dash-feed__item${page ? " dash-feed__item--page" : ""}`} to={`/community/activity/${encodeURIComponent(item.id)}`} data-anim="feed-row">
       <span className="dash-feed__avatar" aria-hidden="true">
         {initials(name)}
       </span>
@@ -58,9 +58,9 @@ function FeedRow({ item }: { item: FeedItem }) {
         </span>
       </span>
 
-      <span className="dash-feed__thumb" aria-hidden="true">
+      {item.thumbUrl ? <span className="dash-feed__thumb" aria-hidden="true">
         <img src={item.thumbUrl} alt="" loading="lazy" />
-      </span>
+      </span> : <ArrowUpRight size={16} aria-hidden="true" />}
     </Link>
   );
 }
@@ -94,7 +94,7 @@ export default function FollowingFeed({ feed }: FollowingFeedProps) {
           title="Your feed is quiet"
           description="Follow other observers to see their latest sessions, trips, and plans in this space."
           actionLabel="Find observers"
-          actionTo="/community"
+          actionTo="/community/discover"
           compact
         />
       )}

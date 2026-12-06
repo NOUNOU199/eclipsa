@@ -35,7 +35,7 @@ class SectionHeading extends StatelessWidget {
   final VoidCallback? onAction;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 25, bottom: 10),
+    padding: const EdgeInsets.only(top: 28, bottom: 10),
     child: Row(
       children: [
         Expanded(
@@ -63,7 +63,7 @@ class Panel extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AstroSpace.radius),
-      side: BorderSide(color: colors.outline),
+      side: BorderSide(color: colors.outlineVariant),
     );
     return Material(
       color: colors.surface,
@@ -105,7 +105,7 @@ class StatusLabel extends StatelessWidget {
                 style: TextStyle(
                   color: shade,
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

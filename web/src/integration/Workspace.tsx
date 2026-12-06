@@ -1,3 +1,6 @@
+import { Temporal } from "@js-temporal/polyfill";
+import { ArrowLeft, ArrowUpRight, LocateFixed, MapPin, Pause, Square } from "lucide-react";
+import Disclosure from "../components/Disclosure";
 import ObservingSession from "../observation/ObservingSession";
 import { createEmptyRequest, makeTarget } from "../observation/defaults";
 import {
@@ -6,7 +9,8 @@ import {
 } from "../services/equipmentProfileService";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { authService } from "../auth/authService";
+import { AuthShell } from "../pages/AuthPage";
+import { authService, takeAuthReturn } from "../auth/authService";
 import { api, ApiError, currentSession, query } from "../services/api";
 import type { Session } from "../services/api";
 import { EquipmentProfiles } from "./EquipmentProfiles";
@@ -44,72 +48,67 @@ export function AuthCallback() {
       (session) =>
         session
           ? setRecovery(session)
-          : navigate("/dashboard", { replace: true }),
+          : navigate(takeAuthReturn(), { replace: true }),
       (e) => setError(message(e)),
     );
   }, [navigate]);
   return (
-    <main className="integrated">
-      <h1>{recovery ? "Choose a new password" : "Confirming your sign-in"}</h1>
-      <Result error={error} waiting={!recovery} />
-      {recovery && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const d = formData(e);
+    <AuthShell>
+      <section className="auth-form">
+        <h1 className="auth-heading">{recovery ? "Choose a new password" : error ? "Could not use this link" : "Confirming your sign-in"}</h1>
+        {error && <p className="auth-alert" role="alert">{error}</p>}
+        {!recovery && !error && <p role="status">Checking your link…</p>}
+        {recovery && (
+          <form onSubmit={event => {
+            event.preventDefault();
+            const d = formData(event);
+            setError("");
             setPending(true);
-            void authService
-              .updatePassword(d.password, recovery.access_token)
-              .then(
-                () => navigate("/signin", { replace: true }),
-                (e) => setError(message(e)),
-              )
+            void authService.updatePassword(d.password, recovery.access_token)
+              .then(() => navigate("/signin", { replace: true, state: { passwordUpdated: true } }), cause => setError(message(cause)))
               .finally(() => setPending(false));
-          }}
-        >
-          <label>
-            New password
-            <input name="password" type="password" required minLength={8} />
-          </label>
-          <button disabled={pending}>Update password</button>
-        </form>
-      )}
-      <Link to="/signin">Back to sign in</Link>
-    </main>
+          }}>
+            <label className="auth-field">
+              New password
+              <input className="auth-input" name="password" type="password" autoComplete="new-password" required minLength={8} />
+            </label>
+            <button className="auth-submit" disabled={pending}>{pending ? "Updating password…" : "Update password"}</button>
+          </form>
+        )}
+        {error && <Link className="auth-link auth-recovery-back" to="/forgot-password">Request a new link <ArrowUpRight size={15} aria-hidden="true" /></Link>}
+        <Link className="auth-link auth-recovery-back" to="/signin"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
+      </section>
+    </AuthShell>
   );
 }
+
 export function Recover() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   return (
-    <main className="integrated">
-      <h1>Reset password</h1>
-      <Result error={error} />
-      {notice && <p role="status">{notice}</p>}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const { email } = formData(e);
-          setPending(true);
-          setError("");
-          void authService
-            .recover(email)
-            .then(
-              () => setNotice("Check your email for the recovery link."),
-              (e) => setError(message(e)),
-            )
-            .finally(() => setPending(false));
-        }}
-      >
-        <label>
+    <AuthShell>
+      <form className="auth-form" onSubmit={event => {
+        event.preventDefault();
+        const { email } = formData(event);
+        setPending(true);
+        setError("");
+        setNotice("");
+        void authService.recover(email)
+          .then(() => setNotice("Check your inbox for a password reset link. If you don’t receive it, check the address and try again."), cause => setError(message(cause)))
+          .finally(() => setPending(false));
+      }}>
+        <h1 className="auth-heading">Reset password</h1>
+        {error && <p className="auth-alert" role="alert">{error}</p>}
+        {notice && <p className="auth-alert" role="status">{notice}</p>}
+        <label className="auth-field">
           Email
-          <input name="email" type="email" required />
+          <input className="auth-input" name="email" type="email" autoComplete="email" required />
         </label>
-        <button disabled={pending}>Send recovery email</button>
+        <button className="auth-submit" disabled={pending}>{pending ? "Sending link…" : notice ? "Send another link" : "Send recovery email"}</button>
+        <Link className="auth-link auth-recovery-back" to="/signin"><ArrowLeft size={15} aria-hidden="true" /> Back to sign in</Link>
       </form>
-      <Link to="/signin">Back to sign in</Link>
-    </main>
+    </AuthShell>
   );
 }
 
@@ -163,7 +162,8 @@ type Live = {
   next: Slot | null;
   pointing: { altitudeDeg: number; azimuthDeg: number } | null;
   usableMinutes: number;
-  weather: { status: string; source: string } | null;
+  weather: { status: string; source: string; measurements?: { cloudCoverPct: number | null } | null } | null;
+  at?: string;
   weatherAgeSeconds: number | null;
   warnings: string[];
   equipmentActions: string[];
@@ -171,16 +171,42 @@ type Live = {
 };
 type Preview = { previewId: string; audience: string; card: Card };
 
+const tripActionLabels: Record<string, string> = {
+  arrive: "Mark arrival",
+  cancel: "Cancel trip",
+  complete: "Mark observed",
+  depart: "Start travel",
+  finish: "Finish trip",
+  interruptExposure: "Interrupt exposure",
+  note: "Field note",
+  pause: "Pause observing",
+  reachParking: "Reached parking",
+  ready: "Ready to observe",
+  reportObstruction: "Reported obstruction",
+  resume: "Resume observing",
+  skip: "Skip target",
+  startExposure: "Start exposure",
+};
+
+const phaseLabels: Record<string, string> = {
+  saved: "Ready to depart", traveling: "On the way", walking: "Walking to the site",
+  arrived: "Setting up", observing: "Observing", paused: "On a break",
+  finished: "Trip completed", cancelled: "Trip cancelled",
+};
+
 export function TripPage() {
   const { tripId } = useParams();
-  const section = "/trips/" + pathId(tripId!);
+  return tripId ? <TripWorkspace key={tripId} tripId={tripId} /> : null;
+}
+
+function TripWorkspace({ tripId }: { tripId: string }) {
+  const section = "/trips/" + pathId(tripId);
   const [revision, setRevision] = useState(0);
   const [updated, setUpdated] = useState<Trip>();
   const [preview, setPreview] = useState<Preview>();
   const [published, setPublished] = useState<Activity | null>();
   const [target, setTarget] = useState("");
   const [queued, setQueued] = useState<Event | null>(null);
-  const [time, setTime] = useState("");
   const [notice, setNotice] = useState("");
   const { error, pending, act } = useAction();
   const data = useLoad(
@@ -188,10 +214,7 @@ export function TripPage() {
     [section, revision],
   );
   const live = useLoad(() => api<Live>(section + "/live"), [section, revision]);
-  const trip =
-    updated?.id === tripId && updated
-      ? updated
-      : (live.value?.trip ?? data.value?.trip);
+  const trip = [updated, live.value?.trip, data.value?.trip].find(candidate => candidate?.id === tripId);
   const queueKey = `astrogaze.trip-event.${currentSession()?.user.id}.${tripId}`;
   useEffect(() => {
     try {
@@ -202,7 +225,6 @@ export function TripPage() {
     setPreview(undefined);
     setPublished(undefined);
     setTarget("");
-    setTime("");
   }, [queueKey]);
   useEffect(() => {
     const refresh = () => {
@@ -237,11 +259,21 @@ export function TripPage() {
       throw e;
     }
   }
-  function send(kind: string, extra: Partial<Event> = {}) {
-    return sync({
+  function eventTime(time?: string) {
+    if (!time || !trip) return new Date().toISOString();
+    try {
+      return Temporal.PlainDateTime.from(time)
+        .toZonedDateTime(trip.timeZone, { disambiguation: "reject" })
+        .toInstant().toString();
+    } catch {
+      throw new Error("Choose an unambiguous date and time in the observing site's time zone.");
+    }
+  }
+  async function send(kind: string, extra: Partial<Event> = {}, localTime?: string) {
+    await sync({
       kind,
       clientEventId: crypto.randomUUID(),
-      occurredAt: time || new Date().toISOString(),
+      occurredAt: eventTime(localTime),
       ...extra,
     });
   }
@@ -309,13 +341,17 @@ export function TripPage() {
               </p>
             </aside>
           )}
-          <p>
-            Phase <strong>{trip.phase}</strong> · Schedule version{" "}
-            {trip.scheduleVersion}
-          </p>
-          <Link to={`/plan/${trip.planId}/compare?run=${trip.comparisonId}`}>
-            Open original comparison
-          </Link>
+          <div className="int-trip-meta">
+            <p>{phaseLabels[trip.phase] ?? trip.phase}{accepted ? ` · ${accepted.site.name}` : ""}</p>
+            <Link className="int-link" to={`/plan/${trip.planId}/compare?run=${trip.comparisonId}`}>
+              Open original comparison <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+          {!trip.finishedAt && trip.phase !== "observing" && (actions[trip.phase] ?? []).filter(kind => kind !== "cancel").map((kind, index) => (
+            <button key={kind} className={index === 0 ? "int-primary" : undefined} disabled={pending || !!queued} onClick={() => void act(() => send(kind))}>
+              {tripActionLabels[kind]}
+            </button>
+          ))}
           {queued && (
             <article>
               <p>
@@ -350,7 +386,6 @@ export function TripPage() {
             <section className="obs-results__body obs-session">
               <ObservingSession
                 request={field}
-                siteId={accepted.site.id}
                 session={{
                   arrivedAt: trip.session.startedAt,
                   observedTargetIds: trip.completed,
@@ -359,6 +394,11 @@ export function TripPage() {
                 recordedSeconds={trip.session.recordedActiveSeconds}
                 blocks={blocks}
                 equipmentActions={live.value?.equipmentActions ?? []}
+                liveTarget={live.value && !trip.finishedAt ? {
+                  current: live.value.now?.planTargetId ?? null,
+                  next: live.value.next?.planTargetId ?? null,
+                  pointing: live.value.pointing,
+                } : undefined}
                 saving={pending || !!queued || trip.phase !== "observing"}
                 onToggle={(id) =>
                   void act(() => send("complete", { planTargetId: id }))
@@ -366,208 +406,139 @@ export function TripPage() {
               />
             </section>
           )}
-          {live.value && (
+          {live.value && !trip.finishedAt && (
             <article>
-              <h2>Flight Deck</h2>
-              <p>
-                Now {name(live.value.now?.planTargetId) || "—"} · Next{" "}
-                {name(live.value.next?.planTargetId) || "—"}
-              </p>
-              <p>
-                {live.value.usableMinutes} usable minutes · Weather{" "}
-                {live.value.weather?.status ?? "unknown"}{" "}
-                {live.value.weather?.source}{" "}
-                {live.value.weatherAgeSeconds != null
-                  ? `· ${Math.round(live.value.weatherAgeSeconds / 60)} min old`
-                  : ""}
-              </p>
-              {live.value.pointing && (
-                <p>
-                  Altitude {live.value.pointing.altitudeDeg.toFixed(1)}° ·
-                  Azimuth {live.value.pointing.azimuthDeg.toFixed(1)}°
-                </p>
-              )}
-              <p>
-                {[...live.value.warnings, ...live.value.equipmentActions].join(
-                  " · ",
-                )}
-              </p>
-              <ol>
-                {live.value.accepted.slots.map((s) => (
-                  <li key={s.kind + s.startsAt}>
-                    {s.kind} {name(s.planTargetId)} ·{" "}
-                    {instant(s.startsAt, trip.timeZone)}
-                  </li>
-                ))}
-              </ol>
-              <button
-                onClick={() => {
-                  setUpdated(undefined);
-                  setRevision((x) => x + 1);
-                }}
-              >
-                Refresh Flight Deck
-              </button>
+              <h2>Planned-site conditions</h2>
+              <p>{live.value.weather?.status === "available"
+                ? <>{live.value.weather.source}{live.value.weather.measurements?.cloudCoverPct != null ? ` · ${live.value.weather.measurements?.cloudCoverPct}% cloud cover` : ""}{live.value.weatherAgeSeconds != null ? ` · ${Math.max(0, Math.round(live.value.weatherAgeSeconds / 60))} min old` : ""}</>
+                : "Forecast unavailable for this site."}</p>
+              {live.value.at && <p>Session last checked {instant(live.value.at, trip.timeZone)}</p>}
+              <button onClick={() => setRevision((value) => value + 1)}>Refresh conditions</button>
             </article>
           )}
           {!trip.finishedAt && (
-            <article>
-              <h2>Trip actions</h2>
-              <label>
-                Event time override (ISO with UTC offset)
-                <input
-                  value={time}
-                  placeholder="Leave blank for now"
-                  onChange={(e) => setTime(e.target.value)}
-                />
-              </label>
-              <div className="int-row">
-                {(actions[trip.phase] ?? []).map((kind) => (
-                  <button
-                    key={kind}
-                    disabled={pending || !!queued}
-                    onClick={() => void act(() => send(kind))}
-                  >
-                    {(
-                      {
-                        ready: "Ready to observe",
-                        arrive: "Mark arrival",
-                        finish: "Finish trip",
-                      } as Record<string, string>
-                    )[kind] ?? kind}
-                  </button>
-                ))}
-              </div>
-              {trip.phase === "observing" && (
-                <>
-                  <label>
-                    Requested target
-                    <select
-                      value={target}
-                      onChange={(e) => setTarget(e.target.value)}
-                    >
-                      <option value="">Choose target</option>
-                      {data.value?.targets.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {name(t.id)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="int-row">
-                    {[
-                      "complete",
-                      "skip",
-                      "startExposure",
-                      "interruptExposure",
-                    ].map((kind) => (
-                      <button
-                        key={kind}
-                        disabled={!target || pending || !!queued}
-                        onClick={() =>
-                          void act(() => send(kind, { planTargetId: target }))
-                        }
-                      >
-                        {kind}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-              {(trip.phase === "observing" || trip.phase === "paused") && (
-                <>
-                  <form
-                    className="int-row"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const d = formData(e);
-                      void act(() => send("note", { note: d.note }));
-                    }}
-                  >
-                    <label>
-                      Field note
-                      <input name="note" required maxLength={2000} />
-                    </label>
-                    <button disabled={pending || !!queued}>Record note</button>
-                  </form>
-                  <form
-                    className="int-row"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const d = formData(e);
-                      void act(() =>
-                        send("reportObstruction", {
-                          sector: {
-                            azimuthFromDeg: Number(d.from),
-                            azimuthToDeg: Number(d.to),
-                            minimumClearAltitudeDeg: Number(d.alt),
-                          },
-                        }),
-                      );
-                    }}
-                  >
-                    <label>
-                      Obstruction start°
-                      <input
-                        type="number"
-                        min="0"
-                        max="360"
-                        name="from"
-                        required
-                      />
-                    </label>
-                    <label>
-                      Obstruction end°
-                      <input
-                        type="number"
-                        min="0"
-                        max="360"
-                        name="to"
-                        required
-                      />
-                    </label>
-                    <label>
-                      Minimum clear altitude°
-                      <input
-                        type="number"
-                        min="0"
-                        max="90"
-                        name="alt"
-                        required
-                      />
-                    </label>
-                    <button disabled={pending || !!queued}>
-                      Report obstruction
+            <article className="int-session-controls">
+              <div className="int-session-controls__head">
+                <h2>Session controls</h2>
+                {trip.phase === "observing" && (
+                  <div className="int-action-row">
+                    <button type="button" disabled={pending || !!queued || !!trip.exposure} onClick={() => void act(() => send("pause"))}>
+                      <Pause size={14} aria-hidden="true" /> Pause observing
                     </button>
-                  </form>
-                  <form
-                    className="int-row"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const d = formData(e);
+                    <button type="button" disabled={pending || !!queued || !!trip.exposure} onClick={() => void act(() => send("finish"))}>
+                      <Square size={13} aria-hidden="true" /> Finish trip
+                    </button>
+                  </div>
+                )}
+              </div>
+              {trip.exposure && <p className="int-help">Complete or interrupt the running exposure before pausing or finishing.</p>}
+              <Disclosure label="Advanced trip actions" className="int-session-tools">
+                {trip.phase === "observing" && (
+                  <section className="int-tool" aria-labelledby="target-tools">
+                    <h3 id="target-tools">Target actions</h3>
+                    <label>
+                      Target
+                      <select value={target} onChange={event => setTarget(event.target.value)}>
+                        <option value="" disabled>Select a target</option>
+                        {data.value?.targets.map(item => <option key={item.id} value={item.id}>{name(item.id)}</option>)}
+                      </select>
+                    </label>
+                    <div className="int-action-row">
+                      {["complete", "skip", "startExposure", "interruptExposure"].map(kind => (
+                        <button key={kind} type="button"
+                          disabled={!target || pending || !!queued || (
+                            kind === "interruptExposure" ? trip.exposure?.planTargetId !== target
+                              : kind === "startExposure" || kind === "skip" ? !!trip.exposure
+                              : !!trip.exposure && trip.exposure.planTargetId !== target
+                          )}
+                          onClick={() => void act(() => send(kind, { planTargetId: target }))}>
+                          {tripActionLabels[kind]}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                {(trip.phase === "observing" || trip.phase === "paused") && (
+                  <>
+                    <form className="int-tool" onSubmit={event => {
+                      event.preventDefault();
+                      const form = event.currentTarget;
+                      const { note } = formData(event);
+                      void act(async () => {
+                        await send("note", { note });
+                        form.reset();
+                        setNotice("Field note recorded.");
+                      });
+                    }}>
+                      <h3>Field note</h3>
+                      <label>What did you notice?
+                        <textarea name="note" rows={3} required maxLength={2000} />
+                      </label>
+                      <button disabled={pending || !!queued}>Add note</button>
+                    </form>
+                    <form className="int-tool" onSubmit={event => {
+                      event.preventDefault();
+                      const d = formData(event);
+                      void act(() => send("reportObstruction", { sector: {
+                        azimuthFromDeg: Number(d.from),
+                        azimuthToDeg: Number(d.to),
+                        minimumClearAltitudeDeg: Number(d.alt),
+                      } }));
+                    }}>
+                      <h3>Horizon obstruction</h3>
+                      <p className="int-help">Use compass bearings. North is 0° and east is 90°.</p>
+                      <div className="int-field-grid">
+                        <label>From bearing (°)<input type="number" min="0" max="360" step="any" name="from" required /></label>
+                        <label>To bearing (°)<input type="number" min="0" max="360" step="any" name="to" required /></label>
+                        <label>Clear altitude (°)<input type="number" min="0" max="90" step="any" name="alt" required /></label>
+                      </div>
+                      <button disabled={pending || !!queued}>Report obstruction</button>
+                    </form>
+                    <form className="int-tool" onSubmit={event => {
+                      event.preventDefault();
+                      const form = event.currentTarget;
+                      const { reason } = formData(event);
                       void act(async () => {
                         await api(section + "/revisions", {
                           method: "POST",
-                          body: {
-                            expectedScheduleVersion: trip.scheduleVersion,
-                            fromAt: time || new Date().toISOString(),
-                            reason: d.reason,
-                          },
+                          body: { expectedScheduleVersion: trip.scheduleVersion, fromAt: eventTime(), reason },
                         });
-                        setRevision((x) => x + 1);
+                        form.reset();
+                        setNotice("Schedule revision requested.");
+                        setRevision(value => value + 1);
                       });
-                    }}
-                  >
-                    <label>
-                      Revision reason
-                      <input name="reason" maxLength={200} required />
+                    }}>
+                      <h3>Update the schedule</h3>
+                      <p className="int-help">Your accepted schedule stays active while you review the proposal.</p>
+                      <label>Reason for the change<input name="reason" maxLength={200} required /></label>
+                      <button disabled={pending || !!queued}>Propose revision</button>
+                    </form>
+                  </>
+                )}
+                <form className="int-tool" onSubmit={event => {
+                  event.preventDefault();
+                  const { kind, occurredAt } = formData(event);
+                  void act(() => send(kind, {}, occurredAt));
+                }}>
+                  <h3>Log a past action</h3>
+                  <p className="int-help">Use the observing site's local time, {trip.timeZone}.</p>
+                  <div className="int-field-grid int-field-grid--time">
+                    <label>Action
+                      <select name="kind" required defaultValue="">
+                        <option value="" disabled>Select an action</option>
+                        {(actions[trip.phase] ?? []).filter(kind => kind !== "cancel").map(kind => <option key={kind} value={kind}>{tripActionLabels[kind]}</option>)}
+                      </select>
                     </label>
-                    <button disabled={pending || !!queued}>
-                      Propose revision
-                    </button>
-                  </form>
-                </>
-              )}
+                    <label>Local date and time<input type="datetime-local" name="occurredAt" required /></label>
+                  </div>
+                  <button disabled={pending || !!queued || !!trip.exposure}>Log action</button>
+                </form>
+                <div className="int-tool">
+                  <button type="button" disabled={pending || !!queued || !!trip.exposure} onClick={() => {
+                    if (window.confirm("Cancel this trip?")) void act(() => send("cancel"));
+                  }}>Cancel trip</button>
+                </div>
+              </Disclosure>
             </article>
           )}
           {live.value?.pending && (
@@ -609,14 +580,15 @@ export function TripPage() {
             </article>
           )}
           <article>
-            <h2>Recorded events</h2>
+            <Disclosure label="Recorded events">
             <ul>
               {data.value?.events.map((e) => (
                 <li key={e.clientEventId}>
-                  {e.kind} · {instant(e.occurredAt, trip.timeZone)} {e.note}
+                  {tripActionLabels[e.kind] ?? e.kind} · {instant(e.occurredAt, trip.timeZone)} {e.note}
                 </li>
               ))}
             </ul>
+            </Disclosure>
           </article>
           {session && trip.phase === "finished" && (
             <article>
@@ -741,7 +713,7 @@ export function Profile() {
   const { act, error, pending } = useAction();
   const [notice, setNotice] = useState("");
   return (
-    <Shell title="Observer profile">
+    <Shell title="Edit profile" actions={<Link className="int-link" to="/profile"><ArrowLeft size={15} aria-hidden="true" /> Back to profile</Link>}>
       <Result error={error || p.error} waiting={!p.value} />
       {p.value && (
         <form
@@ -765,7 +737,9 @@ export function Profile() {
             });
           }}
         >
-          <article>
+          <article className="int-narrow">
+            <h2>Observer details</h2>
+            {p.value.avatarUrl && <img className="int-avatar" src={p.value.avatarUrl} alt="Current profile avatar" referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true; }} />}
             <label>
               Display name
               <input
@@ -791,7 +765,7 @@ export function Profile() {
               />
             </label>
             <label>
-              Avatar URL
+              Avatar URL (optional)
               <input
                 name="avatar"
                 type="url"
@@ -807,7 +781,7 @@ export function Profile() {
               Allow signed-in observers to discover my profile
             </label>
             <p>Turning off discovery revokes your published sessions.</p>
-            <button disabled={pending}>Save profile</button>
+            <button className="int-primary" disabled={pending}>{pending ? "Saving profile…" : "Save profile"}</button>
             {notice && <p role="status">{notice}</p>}
           </article>
         </form>
@@ -829,11 +803,10 @@ export function Community() {
   const [results, setResults] = useState<Observer[]>([]);
   const [person, setPerson] = useState<Observer>();
   const [activities, setActivities] = useState<ActivityPage>();
-  const [selected, setSelected] = useState<Activity>();
+  const [searched, setSearched] = useState(false);
   const initial = useLoad(() => api<ActivityPage>("/feed"), []);
   const currentFeed = feed ?? initial.value;
   async function open(handle: string) {
-    setSelected(undefined);
     const [observer, cards] = await Promise.all([
       api<Observer>("/observers/" + pathId(handle)),
       api<ActivityPage>("/observers/" + pathId(handle) + "/activities"),
@@ -845,21 +818,13 @@ export function Community() {
     if (!data) return null;
     return (
       <>
-        <ul>
-          {data.items.map((a) => (
-            <li key={a.id}>
-              <button
-                onClick={() =>
-                  void act(async () => {
-                    setSelected(undefined);
-                    setSelected(
-                      await api<Activity>("/activities/" + pathId(a.id)),
-                    );
-                  })
-                }
-              >
-                {a.card.title} · {a.author.displayName}
-              </button>
+        <ul className="int-activity-list">
+          {data.items.map(activity => (
+            <li key={activity.id}>
+              <Link className="int-link" to={`/community/activity/${pathId(activity.id)}`}>
+                {activity.card.title} <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              <p>{activity.author.displayName} · {activity.card.observingDate}</p>
             </li>
           ))}
         </ul>
@@ -890,30 +855,31 @@ export function Community() {
     );
   }
   return (
-    <Shell title="Community">
+    <Shell title="Discover observers" actions={<Link className="int-link" to="/community"><ArrowLeft size={15} aria-hidden="true" /> Back to community</Link>}>
       <Result error={error || initial.error} waiting={!initial.value} />
       <form
         className="int-row"
         onSubmit={(e) => {
           e.preventDefault();
           const d = formData(e);
-          void act(async () =>
-            setResults(
-              await api<Observer[]>("/observers?" + query({ q: d.search })),
-            ),
-          );
+          void act(async () => {
+            setResults(await api<Observer[]>("/observers?" + query({ q: d.search.trim() })));
+            setSearched(true);
+          });
         }}
       >
         <label>
           Find observers
-          <input name="search" />
+          <input name="search" type="search" placeholder="Name or handle" required />
         </label>
-        <button disabled={pending}>Search community</button>
+        <button className="int-primary" disabled={pending}>{pending ? "Searching…" : "Search observers"}</button>
       </form>
-      {results.map((r) => (
-        <button key={r.handle} onClick={() => void act(() => open(r.handle))}>
-          {r.displayName} · @{r.handle}
-        </button>
+      {searched && !results.length && <p role="status">No observers found. Try another name or handle.</p>}
+      {results.map(observer => (
+        <article className="int-row" key={observer.handle}>
+          <div><h2>{observer.displayName}</h2><p>@{observer.handle}</p></div>
+          <button disabled={pending} onClick={() => void act(() => open(observer.handle))}>View observer</button>
+        </article>
       ))}
       {person && (
         <article>
@@ -938,7 +904,6 @@ export function Community() {
           {cards(activities, person.handle)}
         </article>
       )}
-      {selected && <ActivityCard card={selected.card} />}
       <h2>Following feed</h2>
       <button
         disabled={pending}
@@ -949,6 +914,22 @@ export function Community() {
         Refresh feed
       </button>
       {cards(currentFeed)}
+    </Shell>
+  );
+}
+
+export function SharedActivity() {
+  const { activityId } = useParams();
+  const result = useLoad(() => api<Activity>("/activities/" + pathId(activityId!)), [activityId]);
+  return (
+    <Shell title={result.value?.card.title ?? "Shared session"} actions={<Link className="int-link" to="/community"><ArrowLeft size={15} aria-hidden="true" /> Back to community</Link>}>
+      {result.error ? <p role="alert">This session is unavailable. It may have been removed or made private.</p> :
+        !result.value ? <p role="status">Loading the shared session…</p> : (
+          <>
+            <p>{result.value.author.displayName} · @{result.value.author.handle}</p>
+            <ActivityCard card={result.value.card} showTitle={false} />
+          </>
+        )}
     </Shell>
   );
 }
@@ -1004,6 +985,7 @@ export function Notifications() {
       <Result error={error || result.error} waiting={!data} />
       {data && (
         <>
+          <div className="int-inbox-toolbar">
           <p role="status">{data.unreadCount} unread</p>
           <button
             disabled={pending || !data.unreadCount}
@@ -1028,14 +1010,15 @@ export function Notifications() {
             />{" "}
             Unread only
           </label>
-          {data.items.length === 0 && <p>No notifications here yet.</p>}
+          </div>
+          {data.items.length === 0 && <p>{unread ? "You’ve read all your notifications." : "No notifications here yet."}</p>}
           {data.items.map((n) => (
             <article key={n.id}>
               <h2>{labels[n.kind] ?? n.kind}</h2>
               <p>
                 {instant(n.availableAt)} · {n.readAt ? "Read" : "Unread"}
               </p>
-              <Link to={`/trip/${n.tripId}`}>Open trip</Link>{" "}
+              <Link className="int-link" to={`/trip/${n.tripId}`}>Open trip <ArrowUpRight size={15} aria-hidden="true" /></Link>{" "}
               {!n.readAt && (
                 <button
                   disabled={pending}
@@ -1099,12 +1082,17 @@ type Report = { id: string; low: number; high: number; observedAt: string };
 type Evidence = {
   conditions: {
     source: string;
+    sourceKind?: string;
     status: string;
     validAt: string;
     measurements: Record<string, number | null> | null;
   };
   provisional: boolean;
-  sky: Record<string, number | null>;
+  sky: {
+    twilight: string;
+    nextAstronomicalDusk: string | null;
+    nextAstronomicalDawn: string | null;
+  } & Partial<Record<string, string | number | null>>;
 };
 type Drive = {
   status: string;
@@ -1112,283 +1100,286 @@ type Drive = {
   distanceMeters: number | null;
   durationSeconds: number | null;
 };
+const weatherLabels: Record<string, [string, string]> = {
+  temperatureC: ["Temperature", "°C"],
+  dewPointC: ["Dew point", "°C"],
+  cloudCoverPct: ["Cloud cover", "%"],
+  windSpeedKmh: ["Wind", " km/h"],
+  gustSpeedKmh: ["Wind gusts", " km/h"],
+  humidityPct: ["Humidity", "%"],
+  precipitationMm: ["Precipitation", " mm"],
+  sunAltitudeDeg: ["Sun altitude", "°"],
+  moonAltitudeDeg: ["Moon altitude", "°"],
+  moonAzimuthDeg: ["Moon bearing", "°"],
+  targetAltitudeDeg: ["Target altitude", "°"],
+  targetAzimuthDeg: ["Target bearing", "°"],
+  moonIlluminationPct: ["Moon illumination", "%"],
+  moonSeparationDeg: ["Moon separation", "°"],
+  seeingArcsec: ["Seeing", "″"],
+  transparency: ["Transparency", ""],
+  dustUgM3: ["Dust", " µg/m³"],
+};
+
+function bearing(value: string, maximum: number) {
+  return value.trim() !== "" && Number.isFinite(Number(value)) && Math.abs(Number(value)) <= maximum;
+}
+
 export function Conditions() {
   const { act, error, pending } = useAction();
-  const quiz = useLoad(() => api<Quiz>("/darkness/quiz", { public: true }), []);
+  const [quizRetry, setQuizRetry] = useState(0);
+  const quiz = useLoad(() => api<Quiz>("/darkness/quiz", { public: true }), [quizRetry]);
   const [sites, setSites] = useState<Site[]>([]);
   const [site, setSite] = useState("");
   const [baseline, setBaseline] = useState<Darkness>();
   const [evidence, setEvidence] = useState<Evidence>();
   const [drive, setDrive] = useState<Drive>();
   const [records, setRecords] = useState<Report[]>();
-  const [coords, setCoords] = useState({ lat: 36.4251, lon: 2.8782 });
+  const [lastReport, setLastReport] = useState<Report>();
+  const [position, setPosition] = useState({ lat: "36.4251", lon: "2.8782" });
+  const [searchedPosition, setSearchedPosition] = useState<{ lat: number; lon: number }>();
+  const [locating, setLocating] = useState(false);
+  const [locationNotice, setLocationNotice] = useState("");
+  const validPosition = bearing(position.lat, 90) && bearing(position.lon, 180);
+  const coords = { lat: Number(position.lat), lon: Number(position.lon) };
+
+  function updatePosition(next: typeof position) {
+    setPosition(next);
+    setLocationNotice("");
+    setBaseline(undefined);
+    setSites([]);
+    setSite("");
+    setSearchedPosition(undefined);
+    setEvidence(undefined);
+    setDrive(undefined);
+    setLastReport(undefined);
+  }
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setLocationNotice("Location is unavailable. Enter coordinates below.");
+      return;
+    }
+    setLocating(true);
+    setLocationNotice("");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: current }) => {
+        updatePosition({ lat: current.latitude.toFixed(5), lon: current.longitude.toFixed(5) });
+        setLocationNotice("Your current location is selected.");
+        setLocating(false);
+      },
+      () => {
+        setLocationNotice("Could not get your location. Enter coordinates below.");
+        setLocating(false);
+      },
+      { timeout: 8000 },
+    );
+  }
+
   return (
-    <Shell title="Sky conditions and darkness">
-      <Result error={error || quiz.error} />
-      <form
-        className="int-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const d = formData(e);
-          void act(async () => {
-            const [dark, nearby] = await Promise.all([
-              api<Darkness>("/darkness?" + query(coords), { public: true }),
-              api<Site[]>(
-                "/sites?" + query({ ...coords, radiusKm: Number(d.radius) }),
-              ),
-            ]);
-            setBaseline(dark);
-            setSites(nearby);
-            setSite(nearby[0]?.id ?? "");
-            setEvidence(undefined);
-            setDrive(undefined);
-          });
-        }}
-      >
-        <label>
-          Latitude
-          <input
-            type="number"
-            required
-            step="any"
-            min="-90"
-            max="90"
-            value={coords.lat}
-            onChange={(e) =>
-              setCoords({ ...coords, lat: Number(e.target.value) })
-            }
-          />
-        </label>
-        <label>
-          Longitude
-          <input
-            type="number"
-            required
-            step="any"
-            min="-180"
-            max="180"
-            value={coords.lon}
-            onChange={(e) =>
-              setCoords({ ...coords, lon: Number(e.target.value) })
-            }
-          />
-        </label>
-        <label>
-          Radius in km
-          <input
-            name="radius"
-            type="number"
-            step="any"
-            min="0.05"
-            defaultValue="30"
-          />
-        </label>
-        <button disabled={pending}>Find sky darkness and sites</button>
-      </form>
-      {baseline && (
-        <p>
-          Baseline darkness · Bortle {baseline.estimatedBortle ?? "unknown"} ·{" "}
-          {baseline.source ?? baseline.status}
-        </p>
-      )}
-      {sites.length > 0 && (
-        <article>
-          <form
-            className="int-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const d = formData(e);
-              void act(async () =>
-                setEvidence(
-                  await api<Evidence>("/sites/" + pathId(site) + "/evidence", {
-                    method: "POST",
-                    body: {
-                      at: d.at || new Date().toISOString(),
-                      weather: d.weather,
-                      body: d.body || null,
-                    },
-                  }),
-                ),
-              );
-            }}
-          >
-            <label>
-              Site
-              <select
-                value={site}
-                onChange={(e) => {
-                  setSite(e.target.value);
-                  setEvidence(undefined);
-                  setDrive(undefined);
-                }}
-              >
-                {sites.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Forecast time with UTC offset
-              <input name="at" placeholder="Leave blank for now" />
-            </label>
-            <label>
-              Solar system target
-              <select name="body">
-                <option value="">Sky overview</option>
-                {[
-                  "Moon",
-                  "Mercury",
-                  "Venus",
-                  "Mars",
-                  "Jupiter",
-                  "Saturn",
-                  "Uranus",
-                  "Neptune",
-                ].map((body) => (
-                  <option key={body}>{body}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Weather source
-              <select name="weather">
-                <option value="live">Live forecast</option>
-                <option value="organizer">Organizer records</option>
-              </select>
-            </label>
-            <button disabled={pending}>Get site conditions</button>
-          </form>
-          {evidence && (
-            <>
-              <p>
-                {evidence.conditions.source} · {evidence.conditions.status} ·{" "}
-                {instant(evidence.conditions.validAt)}
-                {evidence.provisional ? " · Provisional" : ""}
-              </p>
-              <dl>
-                {Object.entries({
-                  ...evidence.conditions.measurements,
-                  ...evidence.sky,
-                }).map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{key}</dt>
-                    <dd>{value ?? "Unknown"}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          )}
-          <form
-            className="int-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const d = formData(e);
+    <Shell title="Sky conditions">
+      <p className="int-page-intro">Find nearby observing sites, check their conditions, or log what you can see from your location.</p>
+      <Result error={error} />
+      <div className="int-conditions-grid">
+        <div>
+          <article className="int-conditions-card" aria-labelledby="conditions-location">
+            <div className="int-card-heading">
+              <div>
+                <h2 id="conditions-location">Find observing sites</h2>
+                <p>Check baseline darkness and sites near a position.</p>
+              </div>
+              <button type="button" disabled={locating || pending} onClick={locate}>
+                <LocateFixed size={15} aria-hidden="true" /> {locating ? "Getting location…" : "Use my location"}
+              </button>
+            </div>
+            {locationNotice && <p role="status">{locationNotice}</p>}
+            <form className="int-card-form" onSubmit={event => {
+              event.preventDefault();
+              if (!validPosition) return;
+              const { radius } = formData(event);
               void act(async () => {
-                setDrive(
-                  await api<Drive>("/sites/" + pathId(site) + "/route", {
-                    method: "POST",
-                    body: {
-                      origin: coords,
-                      accessPoint: { lat: Number(d.lat), lon: Number(d.lon) },
-                    },
-                  }),
-                );
+                const [dark, nearby] = await Promise.all([
+                  api<Darkness>("/darkness?" + query(coords), { public: true }),
+                  api<Site[]>("/sites?" + query({ ...coords, radiusKm: Number(radius) })),
+                ]);
+                setSearchedPosition(coords);
+                setBaseline(dark);
+                setSites(nearby);
+                setSite(nearby[0]?.id ?? "");
+                setEvidence(undefined);
+                setDrive(undefined);
               });
-            }}
-          >
-            <label>
-              Access latitude
-              <input
-                name="lat"
-                type="number"
-                step="any"
-                min="-90"
-                max="90"
-                required
-              />
-            </label>
-            <label>
-              Access longitude
-              <input
-                name="lon"
-                type="number"
-                step="any"
-                min="-180"
-                max="180"
-                required
-              />
-            </label>
-            <button disabled={pending}>Estimate driving route</button>
-          </form>
-          {drive && (
-            <p>
-              {drive.status === "available"
-                ? `${Math.round((drive.distanceMeters ?? 0) / 1000)} km · ${Math.round((drive.durationSeconds ?? 0) / 60)} min`
-                : drive.reason}
-            </p>
+            }}>
+              <div className="int-field-grid">
+                <label>Latitude (°)
+                  <input type="number" required step="any" min="-90" max="90" value={position.lat} disabled={pending || locating}
+                    onChange={event => updatePosition({ ...position, lat: event.target.value })} />
+                </label>
+                <label>Longitude (°)
+                  <input type="number" required step="any" min="-180" max="180" value={position.lon} disabled={pending || locating}
+                    onChange={event => updatePosition({ ...position, lon: event.target.value })} />
+                </label>
+                <label>Search radius (km)
+                  <input name="radius" type="number" step="any" min="0.05" max="20040" defaultValue="30" required />
+                </label>
+              </div>
+              <button className="int-primary" disabled={pending || locating || !validPosition}>{pending ? "Working…" : "Find sites"}</button>
+            </form>
+            {baseline && <div className="int-evidence-result" role="status">
+              <strong>{baseline.estimatedBortle == null ? "Baseline darkness unavailable" : `Baseline darkness · Bortle ${baseline.estimatedBortle}`}</strong>
+              {baseline.source && <p>{baseline.source}</p>}
+              {!sites.length && <p>No sites found in this radius. Try a wider search.</p>}
+            </div>}
+          </article>
+          {site && searchedPosition && (
+            <article className="int-conditions-card">
+              <div className="int-card-heading">
+                <div>
+                  <h2>Site outlook</h2>
+                  <p>Check weather and sky readings for a selected site.</p>
+                </div>
+              </div>
+              <form className="int-card-form" onSubmit={event => {
+                event.preventDefault();
+                const d = formData(event);
+                void act(async () => {
+                  const at = d.at ? new Date(d.at) : new Date();
+                  if (!Number.isFinite(at.getTime())) throw new Error("Choose a valid date and time.");
+                  setEvidence(await api<Evidence>("/sites/" + pathId(site) + "/evidence", {
+                    method: "POST",
+                    body: { at: at.toISOString(), weather: d.weather, body: d.body || null },
+                  }));
+                });
+              }}>
+                <div className="int-field-grid int-field-grid--time">
+                  <label>Observing site
+                    <select value={site} disabled={pending} onChange={event => {
+                      setSite(event.target.value);
+                      setEvidence(undefined);
+                      setDrive(undefined);
+                    }}>
+                      {sites.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    </select>
+                  </label>
+                  <label>Sky target
+                    <select name="body" disabled={pending}>
+                      <option value="">General sky conditions</option>
+                      {["Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"].map(body => <option key={body}>{body}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <Disclosure label="Forecast time and source">
+                  <div className="int-field-grid int-field-grid--time">
+                    <label>Date and time (optional)<input name="at" type="datetime-local" /></label>
+                    <label>Weather source
+                      <select name="weather">
+                        <option value="live">Live forecast</option>
+                        <option value="organizer">Archived records</option>
+                      </select>
+                    </label>
+                  </div>
+                  <p className="int-help">Times entered here use your device’s time zone. Leave the date empty for current conditions.</p>
+                </Disclosure>
+                <button className="int-primary" disabled={pending}>Check conditions</button>
+              </form>
+              {evidence && (
+                <div className="int-evidence-result" aria-live="polite">
+                  <strong>{evidence.conditions.status === "available" ? evidence.conditions.sourceKind === "organizerRecord" ? "Archived conditions" : "Forecast" : "Weather readings unavailable"}</strong>
+                  <p>{evidence.conditions.source} · {instant(evidence.conditions.validAt)}{evidence.provisional ? " · Provisional" : ""}</p>
+                  <dl>
+                    {Object.entries({ ...evidence.conditions.measurements, ...evidence.sky }).map(([key, value]) => {
+                      const metric = weatherLabels[key];
+                      if (!metric || typeof value !== "number") return null;
+                      const [label, unit] = metric;
+                      return <div key={key}><dt>{label}</dt><dd>{value.toLocaleString(undefined, { maximumFractionDigits: 1 })}{unit}</dd></div>;
+                    })}
+                    {evidence.sky.twilight && <div><dt>Sky light</dt><dd>{evidence.sky.twilight === "day" ? "Daylight" : evidence.sky.twilight === "night" ? "Night" : `${evidence.sky.twilight} twilight`}</dd></div>}
+                    {evidence.sky.nextAstronomicalDusk && <div><dt>Next astronomical dusk</dt><dd>{instant(evidence.sky.nextAstronomicalDusk)}</dd></div>}
+                    {evidence.sky.nextAstronomicalDawn && <div><dt>Next astronomical dawn</dt><dd>{instant(evidence.sky.nextAstronomicalDawn)}</dd></div>}
+                  </dl>
+                </div>
+              )}
+              <Disclosure label="Estimate driving route" className="int-conditions-disclosure">
+                <form className="int-card-form" onSubmit={event => {
+                  event.preventDefault();
+                  const d = formData(event);
+                  void act(async () => setDrive(await api<Drive>("/sites/" + pathId(site) + "/route", {
+                    method: "POST",
+                    body: { origin: searchedPosition, accessPoint: { lat: Number(d.lat), lon: Number(d.lon) } },
+                  })));
+                }}>
+                  <p className="int-help">Enter the coordinates of the parking or road access point.</p>
+                  <div className="int-field-grid int-field-grid--time">
+                    <label>Access latitude (°)<input name="lat" type="number" step="any" min="-90" max="90" required /></label>
+                    <label>Access longitude (°)<input name="lon" type="number" step="any" min="-180" max="180" required /></label>
+                  </div>
+                  <button disabled={pending}>Estimate drive</button>
+                </form>
+                {drive && <p role="status">{drive.status === "available" && drive.distanceMeters != null && drive.durationSeconds != null
+                  ? `${Math.round(drive.distanceMeters / 1000)} km · ${Math.round(drive.durationSeconds / 60)} min`
+                  : "A driving estimate is unavailable for this access point."}</p>}
+              </Disclosure>
+            </article>
           )}
-        </article>
-      )}
-      {quiz.value && (
-        <article>
-          <h2>Darkness field report</h2>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const d = formData(e);
+        </div>
+        <article className="int-conditions-card" aria-labelledby="darkness-report">
+          <div className="int-card-heading">
+            <div>
+              <h2 id="darkness-report">Darkness field report</h2>
+              <p>Record what you can see from your current observing spot.</p>
+            </div>
+          </div>
+          {validPosition && <p className="int-location-label"><MapPin size={14} aria-hidden="true" /> {coords.lat.toFixed(4)}°, {coords.lon.toFixed(4)}°</p>}
+          {!validPosition && <p className="int-help">Enter valid coordinates before saving a report.</p>}
+          {quiz.error ? (
+            <div>
+              <p role="alert">The field report questions could not load.</p>
+              <button type="button" onClick={() => setQuizRetry(value => value + 1)}>Retry</button>
+            </div>
+          ) : quiz.value ? (
+            <form className="int-card-form" onSubmit={event => {
+              event.preventDefault();
+              if (!validPosition) return;
+              const form = event.currentTarget;
+              const d = formData(event);
+              const currentQuiz = quiz.value!;
               void act(async () => {
-                await api("/darkness/reports", {
+                const saved = await api<Report>("/darkness/reports", {
                   method: "POST",
                   body: {
-                    ...coords,
-                    version: quiz.value!.version,
-                    observedAt: new Date().toISOString(),
-                    answers: Object.fromEntries(
-                      quiz.value!.questions.map((q) => [
-                        q.q_id,
-                        Number(d[q.q_id]),
-                      ]),
-                    ),
+                    ...coords, version: currentQuiz.version, observedAt: new Date().toISOString(),
+                    answers: Object.fromEntries(currentQuiz.questions.map(question => [question.q_id, Number(d[question.q_id])])),
                   },
                 });
-                setRecords(await api<Report[]>("/me/darkness-reports"));
+                setLastReport(saved);
+                setRecords(previous => previous ? [saved, ...previous] : undefined);
+                form.reset();
               });
-            }}
-          >
-            {quiz.value.questions.map((q) => (
-              <label key={q.q_id}>
-                {q.question}
-                <select name={q.q_id} required>
-                  <option value="">Choose answer</option>
-                  {q.options.map((o, i) => (
-                    <option value={i} key={i}>
-                      {o.text}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <button disabled={pending}>Save darkness report</button>
-          </form>
-          <button
-            disabled={pending}
-            onClick={() =>
-              void act(async () =>
-                setRecords(await api<Report[]>("/me/darkness-reports")),
-              )
-            }
-          >
-            Load my reports
-          </button>
-          {records?.map((r) => (
-            <p key={r.id}>
-              {instant(r.observedAt)} · Estimated Bortle {r.low}–{r.high}
-            </p>
-          ))}
+            }}>
+              <div className="int-report-questions">
+                {quiz.value.questions.map(question => (
+                  <label key={question.q_id}>{question.question}
+                    <select name={question.q_id} defaultValue="" required>
+                      <option value="" disabled>Select an answer</option>
+                      {question.options.map((option, index) => <option value={index} key={index}>{option.text}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <button className="int-primary" disabled={pending || locating || !validPosition}>Save field report</button>
+            </form>
+          ) : <p role="status">Loading field report questions…</p>}
+          {lastReport && <p className="int-evidence-result" role="status">Report saved · Estimated Bortle {lastReport.low}–{lastReport.high}</p>}
+          <Disclosure label="Previous reports" className="int-conditions-disclosure">
+            {records ? records.length ? (
+              <ul>
+                {records.map(report => <li key={report.id}>{instant(report.observedAt)} · Estimated Bortle {report.low}–{report.high}</li>)}
+              </ul>
+            ) : <p>No field reports recorded yet.</p> : (
+              <button type="button" disabled={pending} onClick={() => void act(async () => setRecords(await api<Report[]>("/me/darkness-reports")))}>Load previous reports</button>
+            )}
+          </Disclosure>
         </article>
-      )}
+      </div>
     </Shell>
   );
 }

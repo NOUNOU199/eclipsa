@@ -164,30 +164,18 @@
 
 .dash-brand {
   display: flex;
-  align-items: center;
-  gap: 11px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   padding: 4px 8px 2px;
 }
 
 .dash-brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   color: #ffffff;
-  filter: drop-shadow(0 0 6px rgba(159, 180, 255, 0.55));
 }
 
-.dash-brand__copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
 
-.dash-brand__name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
 
 .dash-brand__tag {
   color: var(--d-text-3);
@@ -2829,4 +2817,38 @@
     font-size: 9px;
     white-space: normal;
   }
+}
+
+.dash-plan-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-plan-card__actions a {
+  min-height: 36px;
+}
+
+.dash-plan-feedback {
+  margin: 0 0 12px;
+}
+
+.dash-confirm {
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 24px;
+  color: var(--d-text);
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 16px;
+}
+
+.dash-confirm::backdrop {
+  background: rgb(0 0 0 / .72);
+}
+
+.dash-confirm p {
+  margin: 12px 0 18px;
+  overflow-wrap: anywhere;
 }

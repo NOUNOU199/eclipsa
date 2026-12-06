@@ -61,6 +61,12 @@ def decision(client, url, revision, action, version=1):
 def test_offline_lifecycle_and_history(clients):
     web, mobile, other = clients
     url, p, opt, selection_url, selection = selected(web)
+    assert mobile.get(selection_url).json()["id"] == url.rsplit("/", 1)[1]
+    assert other.get(selection_url).status_code == 404
+    assert (
+        web.delete(f"{API}/plans/{p['id']}", params={"expectedVersion": 1}).status_code
+        == 409
+    )
     for client, code in [(web, 409), (other, 404)]:
         assert client.post(selection_url, json=selection).status_code == code
     assert event(web, url, "ready", 0).status_code == 409
@@ -110,6 +116,7 @@ def test_offline_lifecycle_and_history(clients):
         == other.get(API + "/me/sessions").json()
         == []
     )
+    assert web.get(selection_url).json() is None
     t2 = web.post(selection_url, json=selection).json()
     end = event(web, API + "/trips/" + t2["id"], "cancel", 10)
     assert end.status_code == 200 and end.json()["session"] is None

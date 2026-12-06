@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/brand.dart';
 import '../core/widgets.dart';
 import '../shared/providers.dart';
 import 'router.dart';
@@ -98,10 +99,13 @@ class _SignInState extends ConsumerState<_SignIn> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.blur_circular, size: 44),
-        const SizedBox(height: 14),
-        Text('AstroGaze', style: Theme.of(context).textTheme.headlineLarge),
-        const SizedBox(height: 8),
+        const BrandLockup(height: 26),
+        const SizedBox(height: 40),
+        Text(
+          hosted ? 'Log in to AstroGaze' : 'Open AstroGaze',
+          style: Theme.of(context).textTheme.headlineLarge,
+        ),
+        const SizedBox(height: 10),
         Text(
           hosted
               ? 'Sign in with your AstroGaze account.'
@@ -124,7 +128,7 @@ class _SignInState extends ConsumerState<_SignIn> {
             decoration: const InputDecoration(labelText: 'Password'),
           ),
         ],
-        const SizedBox(height: 15),
+        const SizedBox(height: 20),
         FilledButton(
           onPressed: busy
               ? null

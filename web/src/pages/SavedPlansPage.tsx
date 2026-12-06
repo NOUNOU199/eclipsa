@@ -1,5 +1,5 @@
 import "../styles/dashboard.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -8,6 +8,7 @@ import {
   NotebookPen,
   Plus,
   Target,
+  Trash2,
 } from "lucide-react";
 import DashboardLayout from "../dashboard/DashboardLayout";
 import DashboardPageHeader from "../dashboard/DashboardPageHeader";
@@ -15,6 +16,7 @@ import DashboardSkeleton from "../dashboard/DashboardSkeleton";
 import DashboardError from "../dashboard/DashboardError";
 import DashboardEmptyState from "../dashboard/DashboardEmptyState";
 import { useDashboardData } from "../dashboard/useDashboardData";
+import { api, ApiError, query } from "../services/api";
 import type { PlanSummary } from "../dashboard/types";
 
 type Filter = "all" | "ready" | "draft";
@@ -37,12 +39,54 @@ const EMPTY_PLANS: PlanSummary[] = [];
 export default function SavedPlansPage() {
   const { status, data, reload } = useDashboardData();
   const [filter, setFilter] = useState<Filter>("all");
+  const [selected, setSelected] = useState<PlanSummary | null>(null);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const listHeading = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (selected) dialog.current?.showModal();
+  }, [selected]);
+
+  function close(restoreFocus = true) {
+    dialog.current?.close();
+    setSelected(null);
+    if (restoreFocus) trigger.current?.focus();
+    else listHeading.current?.focus();
+  }
+
+  async function removeDraft() {
+    if (!selected || deleting || selected.inputVersion == null) return;
+    const path = "/plans/" + encodeURIComponent(selected.id);
+    setDeleting(true);
+    setError("");
+    try {
+      await api(path + "?" + query({ expectedVersion: selected.inputVersion }), { method: "DELETE" });
+      setRemoved(previous => [...previous, selected.id]);
+      setNotice(`Deleted ${selected.name}.`);
+      close(false);
+    } catch (cause) {
+      if (cause instanceof ApiError && [404, 409].includes(cause.status)) {
+        setNotice(cause.status === 409 ? cause.message : "This draft is no longer available.");
+        close(false);
+        reload();
+      } else {
+        setError("Could not delete the draft. Check your connection and try again.");
+      }
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     document.title = "Saved plans — AstroGaze";
   }, []);
 
-  const plans = data?.savedPlans ?? EMPTY_PLANS;
+  const plans = useMemo(() => (data?.savedPlans ?? EMPTY_PLANS).filter(plan => !removed.includes(plan.id)), [data, removed]);
   const filtered = useMemo(
     () => (filter === "all" ? plans : plans.filter((plan) => plan.status === filter)),
     [plans, filter]
@@ -72,7 +116,7 @@ export default function SavedPlansPage() {
 
       <main className="dash-content">
         <section className="dash-panel" data-anim="reveal" aria-label="Saved plans">
-          <div className="dash-toolbar">
+          <div className="dash-toolbar" ref={listHeading} tabIndex={-1}>
             <div className="dash-filter-tabs" role="tablist" aria-label="Filter plans">
               {FILTERS.map((item) => {
                 const count =
@@ -102,15 +146,11 @@ export default function SavedPlansPage() {
             </span>
           </div>
 
+          {notice && <p className="dash-plan-feedback" role="status">{notice}</p>}
           {filtered.length ? (
             <div className="dash-plan-grid">
               {filtered.map((plan) => (
-                <Link
-                  className="dash-plan-card"
-                  to={`/plan/${plan.id}/${plan.comparisonId ? "compare?run=" + plan.comparisonId : plan.hasComparison ? "compare" : "edit"}`}
-                  key={plan.id}
-                  aria-label={`Reopen ${plan.name}`}
-                >
+                <article className="dash-plan-card" key={plan.id}>
                   <div className="dash-plan-card__top">
                     <span className="dash-plan-card__icon" aria-hidden="true">
                       <NotebookPen size={18} strokeWidth={1.5} />
@@ -149,12 +189,27 @@ export default function SavedPlansPage() {
                     <span className="dash-chip">
                       {INSTRUMENT_LABELS[plan.instrument]}
                     </span>
-                    <span className="dash-plan-card__open">
-                      Open plan
-                      <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-                    </span>
+                    <div className="dash-plan-card__actions">
+                      {plan.status === "draft" && plan.canDeleteDraft && plan.inputVersion != null && (
+                        <button className="dash-btn dash-btn--ghost" type="button" aria-label={`Delete draft: ${plan.name}`} onClick={event => {
+                          trigger.current = event.currentTarget;
+                          setNotice("");
+                          setError("");
+                          setSelected(plan);
+                        }}>
+                          <Trash2 size={14} aria-hidden="true" /> Delete draft
+                        </button>
+                      )}
+                      <Link
+                        className="dash-plan-card__open"
+                        to={`/plan/${plan.id}/${plan.comparisonId ? "compare?run=" + plan.comparisonId : plan.hasComparison ? "compare" : "edit"}`}
+                      >
+                        {plan.status === "draft" ? "Continue draft" : "Open plan"}
+                        <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
-                </Link>
+                </article>
               ))}
             </div>
           ) : (
@@ -171,6 +226,18 @@ export default function SavedPlansPage() {
             />
           )}
         </section>
+        <dialog className="dash-confirm" ref={dialog} aria-labelledby="delete-draft-title" onCancel={event => {
+          event.preventDefault();
+          if (!deleting) close();
+        }}>
+          <h2 id="delete-draft-title">Delete draft?</h2>
+          <p>“{selected?.name}” will be removed from your saved plans on all devices.</p>
+          {error && <p role="alert">{error}</p>}
+          <div className="dash-plan-card__actions">
+            <button type="button" className="dash-btn dash-btn--ghost" autoFocus disabled={deleting} onClick={() => close()}>Keep draft</button>
+            <button type="button" className="dash-btn dash-btn--primary" disabled={deleting} onClick={() => void removeDraft()}>{deleting ? "Deleting…" : "Delete draft"}</button>
+          </div>
+        </dialog>
       </main>
     </DashboardLayout>
   );

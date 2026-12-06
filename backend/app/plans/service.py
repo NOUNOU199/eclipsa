@@ -195,9 +195,57 @@ def edit_targets(db: Session, plan_id: UUID, changes: TargetChanges) -> None:
         )
 
 
+def lock_draft_id(db: Session, plan_id: UUID) -> None:
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(CAST(:id AS text), 0))"),
+        {"id": plan_id},
+    )
+
+
+def delete_draft(
+    db: Session, owner: UUID, plan_id: UUID, expected_version: int
+) -> None:
+    with db.begin():
+        lock_draft_id(db, plan_id)
+        row = plan_row(db, owner, plan_id, editing=True)
+        if row["input_version"] != expected_version:
+            raise HTTPException(
+                409, "Draft changed. Refresh and review it before deleting."
+            )
+        params = {"id": plan_id}
+        protected = db.scalar(
+            text(
+                "SELECT EXISTS (SELECT 1 FROM trips WHERE plan_id=:id) OR "
+                "EXISTS (SELECT 1 FROM comparisons WHERE plan_id=:id)"
+            ),
+            params,
+        )
+        editor = row["inputs"].get("editorState")
+        if editor:
+            try:
+                state = json.loads(editor)
+            except ValueError:
+                state = None
+            protected = protected or (
+                isinstance(state, dict) and state.get("status") == "frozen"
+            )
+        if protected:
+            raise HTTPException(
+                409, "Only drafts without comparisons or trips can be deleted."
+            )
+        db.execute(text("INSERT INTO deleted_draft_ids (id) VALUES (:id)"), params)
+        db.execute(text("DELETE FROM plans WHERE id=:id"), params)
+
+
 def create(db: Session, owner: UUID, body: PlanCreate) -> SavedPlan:
     with db.begin():
         plan_id = body.clientId or uuid4()
+        lock_draft_id(db, plan_id)
+        if db.scalar(
+            text("SELECT EXISTS (SELECT 1 FROM deleted_draft_ids WHERE id=:id)"),
+            {"id": plan_id},
+        ):
+            raise HTTPException(409, "Plan ID already in use")
         selection = select_site(db, owner, body.siteSelection)
         inputs = body.model_dump(mode="json", include=set(PlanInputs.model_fields))
         inputs["siteSelection"] = (

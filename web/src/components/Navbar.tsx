@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import StarGlyph from "./StarGlyph";
+import { BrandLockup } from "./Brand";
+import { NightVisionToggle } from "../observation/NightVision";
 import { MilkyWayToggle } from "./MilkyWayCursor";
 import { scrollToSection } from "../hooks/useLenis";
 import { SECTION_IDS } from "./sectionIds";
@@ -49,8 +50,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
           aria-label="AstroGaze home"
           onClick={(event) => handleNav(event, "hero")}
         >
-          <StarGlyph className="wordmark__star" size={12} />
-          <span>AstroGaze</span>
+          <BrandLockup height={22} />
         </a>
 
         <nav className="navbar__nav" aria-label="Primary">
@@ -71,6 +71,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
         </nav>
 
         <div className="navbar__actions">
+          <NightVisionToggle />
           <a
             className="nav-text-link"
             href="#workflow"
@@ -86,6 +87,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
           </a>
         </div>
 
+        <NightVisionToggle className="navbar__night-mobile" />
         <button
           type="button"
           className="navbar__toggle"

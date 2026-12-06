@@ -13,6 +13,7 @@ import type {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { useNightVision } from "./NightVision";
 import { useObservation } from "./ObservationContext";
 import { geocodingService } from "../services/geocodingService";
 import {
@@ -75,7 +76,8 @@ export function MapPanel({
   mode: MapMode;
   onModeChange: (mode: MapMode) => void;
 }) {
-  const { request, update, readOnly, notify, nightVision } = useObservation();
+  const { request, update, readOnly, notify } = useObservation();
+  const { enabled: nightVision } = useNightVision();
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading"
   );

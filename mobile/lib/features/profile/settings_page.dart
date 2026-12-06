@@ -168,7 +168,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 applicationIcon: const Icon(Icons.blur_circular, size: 38),
                 children: [
                   const Text(
-                    'Map data © OpenStreetMap contributors. Manrope by the Manrope Project Authors.',
+                    'Map data © OpenStreetMap contributors. Inter by The Inter Project Authors.',
                   ),
                   const SizedBox(height: 8),
                   for (final image in astronomyImageCredits.keys)

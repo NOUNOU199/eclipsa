@@ -23,10 +23,14 @@ export function EquipmentProfiles() {
   const [pending, setPending] = useState(false);
   const equipment = useLoad(loadEquipment, [refresh]);
   const [editing, setEditing] = useState<Equipment>();
+  const [notice, setNotice] = useState("");
+  const hasPresets = Boolean(equipment.value?.[0].length);
   return (
     <section>
       <h2>Equipment profiles</h2>
       <Result error={error || equipment.error} waiting={!equipment.value} />
+      {equipment.value && !equipment.value[1].length && <p>No equipment kits saved yet.</p>}
+      {notice && <p role="status">{notice}</p>}
       {equipment.value?.[1].map((g) => (
         <article key={g.id}>
           <strong>{g.name}</strong> · {g.configuration.instrumentType}{" "}
@@ -34,19 +38,24 @@ export function EquipmentProfiles() {
         </article>
       ))}
       <form
+        className="int-narrow int-card-form"
         key={editing?.id ?? "new"}
         onSubmit={(e) => {
           e.preventDefault();
           const d = formData(e);
           setPending(true);
           setError("");
+          setNotice("");
           const options = editing
             ? {
                 method: "PUT",
                 body: {
                   expectedVersion: editing.version,
                   name: d.name,
-                  configuration: editing.configuration,
+                  configuration: {
+                    ...editing.configuration,
+                    setupMinutes: d.setup === "" ? null : Number(d.setup),
+                  },
                 },
               }
             : { method: "POST", body: { name: d.name, presetId: d.preset } };
@@ -57,6 +66,7 @@ export function EquipmentProfiles() {
             .then(
               () => {
                 setEditing(undefined);
+                setNotice("Equipment profile saved.");
                 setRefresh((x) => x + 1);
               },
               (e) => setError(message(e)),
@@ -64,15 +74,21 @@ export function EquipmentProfiles() {
             .finally(() => setPending(false));
         }}
       >
-        <div className="int-row">
+        <div className="int-field-grid int-field-grid--time">
           <label>
             Equipment profile name
-            <input name="name" required defaultValue={editing?.name} />
+            <input name="name" required maxLength={80} defaultValue={editing?.name} />
           </label>
-          {!editing && (
+          {editing ? (
+            <label>
+              Setup time (minutes)
+              <input name="setup" type="number" min="0" max="1440" defaultValue={editing.configuration.setupMinutes ?? ""} />
+            </label>
+          ) : (
             <label>
               Equipment preset
-              <select name="preset" required>
+              <select name="preset" defaultValue="" required disabled={!hasPresets}>
+                <option value="" disabled>{hasPresets ? "Select equipment" : "No presets available"}</option>
                 {equipment.value?.[0].map((g) => (
                   <option value={g.id} key={g.id}>
                     {g.name}
@@ -81,7 +97,9 @@ export function EquipmentProfiles() {
               </select>
             </label>
           )}
-          <button disabled={pending}>
+        </div>
+        <div className="int-action-row">
+          <button className="int-primary" disabled={pending || (!editing && !hasPresets)}>
             {editing ? "Save equipment profile" : "Create equipment profile"}
           </button>
           {editing && (

@@ -8,6 +8,8 @@ type RecordPlan = {
   id: string;
   createdAt: string;
   editorState: string | null;
+  inputVersion?: number;
+  canDeleteDraft?: boolean;
   night: string | null;
   instrument: string | null;
   site: string | null;
@@ -77,9 +79,11 @@ export async function getDashboard(_empty = false): Promise<DashboardData> {
           : "naked eye",
       status: p.comparisonId || r?.status === "frozen" ? "ready" : "draft",
       hasComparison: !!p.comparisonId || r?.status === "frozen",
-      comparisonId: r?.status === "frozen" ? undefined : p.comparisonId ?? undefined,
+      comparisonId: p.comparisonId ?? undefined,
       updatedAt: r?.updatedAt ?? p.createdAt,
       targetCount: p.targets,
+      inputVersion: p.inputVersion,
+      canDeleteDraft: p.canDeleteDraft,
     };
   });
   const history = record.trips.filter((x) => x.trip.finishedAt),

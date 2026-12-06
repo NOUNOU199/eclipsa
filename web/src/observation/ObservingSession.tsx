@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowDownToLine, Check, Clock3, Telescope } from "lucide-react";
 
+import Disclosure from "../components/Disclosure";
 import type { ObservationRequest } from "./types";
 import { formatMinutes } from "./time";
 import { gearAdvice, MINUTE, type AgendaBlock } from "./observingAgenda";
@@ -25,17 +26,16 @@ function clockFormat(timeZone?: string, seconds = false) {
 export default function ObservingSession({
   request,
   session,
-  siteId,
   saving,
-  onToggle, blocks, equipmentActions, activeSince, recordedSeconds,
+  onToggle, blocks, equipmentActions, activeSince, recordedSeconds, liveTarget,
 }: {
   activeSince: string | null;
   recordedSeconds: number;
+  liveTarget?: { current: string | null; next: string | null; pointing: { altitudeDeg: number; azimuthDeg: number } | null };
   blocks: AgendaBlock[];
   equipmentActions: string[];
   request: ObservationRequest;
   session: Session;
-  siteId: string;
   saving: boolean;
   onToggle: (id: string) => void;
 }) {
@@ -44,13 +44,6 @@ export default function ObservingSession({
   const arrived = Date.parse(session.arrivedAt);
   const gear = request.gearSnapshot ?? request.equipment;
   const timeZone = request.start?.timeZone;
-  const isFixed = request.searchMode === "fixed_site";
-  const weatherLocation = isFixed
-    ? request.fixedSite ?? undefined
-    : request.areas.find((area) => area.id === siteId);
-  const weatherLabel = weatherLocation
-    ? isFixed ? "At the planned site" : "Near the selected observing area"
-    : undefined;
   const clock = useMemo(() => clockFormat(timeZone), [timeZone]);
   const liveClock = useMemo(() => clockFormat(timeZone, true), [timeZone]);
   const scheduled = new Set(blocks.map(block => block.target?.id));
@@ -68,8 +61,14 @@ export default function ObservingSession({
 
   const active = blocks.find((block) => now >= block.start && now < block.end);
   const observed = new Set(session.observedTargetIds);
-  const next = blocks.find((block) => block.target && block.end > now && !observed.has(block.id));
-  const advice = gearAdvice(gear, next?.target);
+  const currentTarget = liveTarget
+    ? blocks.find((block) => block.target?.id === liveTarget.current && block.end > now)
+    : active?.target ? active : undefined;
+  const upcoming = liveTarget
+    ? blocks.find((block) => block.target?.id === liveTarget.next && block.end > now)
+    : blocks.find((block) => block.target && block.start > now && !observed.has(block.id));
+  const recommended = currentTarget ?? upcoming;
+  const advice = gearAdvice(gear, recommended?.target);
   const count = request.targets.filter((target) => observed.has(target.id)).length;
   const rows = blocks.flatMap((block, index): AgendaBlock[] => {
     const previous = blocks[index - 1];
@@ -84,6 +83,18 @@ export default function ObservingSession({
 
   return (
     <>
+      {currentTarget && (
+        <section className="obs-session__panel obs-session__current" aria-label="Current target">
+          <div>
+            <p className="obs-session__muted">Current target · {Math.max(0, Math.ceil((currentTarget.end - now) / MINUTE))} min left</p>
+            <h2>{currentTarget.label}</h2>
+            <p>{advice.title}{liveTarget?.pointing ? ` · Altitude ${liveTarget.pointing.altitudeDeg.toFixed(1)}° · Azimuth ${liveTarget.pointing.azimuthDeg.toFixed(1)}°` : ""}</p>
+          </div>
+          <button type="button" className="obs-btn obs-btn--light" disabled={saving || observed.has(currentTarget.id)} onClick={() => onToggle(currentTarget.id)}>
+            {observed.has(currentTarget.id) ? "Observed" : "Mark observed"}
+          </button>
+        </section>
+      )}
       <section className="obs-session__stats" aria-label="Live session statistics">
         <div>
           <span className="obs-session__stat-label"><Clock3 size={14} /> {timeZone ?? "Device time"}</span>
@@ -144,7 +155,7 @@ export default function ObservingSession({
                         <h3>{block.label}</h3>
                         <p>{formatMinutes((block.end - block.start) / MINUTE)} · {status}</p>
                       </div>
-                      {block.target && block.start <= now ? (
+                      {block.target && block.id !== currentTarget?.id && block.start <= now ? (
                         <button
                           type="button"
                           className="obs-btn obs-btn--ghost obs-btn--sm"
@@ -184,8 +195,9 @@ export default function ObservingSession({
         <aside className="obs-session__side" aria-label="Observing guidance">
           <section className="obs-session__panel" aria-labelledby="session-equipment">
             <h2 id="session-equipment"><Telescope size={17} /> Equipment recommendation</h2>
-            {next?.target ? <p className="obs-session__muted">For {next.label}</p> : null}
-            {next || active?.id === "setup" ? (
+            {recommended?.target ? <p className="obs-session__muted">For {recommended.label}</p> : null}
+            {upcoming && <p>Next up · {upcoming.label}</p>}
+            {recommended || active?.id === "setup" ? (
               <>
                 <h3>{advice.title}</h3>
                 <p>{advice.detail}</p>
@@ -193,7 +205,9 @@ export default function ObservingSession({
             ) : <p>No remaining target is scheduled.</p>}
           </section>
           {equipmentActions.map(action => <p className="obs-session__muted" key={action}>{action}</p>)}
-          <SessionWeather location={weatherLocation} locationLabel={weatherLabel} />
+          <Disclosure label="Device-location weather">
+            <SessionWeather locationLabel="Use your position for a separate local estimate." />
+          </Disclosure>
         </aside>
       </div>
     </>

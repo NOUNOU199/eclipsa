@@ -10,6 +10,7 @@ import {
 import DashboardSidebar from "./DashboardSidebar";
 import DashStarfield from "./DashStarfield";
 import { useDashboardEntrance } from "../hooks/useDashboardEntrance";
+import { NightVisionToggle, useNightVision } from "../observation/NightVision";
 import type { Observer } from "./types";
 
 type DashboardLayoutProps = {
@@ -45,6 +46,7 @@ export function MobileNav() {
           </NavLink>
         );
       })}
+      <NightVisionToggle className="dash-mobile-nav__item dash-night-mobile" />
     </nav>
   );
 }
@@ -55,9 +57,10 @@ export default function DashboardLayout({
   animate = true,
 }: DashboardLayoutProps) {
   const scope = useDashboardEntrance(animate);
+  const { enabled } = useNightVision();
 
   return (
-    <div className="dashboard" ref={scope}>
+    <div className={`dashboard${enabled ? " is-night" : ""}`} ref={scope}>
       <DashStarfield />
       <div className="dash-shell">
         <DashboardSidebar observer={observer} />

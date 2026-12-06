@@ -271,3 +271,22 @@ def test_horizon_boundaries(clients, tmp_path):
     with Session(engine()) as db, db.begin():
         assert sync_source(db, "sites", path.name, sites(path))["updated"] == 1
     assert ok(clients[0].get(API + f"/sites/{site_id}"))["notes"] == site["notes"]
+
+
+def test_delete_draft_protects_owner_versions_and_prevents_recreation(clients):
+    web, mobile, other = clients
+    client_id = str(uuid4())
+    body = {
+        "clientId": client_id,
+        "gear": {"configuration": {"instrumentType": "nakedEye"}},
+    }
+    plan = ok(web.post(API + "/plans", json=body), 201)
+    path = API + "/plans/" + plan["id"]
+    assert other.delete(path, params={"expectedVersion": 1}).status_code == 404
+    ok(mobile.patch(path, json={"expectedVersion": 1, "accessNeeds": "Paved access"}))
+    assert web.delete(path, params={"expectedVersion": 1}).status_code == 409
+    assert web.delete(path, params={"expectedVersion": 2}).status_code == 204
+    assert mobile.get(path).status_code == 404
+    assert mobile.patch(path, json={"expectedVersion": 2}).status_code == 404
+    assert mobile.post(API + "/plans", json=body).status_code == 409
+    assert mobile.get(API + "/me/plans").json() == []

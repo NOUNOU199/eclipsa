@@ -1,4 +1,5 @@
 import { CloudOff, RefreshCw } from "lucide-react";
+import { NightVisionToggle } from "../observation/NightVision";
 import DashStarfield from "./DashStarfield";
 
 type DashboardErrorProps = {
@@ -15,6 +16,7 @@ export default function DashboardError({
   return (
     <div className="dashboard">
       <DashStarfield />
+      <div className="dash-fallback-tools"><NightVisionToggle /></div>
       <div className="dash-error" role="alert">
         <span className="dash-error__icon" aria-hidden="true">
           <CloudOff size={26} strokeWidth={1.5} />

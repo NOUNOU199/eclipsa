@@ -42,6 +42,18 @@ Future<ProviderContainer> launch(
 }
 
 Future<void> tapLabel(WidgetTester tester, String label) async {
+  // Lazy lists only build what is on screen; scroll until the label exists.
+  if (find.text(label).evaluate().isEmpty) {
+    final scrollables = find.byType(Scrollable);
+    if (scrollables.evaluate().isNotEmpty) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        200,
+        scrollable: scrollables.last,
+      );
+      await tester.pumpAndSettle();
+    }
+  }
   final item = find.text(label).last;
   if (item.evaluate().isNotEmpty && item.hitTestable().evaluate().isEmpty) {
     await tester.ensureVisible(item);
@@ -153,6 +165,8 @@ void main() {
         find.widgetWithText(TextFormField, 'Mission name'),
         'Orion run',
       );
+      // Rebuild so the step's callbacks capture the new name.
+      await tester.pumpAndSettle();
       await tapLabel(tester, 'Enter coordinates');
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Latitude'),
