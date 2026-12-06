@@ -11,6 +11,6 @@ RUN uv sync --locked --no-dev
 COPY backend/alembic.ini ./
 COPY backend/app ./app
 COPY backend/migrations ./migrations
-COPY bright_stars_catalog_15000.csv deep_sky_objects_5000.csv dark_sky_sites_5000.json hourly_weather_lunar_ephemeris_6000.csv equipment_and_bortle_quiz.json ../
+COPY data/organizer/ ../data/organizer/
 USER 65534:65534
 CMD [".venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

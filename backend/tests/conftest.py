@@ -16,7 +16,11 @@ from app.core.settings import settings
 from app.db import engine
 from app.import_catalog import import_catalog
 
-DATA = Path(os.environ.get("ASTROGAZE_DATA_DIR", Path(__file__).resolve().parents[2]))
+DATA = Path(
+    os.environ.get(
+        "ASTROGAZE_DATA_DIR", Path(__file__).resolve().parents[2] / "data" / "organizer"
+    )
+)
 ISSUER = "https://test-project.invalid/auth/v1"
 SECRET = secrets.token_hex(48)
 

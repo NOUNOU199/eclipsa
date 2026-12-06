@@ -8,15 +8,15 @@ The staging deployment runs FastAPI and a private PostgreSQL/PostGIS database on
 
 ## Start locally
 
-Working directory for every command below is `backend/`. Install uv and Docker with Compose. The locked project supports Python 3.11–3.14. The local database listens on 127.0.0.1 port 55439 and keeps its data in the Compose volume. The default import reads the supplied organizer files from the repository root. On another checkout, supply their directory to `--data-dir` and set `ASTROGAZE_DATA_DIR` to that absolute path for tests.
+Working directory for every command below is `backend/`. Install uv and Docker with Compose. The locked project supports Python 3.11–3.14. The local database listens on 127.0.0.1 port 55439 and keeps its data in the Compose volume. The default import reads the supplied organizer files from `../data/organizer/`. On another checkout, supply their directory to `--data-dir` and set `ASTROGAZE_DATA_DIR` to that absolute path for tests.
 
 ```sh
 cp -n .env.example .env
 uv sync --locked
 docker compose up -d --wait db
 uv run alembic upgrade head
-uv run python -m app.import_catalog --data-dir ..
-uv run python -m app.environment.import_data --data-dir ..
+uv run python -m app.import_catalog --data-dir ../data/organizer
+uv run python -m app.environment.import_data --data-dir ../data/organizer
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
@@ -116,7 +116,7 @@ Existing local installations can upgrade from Milestone 1 with the following com
 uv sync --locked
 docker compose up -d --wait db
 uv run alembic upgrade head
-uv run python -m app.environment.import_data --data-dir ..
+uv run python -m app.environment.import_data --data-dir ../data/organizer
 uv run pytest -q
 ```
 

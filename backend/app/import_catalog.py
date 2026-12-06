@@ -183,5 +183,5 @@ def import_catalog(directory: Path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=Path(".."))
+    parser.add_argument("--data-dir", type=Path, default=Path("../data/organizer"))
     print(json.dumps(import_catalog(parser.parse_args().data_dir), indent=2))

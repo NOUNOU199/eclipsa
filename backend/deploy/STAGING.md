@@ -14,10 +14,10 @@ FastAPI and PostgreSQL/PostGIS run in the `astrogaze-staging` Compose project. P
 
 ## Deploy or update
 
-Put a reviewed Git revision, the staging Compose files, and all five organizer data files in the release directory. Run the commands from its `backend/` directory. On first deploy, create `.env.staging` with mode `600`. Set `ASTROGAZE_DB_PASSWORD` to a generated hex value (`openssl rand -hex 32`), `ASTROGAZE_PROXY_NETWORK` to `twenty-academy_default`, and `CORS_ORIGINS` to the following value. Retain the database password across redeploys. Changing the variable alone does not update an existing PostgreSQL role.
+Put a reviewed Git revision, the staging Compose files, and the `data/organizer/` folder in the release directory. Run the commands from its `backend/` directory. On first deploy, create `.env.staging` with mode `600`. Set `ASTROGAZE_DB_PASSWORD` to a generated hex value (`openssl rand -hex 32`), `ASTROGAZE_PROXY_NETWORK` to `twenty-academy_default`, and `CORS_ORIGINS` to the following value. Retain the database password across redeploys. Changing the variable alone does not update an existing PostgreSQL role.
 
 ```dotenv
-CORS_ORIGINS='["http://localhost:3000","http://localhost:5173","http://127.0.0.1:3000","http://127.0.0.1:5173"]'
+CORS_ORIGINS='["http://localhost:3000","http://localhost:5173","http://localhost:5174","http://127.0.0.1:3000","http://127.0.0.1:5173","http://127.0.0.1:5174"]'
 ```
 
 Before migrating an existing staging database, take a dump and copy it to approved backup storage with restricted access. Backups contain observer data.
@@ -36,8 +36,8 @@ dc config --quiet
 dc build api
 dc up -d --wait db
 dc run --rm -T --interactive=false api .venv/bin/alembic upgrade head
-dc run --rm -T --interactive=false api .venv/bin/python -m app.import_catalog --data-dir ..
-dc run --rm -T --interactive=false api .venv/bin/python -m app.environment.import_data --data-dir ..
+dc run --rm -T --interactive=false api .venv/bin/python -m app.import_catalog --data-dir ../data/organizer
+dc run --rm -T --interactive=false api .venv/bin/python -m app.environment.import_data --data-dir ../data/organizer
 dc up -d --wait api
 ```
 

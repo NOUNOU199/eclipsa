@@ -1,6 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { api, currentSession } from "./api";
-import { createEmptyRequest, makeTarget } from "../observation/defaults";
+import { createEmptyRequest, makeArea, makeTarget } from "../observation/defaults";
 import type { ObservationRequest } from "../observation/types";
 import { configuration, fromGear, type Gear } from "./equipmentProfileService";
 export type Saved = {
@@ -13,8 +13,15 @@ export type Saved = {
   earliestDepartureAt: string | null;
   latestReturnAt: string | null;
   latestFinishAt: string | null;
+  candidateNights?: { earliestDepartureAt: string }[];
+  accessNeeds?: string | null;
   maxTravelMinutes: number | null;
-  siteSelection: { mode: string; siteId?: string; radiusKm?: number } | null;
+  siteSelection: {
+    mode: string;
+    siteId?: string;
+    radiusKm?: number;
+    areas?: { lat: number; lon: number; radiusKm: number }[];
+  } | null;
   currentGearId: string | null;
   gearSnapshots: { id: string; configuration: Gear }[];
   targets: {
@@ -55,8 +62,14 @@ async function load(id: string) {
       r.dates = [dt.toPlainDate().toString()];
       r.earliestDeparture = dt.toPlainTime().toString().slice(0, 5);
     }
-    if (p.latestReturnAt)
-      r.latestReturnHome = Temporal.Instant.from(p.latestReturnAt)
+    if (p.candidateNights?.length) {
+      r.dates = p.candidateNights.map(({ earliestDepartureAt }) =>
+        Temporal.Instant.from(earliestDepartureAt).toZonedDateTimeISO(zone).toPlainDate().toString()
+      );
+    }
+    const deadline = p.latestReturnAt ?? p.latestFinishAt;
+    if (deadline)
+      r.latestReturnHome = Temporal.Instant.from(deadline)
         .toZonedDateTimeISO(zone)
         .toPlainTime()
         .toString()
@@ -75,22 +88,27 @@ async function load(id: string) {
         lat: s.lat,
         lng: s.lon,
       };
+    } else if (p.siteSelection?.areas?.length) {
+      r.searchMode = "around_areas";
+      r.areas = p.siteSelection.areas.map(({lat, lon, radiusKm}, index) =>
+        makeArea({lat, lng: lon, radiusKm, label: 'Preferred area ' + (index + 1), source: 'map'})
+      );
     } else r.searchMode = "anywhere_within_travel_limit";
     r.targets = await Promise.all(
       p.targets.map(async (t) => {
-        const obj = await api<{ name: string; sourceId: string }>(
+        const obj = await api<{ name: string; commonName: string | null; sourceId: string }>(
           "/targets/" + t.targetId,
           { public: true },
         );
         return {
           ...makeTarget({
-            name: obj.name,
+            name: obj.commonName ?? obj.name,
             category: "other",
             catalogueId: obj.sourceId,
             apiTargetId: t.targetId,
           }),
           id: t.id,
-          priority: t.mustSee ? ("must" as const) : ("important" as const),
+          priority: t.mustSee ? ("must" as const) : t.priority <= 2 ? ("optional" as const) : ("important" as const),
           durationMin: t.requiredMinutes,
           technique:
             t.technique === "photo"
@@ -239,6 +257,13 @@ async function write(r: ObservationRequest, k: string) {
         .map((s) => s.id),
     },
   };
+  if (prev.latestFinishAt && !prev.latestReturnAt) {
+    patch.latestFinishAt = body.latestReturnAt;
+    patch.latestReturnAt = null;
+    patch.candidateNights = body.candidateNights.map(({ latestReturnAt, ...night }) => ({
+      ...night, latestFinishAt: latestReturnAt,
+    }));
+  }
   if (prev.editorState) {
     const before = inputs(editor(prev));
     for (const field of ["gear", "siteSelection"] as const)

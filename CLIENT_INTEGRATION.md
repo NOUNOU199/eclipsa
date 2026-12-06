@@ -12,9 +12,9 @@ Read this before implementing a screen that signs in, reads backend data, or cha
 
 The backend team's handoff file contains all three public values. The current API uses a temporary HTTPS hostname on the VPS. [Staging API explorer](https://astrogaze.169-58-65-198.sslip.io/docs)
 
-**Web.** Map the public values to the framework's client environment variables, for example with the `VITE_` prefix in Vite. Staging allows local browser development on `localhost` and `127.0.0.1` on ports `3000` and `5173`. Give the backend team the exact browser origin (scheme, host, and port) for any other development or deployed website. Register the web callback URLs used for email confirmation and recovery with Supabase.
+**Web.** Map the public values to the framework's client environment variables, for example with the `VITE_` prefix in Vite. Staging allows local browser development on `localhost` and `127.0.0.1` on ports `3000`, `5173`, and `5174`. Give the backend team the exact browser origin (scheme, host, and port) for any other development or deployed website. Register the web callback URLs used for email confirmation and recovery with Supabase.
 
-**Flutter.** Put the three public values into a staging flavor or pass them with `--dart-define` and read them with `String.fromEnvironment`. Use the same HTTPS staging URL on emulators and physical devices. For email links, register the mobile redirect with Supabase and configure the matching app link or URL scheme. [Android Emulator host address](https://developer.android.com/studio/run/emulator-networking-address)
+**Flutter.** The app is in [mobile/](mobile/). Copy [its staging config example](mobile/config/staging.example.json) to `mobile/config/staging.local.json`, set the publishable key and run with `--dart-define-from-file=config/staging.local.json` from `mobile/`. The existing-account password flow works on Android and iOS. Register and recover accounts on the web. See [the mobile guide](mobile/README.md) for supported features.
 
 **Local backend option.** A developer running FastAPI on their own computer can use `http://127.0.0.1:8000/api/v1`, or `http://10.0.2.2:8000/api/v1` from an Android Emulator on that computer. Accounts created in local Supabase Auth and records saved in a local PostGIS database are separate from shared staging.
 

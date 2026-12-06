@@ -9,10 +9,8 @@
 !backend/migrations/**
 !backend/deploy/
 !backend/deploy/Dockerfile
-!bright_stars_catalog_15000.csv
-!deep_sky_objects_5000.csv
-!dark_sky_sites_5000.json
-!hourly_weather_lunar_ephemeris_6000.csv
-!equipment_and_bortle_quiz.json
+!data/
+!data/organizer/
+!data/organizer/**
 **/__pycache__/
 **/*.pyc

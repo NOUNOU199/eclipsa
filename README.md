@@ -1,36 +1,42 @@
 # AstroGaze · Web and Mobile
 
-AstroGaze is one observing platform with **web and mobile apps**. Both clients use the same Supabase identity and the same FastAPI backend, which stores their shared plans, comparisons, trips, sessions, profiles and community data in PostgreSQL/PostGIS. Sign in with the same account on either client and changes saved through the backend are available to the other client.
+AstroGaze helps observers plan and record a night under the sky. Its React web app and Flutter mobile app are in this repository. Both use the same hosted Supabase Auth project and the same FastAPI service on the VPS. The VPS PostgreSQL/PostGIS database holds shared plans, equipment profiles, trips, observing sessions and community records.
 
 ```mermaid
 flowchart LR
-  Web[AstroGaze Web] -->|sign in| Auth[Shared Supabase Auth]
-  Mobile[AstroGaze Mobile] -->|same account| Auth
-  Web -->|bearer token · /api/v1| API[Shared FastAPI backend]
-  Mobile -->|bearer token · /api/v1| API
-  API --> DB[(Shared PostgreSQL + PostGIS)]
+  Web[React web] --> Auth[Supabase Auth]
+  Mobile[Flutter mobile] --> Auth
+  Web --> API[FastAPI on the VPS]
+  Mobile --> API
+  API --> DB[(PostgreSQL + PostGIS on the VPS)]
+  API -. optional .-> Engine[Planning engines]
 ```
 
-Clients never connect directly to the application database. FastAPI owns application data and access checks; the web and mobile apps use the same API base URL and Supabase project. This repository contains the React web client, shared FastAPI service, PostGIS database setup and optional observation-planning engines. The mobile client is maintained separately; its shared API contract and setup are documented in [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md).
+## Repository layout
 
-**Mobile app source:** [AstroGaze Mobile on the `feature/astrogaze-mobile-v` branch](https://github.com/NOUNOU199/eclipsa/tree/feature/astrogaze-mobile-v).
-
-## Project layout
-
-| Path | Purpose |
+| Path | Contents |
 | --- | --- |
-| `web/` | React, TypeScript and Vite web application |
-| `backend/` | FastAPI API, migrations, tests and local PostGIS Compose service |
-| `astrogaze-engines/` | Independent astronomy, geography, scheduling and site-selection engines |
-| `model1/`, `model2-dew-risk/` | Existing model projects used by optional integrations |
-| `CLIENT_INTEGRATION.md` | Shared API contract and web/mobile client behavior |
-| `backend/docs/ENGINE_INTEGRATION.md` | Best-plan endpoint, mappings and model limitations |
+| [web/](web/) | React and Vite web client |
+| [mobile/](mobile/) | Flutter app, Android and iOS projects, and API adapters |
+| [backend/](backend/) | Shared FastAPI service, Alembic migrations, and deployment |
+| [astrogaze-engines/](astrogaze-engines/) | Astronomy, site selection, and scheduling engines |
+| `model1/`, `model2-dew-risk/` | Research, model artifacts and conditions rules |
+| [data/organizer/](data/organizer/) | Original catalogues, site records, equipment, and weather data |
+| [docs/design/product/](docs/design/product/) | Product requirements, workflows, and architecture diagrams |
 
-### How web and mobile stay in sync
+## Use shared staging
 
-Both apps sign in to the same Supabase Auth project and send their session access token to the same FastAPI `/api/v1` service. FastAPI validates the token, enforces observer ownership, and reads or writes the shared PostgreSQL/PostGIS database. A plan created on web is therefore the same server-side plan the mobile app can reopen; edits and trip progress saved by either app become available to the other through that API. Each device keeps its own sign-in session. Offline mobile actions synchronize when the client reconnects, following the event replay rules in [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md#implement-the-trip-flight-deck-and-history).
+Use the same account on both clients. See [the integration guide](CLIENT_INTEGRATION.md) for the API contract, and [the VPS Swagger UI](https://astrogaze.169-58-65-198.sslip.io/docs) for the hosted endpoints.
 
-Use the same Supabase project and FastAPI base URL in both clients to keep their data synchronized. The mobile team's setup and shared API behavior are in [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md); this README's local client commands start the web app.
+| Public client setting | Staging value |
+| --- | --- |
+| API base URL | `https://astrogaze.169-58-65-198.sslip.io/api/v1` |
+| Supabase project URL | `https://dwzilrdnttspgknrsgyk.supabase.co` |
+| Supabase publishable key | Copy it from Supabase Project Settings → API Keys |
+
+For the web client, copy [web/.env.example](web/.env.example) to `web/.env.local` and set the corresponding `VITE_` values. Start it from `web/` with `npm ci` and `npm run dev -- --host 127.0.0.1 --port 5174`.
+
+For Flutter setup, simulator and device commands, and supported shared workflows, see [the mobile guide](mobile/README.md).
 
 ## Requirements
 
@@ -42,7 +48,7 @@ Use the same Supabase project and FastAPI base URL in both clients to keep their
 
 The optional engine environment also requires Python `3.11+`. Use a separate virtual environment for it.
 
-## Run locally
+## Run a local backend instead
 
 The steps below use local Supabase Auth, a local PostgreSQL/PostGIS database, FastAPI on port `8000`, and Vite on port `5174`. This starts the web client. A mobile client can connect to the same backend and Auth project using the mobile setup in [CLIENT_INTEGRATION.md](CLIENT_INTEGRATION.md); it will share the same plans and trip data. Open separate terminals from the repository root.
 
@@ -81,8 +87,8 @@ Apply the schema and import the organizer catalogues and environmental records:
 
 ```sh
 uv run alembic upgrade head
-uv run python -m app.import_catalog --data-dir ..
-uv run python -m app.environment.import_data --data-dir ..
+uv run python -m app.import_catalog --data-dir ../data/organizer
+uv run python -m app.environment.import_data --data-dir ../data/organizer
 ```
 
 Start FastAPI:

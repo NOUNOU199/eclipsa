@@ -1,6 +1,6 @@
 # AstroGaze
 
-AstroGaze helps observers plan a night of stargazing, compare sites and later record what happened. Website and Flutter teams own their respective interfaces. The integrated React web client lives in web/. The backend team owns [backend/](backend/README.md), the database schema, migrations, and the shared FastAPI contract under /api/v1. Both clients use the same Supabase identity. Coordinate contract changes with both teams and engine/model work with its owner.
+AstroGaze helps observers plan a night of stargazing, compare sites and later record what happened. Website and Flutter teams own their respective interfaces. The React client lives in `web/` and the Flutter client lives in `mobile/`. The backend team owns [backend/](backend/README.md), the database schema, migrations, and the shared FastAPI contract under /api/v1. Both clients use the same Supabase identity. Coordinate contract changes with both teams and engine/model work with its owner.
 
 ## Required reading for Flutter and web
 
@@ -10,9 +10,9 @@ Use shared staging for cross-client integration. Web and Flutter use the same HT
 
 ## Design references and organizer data
 
-- The [conception assets](<conception assets/>) folder contains the product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
+- The [design references](docs/design/product/) folder contains the product requirements in `AstroGaze_fr (1).pdf`, observer flow in `AstroGaze_Workflow (1).pdf`, community and privacy rules in `AstroGaze_System_Design_Community.md`.
 - `AstroGaze_Final_Domain_Classes` and `AstroGaze_Final_Backend_Services` each have a .puml source and a PDF guide. MobileAPI in the diagram serves both clients.
-- Organizer inputs in the repository root are `bright_stars_catalog_15000.csv`, `deep_sky_objects_5000.csv`, `dark_sky_sites_5000.json`, `hourly_weather_lunar_ephemeris_6000.csv`, and `equipment_and_bortle_quiz.json`. Keep supplied files intact and retain source IDs, units and missing values.
+- Organizer inputs in `data/organizer/` are `bright_stars_catalog_15000.csv`, `deep_sky_objects_5000.csv`, `dark_sky_sites_5000.json`, `hourly_weather_lunar_ephemeris_6000.csv`, and `equipment_and_bortle_quiz.json`. Keep supplied files intact and retain source IDs, units and missing values.
 
 ## Rules for changes
 
@@ -26,7 +26,7 @@ Use shared staging for cross-client integration. Web and Flutter use the same HT
 
 From `backend/`, run `uv sync --locked`, then `docker compose up -d --wait db`. Check formatting with `uv run ruff format --check .`, lint with `uv run ruff check .`, type-check with `uv run mypy`, and run the PostgreSQL/PostGIS suite with `uv run pytest -q`. The [backend README](backend/README.md) lists environment settings, migrations, import and server commands.
 
-Milestone 2 environmental evidence lives in `backend/app/environment/` and personal gear in `backend/app/profiles.py`. From `backend/`, apply `uv run alembic upgrade head` and run `uv run python -m app.environment.import_data --data-dir ..` after importing the catalogue. Keep a plan's gear frozen when its source profile changes. Return organizer records, forecasts, computed sky geometry, baseline darkness and private field reports with their respective provenance.
+Milestone 2 environmental evidence lives in `backend/app/environment/` and personal gear in `backend/app/profiles.py`. From `backend/`, apply `uv run alembic upgrade head` and run `uv run python -m app.environment.import_data --data-dir ../data/organizer` after importing the catalogue. Keep a plan's gear frozen when its source profile changes. Return organizer records, forecasts, computed sky geometry, baseline darkness and private field reports with their respective provenance.
 
 Milestone 3 lives in `backend/app/scheduling/`. Preserve comparison snapshots across draft edits. Calculate each site's full schedule before ranking. Verify concurrency, owner scoping, weather-hour boundaries, meridian flips, directional obstruction, and home-by timing with the backend suite. From `backend/`, `./examples/compare.sh` exercises the organizer-data route against a running API using an observer access token.
 

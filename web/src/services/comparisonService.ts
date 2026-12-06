@@ -198,7 +198,7 @@ async function fetchComparison(
   );
   let engine = await api<Engine | null>(path + "/best-plan?" + params);
   if (!engine) {
-    if (run) throw Error("Saved comparison is unavailable.");
+    if (run) return fetchBackendComparison(id, night, run);
     const plan = await api<Saved>(path);
     engine = await api<Engine>(path + "/best-plan?save=true&" + params, {
       method: "POST",
