@@ -63,11 +63,13 @@ def observing_record(owner: Owner, db: DB) -> dict:
     """Card details from the observer's accepted schedules, including closed trips."""
     plans = (
         db.execute(
-            text("""SELECT p.id, p.created_at AS "createdAt",
+            text("""SELECT p.id, p.created_at AS "createdAt", p.input_version AS "inputVersion",
+        NOT (EXISTS (SELECT 1 FROM trips t WHERE t.plan_id=p.id) OR
+             EXISTS (SELECT 1 FROM comparisons c WHERE c.plan_id=p.id)) AS "canDeleteDraft",
         p.inputs->>'editorState' AS "editorState", p.inputs->>'earliestDepartureAt' AS night,
         g.configuration->>'instrumentType' AS instrument, s.name AS site,
         (SELECT c.id FROM comparisons c WHERE c.plan_id=p.id AND c.input_version=p.input_version
-         AND c.result->>'engineResult' IS NOT NULL ORDER BY c.created_at DESC,c.id DESC LIMIT 1) AS "comparisonId",
+         ORDER BY c.created_at DESC,c.id DESC LIMIT 1) AS "comparisonId",
         (SELECT count(*) FROM plan_targets pt WHERE pt.plan_id=p.id) AS targets
         FROM plans p LEFT JOIN gear_snapshots g ON g.id=p.current_gear_id
         LEFT JOIN sites s ON s.id=p.fixed_site_id WHERE p.owner_id=:owner

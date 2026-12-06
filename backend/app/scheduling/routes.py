@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
@@ -17,8 +18,10 @@ router = APIRouter(prefix="/plans/{planId}/recommendations")
     status_code=201,
     responses={409: {"description": "The expected plan version is stale"}},
 )
-def create(planId: UUID, request: Compare, owner: Owner, db: DB) -> Comparison:
-    return compare(db, owner, planId, request)
+def create(
+    planId: UUID, request: Compare, owner: Owner, db: DB, nightDate: date | None = None
+) -> Comparison:
+    return compare(db, owner, planId, request, nightDate)
 
 
 @router.get("/{runId}")

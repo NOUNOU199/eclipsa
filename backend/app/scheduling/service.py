@@ -1,7 +1,8 @@
 import hashlib
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 import ephem  # type: ignore[import-untyped]
 from fastapi import HTTPException
@@ -182,7 +183,32 @@ def travel(
         option.slots.append(Slot(kind="setup", startsAt=arrival, endsAt=option.readyAt))
 
 
-def compare(db: Session, owner: UUID, plan_id: UUID, request: Compare) -> Comparison:
+def select_night(plan: SavedPlan, night: date | None) -> SavedPlan:
+    if night is None:
+        return plan
+    zone = ZoneInfo(plan.timeZone or "UTC")
+    window = next(
+        (
+            n
+            for n in plan.candidateNights
+            if n.earliestDepartureAt.astimezone(zone).date() == night
+        ),
+        None,
+    )
+    if window:
+        return plan.model_copy(update=window.model_dump())
+    if (
+        not plan.candidateNights
+        and plan.earliestDepartureAt
+        and (plan.earliestDepartureAt.astimezone(zone).date() == night)
+    ):
+        return plan
+    raise HTTPException(422, "Choose a date saved on this plan")
+
+
+def compare(
+    db: Session, owner: UUID, plan_id: UUID, request: Compare, night: date | None = None
+) -> Comparison:
     created = datetime.now(UTC)
     with db.begin():
         # One MVCC snapshot for plan, children, catalogue, skyline and organizer observations.
@@ -197,7 +223,7 @@ def compare(db: Session, owner: UUID, plan_id: UUID, request: Compare) -> Compar
         )
         if row is None:
             raise HTTPException(404, "Plan not found")
-        plan = saved_plan(db, row)
+        plan = select_night(saved_plan(db, row), night)
         start, end, gear, setup = validate(plan, request)
         assert plan.origin
         catalogue = {

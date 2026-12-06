@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from sqlalchemy import text
@@ -19,7 +18,12 @@ from ..environment.routes import organizer_weather
 from ..plans.schemas import SavedPlan
 from ..plans.service import plan_row, saved_plan
 from ..scheduling.schemas import Assessment, Compare, Comparison, Interval, Option, Slot
-from ..scheduling.service import candidate_sites, content_version, validate
+from ..scheduling.service import (
+    candidate_sites,
+    content_version,
+    select_night,
+    validate,
+)
 from . import mappers
 from .contracts import (
     AlternativePlanView,
@@ -89,27 +93,9 @@ def best_plan(
         )
         if row is None:
             raise HTTPException(404, "Plan not found")
-        plan = saved_plan(db, row)
-        if night_date is not None:
-            zone = ZoneInfo(plan.timeZone or "UTC")
-            window = next(
-                (
-                    n
-                    for n in plan.candidateNights
-                    if n.earliestDepartureAt.astimezone(zone).date().isoformat()
-                    == night_date
-                ),
-                None,
-            )
-            if window:
-                plan = plan.model_copy(update=window.model_dump())
-            elif (
-                plan.candidateNights
-                or not plan.earliestDepartureAt
-                or plan.earliestDepartureAt.astimezone(zone).date().isoformat()
-                != night_date
-            ):
-                raise HTTPException(422, "Choose a date saved on this plan")
+        plan = select_night(
+            saved_plan(db, row), date.fromisoformat(night_date) if night_date else None
+        )
         start, end, gear, setup = validate(plan, request)
         assert plan.origin is not None
         catalogue: dict[UUID, Target] = {
