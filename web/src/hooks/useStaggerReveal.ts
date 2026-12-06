@@ -27,18 +27,25 @@ export function useStaggerReveal(
     }
 
     const context = gsap.context(() => {
-      gsap.from(items, {
-        autoAlpha: 0,
-        y: 18,
-        duration: 0.6,
-        ease: "power2.out",
-        stagger,
-        scrollTrigger: {
-          trigger: root,
-          start: "top 86%",
-          once: true,
-        },
-      });
+      // fromTo with explicit end values: gsap.from() reads the current style
+      // as its end value, which is "hidden" if an earlier run (StrictMode
+      // double-effect, refresh) left the items at their start state.
+      gsap.fromTo(
+        items,
+        { autoAlpha: 0, y: 18 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.6,
+          ease: "power2.out",
+          stagger,
+          scrollTrigger: {
+            trigger: root,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
     }, root);
 
     return () => context.revert();
