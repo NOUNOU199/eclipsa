@@ -88,6 +88,20 @@ class WorkspaceController extends AsyncNotifier<ObserverWorkspace> {
 
   Future<void> saveMission(ObservationMission mission) =>
       apply(ref.read(missionsRepositoryProvider).save(mission));
+
+  /// Deletes a draft, then refreshes. A 404 or 409 also refreshes, because the
+  /// draft changed elsewhere, like the web's saved-plans page.
+  Future<void> deleteDraft(ObservationMission mission) async {
+    try {
+      await ref.read(missionsRepositoryProvider).deleteDraft(mission);
+    } on FeatureException catch (error) {
+      if (error.statusCode == 404 || error.statusCode == 409) {
+        if (ref.mounted) await reload().catchError((Object _) {});
+      }
+      rethrow;
+    }
+    if (ref.mounted) await reload();
+  }
 }
 
 final demoScenarioProvider = Provider(

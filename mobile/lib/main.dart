@@ -8,6 +8,7 @@ import 'app/app.dart';
 import 'app/theme.dart';
 import 'core/api_client.dart';
 import 'integration/connection.dart';
+import 'core/night_vision.dart';
 import 'shared/providers.dart';
 
 Future<void> main() async {
@@ -16,8 +17,11 @@ Future<void> main() async {
     final inter = await rootBundle.loadString('assets/fonts/Inter-OFL.txt');
     yield LicenseEntryWithLineBreaks(['Inter'], inter);
   });
+  final night = initialNightVisionProvider.overrideWithValue(
+    await readNightVision(),
+  );
   if (demoMode) {
-    runApp(const ProviderScope(child: AstroGazeApp()));
+    runApp(ProviderScope(overrides: [night], child: const AstroGazeApp()));
     return;
   }
   if (publishableKey.isEmpty) {
@@ -41,6 +45,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
+        night,
         hostedAuthProvider.overrideWithValue(supabase.client.auth),
         apiBaseProvider.overrideWithValue(hostedApi),
         accessTokenProvider.overrideWithValue(

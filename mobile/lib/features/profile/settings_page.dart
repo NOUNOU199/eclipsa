@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
 import '../../core/image_credits.dart';
+import '../../core/night_vision.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../explore/map_services.dart';
@@ -103,11 +104,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             save(settings.copyWith(notifications: value)),
                 ),
                 SwitchListTile(
-                  title: const Text('Start Flight Deck in red mode'),
-                  value: settings.nightMode,
-                  onChanged: busy
-                      ? null
-                      : (value) => save(settings.copyWith(nightMode: value)),
+                  title: const Text('Night vision'),
+                  subtitle: const Text(
+                    'Tints every screen red to protect dark-adapted eyes',
+                  ),
+                  value: ref.watch(nightVisionProvider),
+                  onChanged: (value) =>
+                      ref.read(nightVisionProvider.notifier).set(value),
                 ),
                 ListTile(
                   title: const Text('Location permissions'),

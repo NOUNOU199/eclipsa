@@ -6,8 +6,10 @@ import '../../core/widgets.dart';
 import '../../integration/hosted_workspace.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
+import '../../shared/repositories.dart';
 import '../ai_copilot/copilot.dart';
 import '../flight_deck/flight_controller.dart';
+import '../../core/night_vision.dart';
 import 'plan_widgets.dart';
 
 String missionName(ObservationMission mission) =>
@@ -39,6 +41,17 @@ class MissionsPage extends ConsumerStatefulWidget {
 
 class _MissionsPageState extends ConsumerState<MissionsPage> {
   MissionStatus? filter;
+  String notice = '';
+
+  Future<void> _deleteDraft(ObservationMission mission) async {
+    setState(() => notice = '');
+    final result = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DeleteDraftDialog(mission),
+    );
+    if (result != null && mounted) setState(() => notice = result);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +65,10 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
           ]
         : [filter!];
     return Scaffold(
-      appBar: AppBar(title: const Text('Missions')),
+      appBar: AppBar(
+        title: const Text('Missions'),
+        actions: const [NightVisionToggle()],
+      ),
       body: PageBody(
         children: [
           Text('Mission log', style: Theme.of(context).textTheme.headlineLarge),
@@ -80,6 +96,10 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
                 ),
             ],
           ),
+          if (notice.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Semantics(liveRegion: true, child: Text(notice)),
+          ],
           if (all.isEmpty) ...[
             const SizedBox(height: 16),
             const EmptyPanel(
@@ -124,6 +144,7 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
         ),
       );
     }
+    final repository = ref.watch(missionsRepositoryProvider);
     return [
       SectionHeading(_label(status)),
       if (missions.isEmpty)
@@ -150,9 +171,38 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
                       ),
                       if (status != MissionStatus.draft)
                         Text(dateLabel(context, mission.requirements.start)),
+                      if (status == MissionStatus.draft) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const StatusLabel('Draft'),
+                            if (repository.canDeleteDraft(mission))
+                              TextButton.icon(
+                                onPressed: () => _deleteDraft(mission),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  'Delete draft',
+                                  semanticsLabel:
+                                      'Delete draft: ${missionName(mission)}',
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
+                if (status == MissionStatus.draft)
+                  Text(
+                    'Continue draft',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
                 const Icon(Icons.chevron_right),
               ],
             ),
@@ -160,6 +210,95 @@ class _MissionsPageState extends ConsumerState<MissionsPage> {
         ),
     ];
   }
+}
+
+/// Same copy and outcomes as the web's "Delete draft?" dialog.
+class _DeleteDraftDialog extends ConsumerStatefulWidget {
+  const _DeleteDraftDialog(this.mission);
+  final ObservationMission mission;
+  @override
+  ConsumerState<_DeleteDraftDialog> createState() => _DeleteDraftDialogState();
+}
+
+class _DeleteDraftDialogState extends ConsumerState<_DeleteDraftDialog> {
+  bool deleting = false;
+  String error = '';
+
+  Future<void> _delete() async {
+    if (deleting) return;
+    final name = missionName(widget.mission);
+    setState(() {
+      deleting = true;
+      error = '';
+    });
+    try {
+      await ref.read(workspaceProvider.notifier).deleteDraft(widget.mission);
+      if (mounted) Navigator.pop(context, 'Deleted $name.');
+    } on FeatureException catch (cause) {
+      if (!mounted) return;
+      if (cause.statusCode == 404 || cause.statusCode == 409) {
+        Navigator.pop(
+          context,
+          cause.statusCode == 409
+              ? cause.message
+              : 'This draft is no longer available.',
+        );
+      } else {
+        setState(() {
+          deleting = false;
+          error =
+              'Could not delete the draft. Check your connection and try again.';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          deleting = false;
+          error =
+              'Could not delete the draft. Check your connection and try again.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !deleting,
+    child: AlertDialog(
+      title: const Text('Delete draft?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '“${missionName(widget.mission)}” will be removed from your saved '
+            'plans on all devices.',
+          ),
+          if (error.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        OutlinedButton(
+          autofocus: true,
+          onPressed: deleting ? null : () => Navigator.pop(context),
+          child: const Text('Keep draft'),
+        ),
+        FilledButton(
+          onPressed: deleting ? null : _delete,
+          child: Text(deleting ? 'Deleting…' : 'Delete draft'),
+        ),
+      ],
+    ),
+  );
 }
 
 class MissionPreparationPage extends ConsumerStatefulWidget {

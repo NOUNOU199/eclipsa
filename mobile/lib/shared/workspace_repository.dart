@@ -86,6 +86,33 @@ class LocalWorkspaceRepository
   );
 
   @override
+  bool canDeleteDraft(ObservationMission mission) =>
+      mission.status == MissionStatus.draft &&
+      mission.selectedLocation == null &&
+      mission.plan == null &&
+      mission.trip == null;
+
+  @override
+  Future<void> deleteDraft(ObservationMission mission) => _update((store) {
+    final current = store.missions.where((item) => item.id == mission.id);
+    if (current.isEmpty) {
+      throw const FeatureException(
+        'This draft is no longer available.',
+        statusCode: 404,
+      );
+    }
+    if (!canDeleteDraft(current.first)) {
+      throw const FeatureException(
+        'Only drafts without comparisons or trips can be deleted.',
+        statusCode: 409,
+      );
+    }
+    return store.copyWith(
+      missions: store.missions.where((item) => item.id != mission.id).toList(),
+    );
+  });
+
+  @override
   Future<void> saveEquipment(Equipment equipment) => _update(
     (store) => store.copyWith(
       equipment: [

@@ -121,7 +121,8 @@ ThemeData astroTheme({bool red = false}) {
 
   final base = ThemeData.dark(useMaterial3: true);
   const pill = StadiumBorder();
-  final fieldRadius = BorderRadius.circular(AstroSpace.nested);
+  // Single-line fields share the pill shape of buttons (DESIGN.md).
+  final fieldRadius = BorderRadius.circular(999);
   final buttonText = t(14, FontWeight.w500, spacing: .1);
 
   return base.copyWith(
@@ -182,7 +183,7 @@ ThemeData astroTheme({bool red = false}) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: red ? AstroColors.nightSurface : const Color(0x08ffffff),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       labelStyle: t(14, FontWeight.w400, color: haze),
       floatingLabelStyle: t(13, FontWeight.w500, color: subdued),
       hintStyle: t(14, FontWeight.w400, color: haze),
@@ -424,5 +425,27 @@ ThemeData astroTheme({bool red = false}) {
         ),
       ),
     ),
+  );
+}
+
+/// Multi-line fields keep rounded corners, like the web's text areas, because
+/// a pill shape breaks once the text wraps.
+InputDecoration multilineDecoration(
+  BuildContext context, {
+  required String labelText,
+}) {
+  final theme = Theme.of(context).inputDecorationTheme;
+  OutlineInputBorder? rounded(InputBorder? border) =>
+      border is OutlineInputBorder
+      ? border.copyWith(borderRadius: BorderRadius.circular(14))
+      : null;
+  return InputDecoration(
+    labelText: labelText,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: rounded(theme.border),
+    enabledBorder: rounded(theme.enabledBorder),
+    focusedBorder: rounded(theme.focusedBorder),
+    errorBorder: rounded(theme.errorBorder),
+    focusedErrorBorder: rounded(theme.focusedErrorBorder),
   );
 }

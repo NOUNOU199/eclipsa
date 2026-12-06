@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/widgets.dart';
 import '../../integration/contracts.dart';
 import '../../integration/hosted_workspace.dart';
+import '../../core/night_vision.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../ai_copilot/copilot.dart';
@@ -31,7 +32,6 @@ class FlightDeck extends ConsumerStatefulWidget {
 }
 
 class _FlightDeckState extends ConsumerState<FlightDeck> {
-  bool? nightOverride;
   bool busy = false;
 
   @override
@@ -93,9 +93,7 @@ class _FlightDeckState extends ConsumerState<FlightDeck> {
         mission.plan == null) {
       return const MissionUnavailable();
     }
-    final useRed =
-        nightOverride ??
-        ref.watch(workspaceProvider).requireValue.settings.nightMode;
+    final useRed = ref.watch(nightVisionProvider);
     final controller = ref.read(flightControllerProvider);
     final hosted = ref.watch(hostedWorkspaceProvider);
     final live = hosted == null
@@ -112,254 +110,240 @@ class _FlightDeckState extends ConsumerState<FlightDeck> {
     final total = plan.current.targets.length;
     final paused = mission.runningSince == null;
 
-    return Theme(
-      data: astroTheme(red: useRed),
-      child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            leading: IconButton(
-              tooltip: 'Back to mission log',
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/missions');
-                }
-              },
-            ),
-            title: const Text('Flight Deck'),
-            actions: [
-              IconButton(
-                tooltip: useRed ? 'Turn red mode off' : 'Turn red mode on',
-                icon: Icon(useRed ? Icons.dark_mode : Icons.dark_mode_outlined),
-                onPressed: () => setState(() => nightOverride = !useRed),
-              ),
-              IconButton(
-                tooltip: 'Ask Copilot',
-                icon: const Icon(Icons.auto_awesome_outlined),
-                onPressed: () => openCopilot(
-                  context,
-                  CopilotContext(
-                    'Flight Deck',
-                    missionId: mission.id,
-                    missionName: missionName(mission),
-                    targetId: now?.targetId,
-                    coordinates: mission
-                        .selectedLocation
-                        ?.evaluation
-                        .location
-                        .coordinates,
-                  ),
-                  replan: () => _openReplan(context, mission),
+    return Builder(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Back to mission log',
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/missions');
+              }
+            },
+          ),
+          title: const Text('Flight Deck'),
+          actions: [
+            const NightVisionToggle(),
+            IconButton(
+              tooltip: 'Ask Copilot',
+              icon: const Icon(Icons.auto_awesome_outlined),
+              onPressed: () => openCopilot(
+                context,
+                CopilotContext(
+                  'Flight Deck',
+                  missionId: mission.id,
+                  missionName: missionName(mission),
+                  targetId: now?.targetId,
+                  coordinates:
+                      mission.selectedLocation?.evaluation.location.coordinates,
                 ),
+                replan: () => _openReplan(context, mission),
+              ),
+            ),
+          ],
+        ),
+        body: PageBody(
+          padding: const EdgeInsets.fromLTRB(22, 12, 22, 35),
+          children: [
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                StatusLabel(
+                  paused ? 'Paused' : 'Mission in progress',
+                  icon: paused ? Icons.pause : Icons.radio_button_checked,
+                ),
+                if (useRed)
+                  const StatusLabel(
+                    'Night vision',
+                    icon: Icons.dark_mode_outlined,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 9),
+            Text(
+              missionName(mission),
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+            Text(locationName(mission)),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: total == 0
+                  ? 1
+                  : ((total - pending.length) / total).clamp(0, 1).toDouble(),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '$observed observed · ${mission.results.length - observed} skipped · ${pending.length} remaining',
+            ),
+            if (hosted != null) ...[
+              if (pointing.isNotEmpty)
+                Text(
+                  'Altitude ${pointing['altitudeDeg']}° · Azimuth ${pointing['azimuthDeg']}°',
+                ),
+              if (live?['usableMinutes'] != null)
+                Text('${live!['usableMinutes']} usable minutes'),
+              for (final action in strings(live?['equipmentActions']))
+                Text(action),
+              for (final warning in strings(live?['warnings'])) Text(warning),
+              FutureBuilder<bool>(
+                future: hosted.hasPendingTripEvent(mission.id),
+                builder: (context, snapshot) => snapshot.data != true
+                    ? const SizedBox.shrink()
+                    : OutlinedButton(
+                        onPressed: busy
+                            ? null
+                            : () => _run(() => controller.retry(mission.id)),
+                        child: const Text('Retry pending action'),
+                      ),
               ),
             ],
-          ),
-          body: PageBody(
-            padding: const EdgeInsets.fromLTRB(22, 12, 22, 35),
-            children: [
+            SectionHeading(
+              hosted == null
+                  ? 'Current observation'
+                  : 'Next unlogged observation',
+            ),
+            if (now == null)
+              const EmptyPanel(
+                title: 'Schedule complete',
+                description: 'Finish the mission to save your session summary.',
+                icon: Icons.check_circle_outline,
+              )
+            else
+              _CurrentTarget(now),
+            if (paused) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: busy
+                    ? null
+                    : () => _run(() => controller.resume(mission.id)),
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Resume observation'),
+              ),
+            ] else if (now != null) ...[
+              const SizedBox(height: 12),
               Wrap(
-                spacing: 7,
-                runSpacing: 7,
+                spacing: 9,
+                runSpacing: 9,
                 children: [
-                  StatusLabel(
-                    paused ? 'Paused' : 'Mission in progress',
-                    icon: paused ? Icons.pause : Icons.radio_button_checked,
-                  ),
-                  if (useRed)
-                    const StatusLabel(
-                      'Red night mode',
-                      icon: Icons.dark_mode_outlined,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 9),
-              Text(
-                missionName(mission),
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-              Text(locationName(mission)),
-              const SizedBox(height: 10),
-              LinearProgressIndicator(
-                value: total == 0
-                    ? 1
-                    : ((total - pending.length) / total).clamp(0, 1).toDouble(),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '$observed observed · ${mission.results.length - observed} skipped · ${pending.length} remaining',
-              ),
-              if (hosted != null) ...[
-                if (pointing.isNotEmpty)
-                  Text(
-                    'Altitude ${pointing['altitudeDeg']}° · Azimuth ${pointing['azimuthDeg']}°',
-                  ),
-                if (live?['usableMinutes'] != null)
-                  Text('${live!['usableMinutes']} usable minutes'),
-                for (final action in strings(live?['equipmentActions']))
-                  Text(action),
-                for (final warning in strings(live?['warnings'])) Text(warning),
-                FutureBuilder<bool>(
-                  future: hosted.hasPendingTripEvent(mission.id),
-                  builder: (context, snapshot) => snapshot.data != true
-                      ? const SizedBox.shrink()
-                      : OutlinedButton(
-                          onPressed: busy
-                              ? null
-                              : () => _run(() => controller.retry(mission.id)),
-                          child: const Text('Retry pending action'),
-                        ),
-                ),
-              ],
-              SectionHeading(
-                hosted == null
-                    ? 'Current observation'
-                    : 'Next unlogged observation',
-              ),
-              if (now == null)
-                const EmptyPanel(
-                  title: 'Schedule complete',
-                  description:
-                      'Finish the mission to save your session summary.',
-                  icon: Icons.check_circle_outline,
-                )
-              else
-                _CurrentTarget(now, red: useRed),
-              if (paused) ...[
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () => _run(() => controller.resume(mission.id)),
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Resume observation'),
-                ),
-              ] else if (now != null) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 9,
-                  runSpacing: 9,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () => _run(
-                              () => controller.record(
-                                mission.id,
-                                now.targetId,
-                                TargetOutcome.observed,
-                              ),
+                  FilledButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => _run(
+                            () => controller.record(
+                              mission.id,
+                              now.targetId,
+                              TargetOutcome.observed,
                             ),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Mark observed'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () => _run(
-                              () => controller.record(
-                                mission.id,
-                                now.targetId,
-                                TargetOutcome.skipped,
-                              ),
-                            ),
-                      icon: const Icon(Icons.skip_next_outlined),
-                      label: const Text('Skip target'),
-                    ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 9),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+                          ),
+                    icon: const Icon(Icons.check),
+                    label: const Text('Mark observed'),
+                  ),
                   OutlinedButton.icon(
                     onPressed: busy
                         ? null
-                        : () async {
-                            final notes = await editNotes(
-                              context,
-                              mission.notes,
-                            );
-                            if (notes != null && mounted) {
-                              await _run(
-                                () => controller.notes(mission.id, notes),
-                              );
-                            }
-                          },
-                    icon: const Icon(Icons.edit_note),
-                    label: const Text('Observation notes'),
-                  ),
-                  if (following != null)
-                    OutlinedButton(
-                      onPressed: () => showModalBottomSheet<void>(
-                        context: context,
-                        builder: (_) => SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                            child: _CurrentTarget(following, red: useRed),
+                        : () => _run(
+                            () => controller.record(
+                              mission.id,
+                              now.targetId,
+                              TargetOutcome.skipped,
+                            ),
                           ),
-                        ),
-                      ),
-                      child: const Text('View next target'),
-                    ),
+                    icon: const Icon(Icons.skip_next_outlined),
+                    label: const Text('Skip target'),
+                  ),
                 ],
               ),
-              SectionHeading(
-                'Observation conditions',
-                action: 'Refresh',
-                onAction: () =>
-                    ref.invalidate(flightConditionsProvider(mission.id)),
-              ),
-              _Conditions(mission.id),
-              const SectionHeading('Schedule'),
-              PlanVersions(plan),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: busy || pending.isEmpty
-                    ? null
-                    : () => _openReplan(context, mission),
-                icon: const Icon(Icons.update),
-                label: const Text('Request replanning'),
-              ),
-              const SizedBox(height: 8),
-              if (!paused)
+            ],
+            const SizedBox(height: 9),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 OutlinedButton.icon(
                   onPressed: busy
                       ? null
-                      : () => _run(() => controller.pause(mission.id)),
-                  icon: const Icon(Icons.pause),
-                  label: const Text('Pause mission'),
+                      : () async {
+                          final notes = await editNotes(context, mission.notes);
+                          if (notes != null && mounted) {
+                            await _run(
+                              () => controller.notes(mission.id, notes),
+                            );
+                          }
+                        },
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('Observation notes'),
                 ),
-              const SizedBox(height: 8),
-              FilledButton.tonal(
+                if (following != null)
+                  OutlinedButton(
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      builder: (_) => SafeArea(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                          child: _CurrentTarget(following),
+                        ),
+                      ),
+                    ),
+                    child: const Text('View next target'),
+                  ),
+              ],
+            ),
+            SectionHeading(
+              'Observation conditions',
+              action: 'Refresh',
+              onAction: () =>
+                  ref.invalidate(flightConditionsProvider(mission.id)),
+            ),
+            _Conditions(mission.id),
+            const SectionHeading('Schedule'),
+            PlanVersions(plan),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: busy || pending.isEmpty
+                  ? null
+                  : () => _openReplan(context, mission),
+              icon: const Icon(Icons.update),
+              label: const Text('Request replanning'),
+            ),
+            const SizedBox(height: 8),
+            if (!paused)
+              OutlinedButton.icon(
                 onPressed: busy
                     ? null
-                    : () async {
-                        final finish = await confirmAction(
-                          context,
-                          title: 'Finish this mission?',
-                          description: pending.isEmpty
-                              ? 'Your session will be saved to observation history.'
-                              : 'Remaining targets on the original schedule will be recorded as skipped.',
-                          action: 'Finish mission',
-                        );
-                        if (!context.mounted || !finish) return;
-                        await _run(
-                          () => controller.finish(mission.id),
-                          after: () {
-                            if (context.mounted) {
-                              context.replace('/session/${mission.id}');
-                            }
-                          },
-                        );
-                      },
-                child: const Text('Finish mission'),
+                    : () => _run(() => controller.pause(mission.id)),
+                icon: const Icon(Icons.pause),
+                label: const Text('Pause mission'),
               ),
-            ],
-          ),
+            const SizedBox(height: 8),
+            FilledButton.tonal(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final finish = await confirmAction(
+                        context,
+                        title: 'Finish this mission?',
+                        description: pending.isEmpty
+                            ? 'Your session will be saved to observation history.'
+                            : 'Remaining targets on the original schedule will be recorded as skipped.',
+                        action: 'Finish mission',
+                      );
+                      if (!context.mounted || !finish) return;
+                      await _run(
+                        () => controller.finish(mission.id),
+                        after: () {
+                          if (context.mounted) {
+                            context.replace('/session/${mission.id}');
+                          }
+                        },
+                      );
+                    },
+              child: const Text('Finish mission'),
+            ),
+          ],
         ),
       ),
     );
@@ -377,7 +361,7 @@ Future<String?> editNotes(BuildContext context, String original) async {
         autofocus: true,
         minLines: 3,
         maxLines: 6,
-        decoration: const InputDecoration(labelText: 'Session log'),
+        decoration: multilineDecoration(context, labelText: 'Session log'),
         onChanged: (value) => notes = value,
       ),
       actions: [
@@ -395,9 +379,8 @@ Future<String?> editNotes(BuildContext context, String original) async {
 }
 
 class _CurrentTarget extends ConsumerWidget {
-  const _CurrentTarget(this.slot, {required this.red});
+  const _CurrentTarget(this.slot);
   final ScheduledTarget slot;
-  final bool red;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final target = ref.watch(targetProvider(slot.targetId));
@@ -407,36 +390,7 @@ class _CurrentTarget extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 140,
-            child: red
-                ? ColorFiltered(
-                    colorFilter: const ColorFilter.matrix([
-                      .28,
-                      .36,
-                      .10,
-                      0,
-                      0,
-                      .02,
-                      .03,
-                      .01,
-                      0,
-                      0,
-                      .02,
-                      .03,
-                      .01,
-                      0,
-                      0,
-                      0,
-                      0,
-                      0,
-                      1,
-                      0,
-                    ]),
-                    child: image,
-                  )
-                : image,
-          ),
+          SizedBox(height: 140, child: image),
           Padding(
             padding: const EdgeInsets.all(15),
             child: Column(

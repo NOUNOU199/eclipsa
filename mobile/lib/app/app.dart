@@ -5,6 +5,7 @@ import '../core/brand.dart';
 import '../core/widgets.dart';
 import '../shared/providers.dart';
 import 'router.dart';
+import '../core/night_vision.dart';
 import 'theme.dart';
 
 class AstroGazeApp extends ConsumerStatefulWidget {
@@ -45,6 +46,7 @@ class _AstroGazeAppState extends ConsumerState<AstroGazeApp>
         title: 'AstroGaze',
         theme: astroTheme(),
         debugShowCheckedModeBanner: false,
+        builder: (_, child) => NightVisionFilter(child: child!),
         routerConfig: ref.watch(routerProvider),
       );
     }
@@ -52,6 +54,7 @@ class _AstroGazeAppState extends ConsumerState<AstroGazeApp>
       title: 'AstroGaze',
       theme: astroTheme(),
       debugShowCheckedModeBanner: false,
+      builder: (_, child) => NightVisionFilter(child: child!),
       home: Scaffold(
         body: SafeArea(
           child: PageBody(
@@ -99,7 +102,9 @@ class _SignInState extends ConsumerState<_SignIn> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const BrandLockup(height: 26),
+        const Row(
+          children: [BrandLockup(height: 26), Spacer(), NightVisionToggle()],
+        ),
         const SizedBox(height: 40),
         Text(
           hosted ? 'Log in to AstroGaze' : 'Open AstroGaze',
