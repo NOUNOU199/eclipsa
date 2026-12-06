@@ -53,8 +53,10 @@ export default function ProfilePage() {
     return <DashboardSkeleton />;
   }
 
-  const displayName = data.observer.displayName;
-  const handle = data.observer.handle;
+  const displayName = data.observer.displayName || session?.name || "Observer";
+  const handle =
+    data.observer.handle ||
+    (session ? `@${session.email.split("@")[0]}` : "");
   const joined = session?.joinedAt
     ? dateFormatter.format(new Date(session.joinedAt))
     : "Local session";
