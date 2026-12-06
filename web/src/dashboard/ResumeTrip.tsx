@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, MapPin, Moon, Sparkles } from "lucide-react";
 import DashboardEmptyState from "./DashboardEmptyState";
 import { useMoonAmbientMotion } from "../hooks/useMoonAmbientMotion";
-import type { Trip, TripState } from "./types";
+import type { PlanSummary, Trip, TripState } from "./types";
 
 type ResumeTripProps = {
   trip: Trip | null;
+  draft?: PlanSummary;
 };
 
 const STATE_LABELS: Record<TripState, string> = {
@@ -40,7 +41,7 @@ function LunarArt() {
           cy="130"
           rx="118"
           ry="42"
-          stroke="#9FB4FF"
+          stroke="var(--d-blue)"
           strokeOpacity="0.16"
           transform="rotate(-24 130 130)"
         />
@@ -52,7 +53,7 @@ function LunarArt() {
   );
 }
 
-export default function ResumeTrip({ trip }: ResumeTripProps) {
+export default function ResumeTrip({ trip, draft }: ResumeTripProps) {
   const cardRef = useRef<HTMLElement>(null);
   useMoonAmbientMotion(cardRef);
 
@@ -66,15 +67,17 @@ export default function ResumeTrip({ trip }: ResumeTripProps) {
         <div className="dash-section__head">
           <div>
             <p className="dash-eyebrow">Continue your journey</p>
-            <h2 className="dash-section__title">Resume trip</h2>
+            <h2 className="dash-section__title">{draft ? "Continue planning" : "Plan an observing night"}</h2>
           </div>
         </div>
         <DashboardEmptyState
           icon={Sparkles}
-          title="No trip in progress"
-          description="There is no open observing trip right now. Start a plan when you are ready for the next clear night."
-          actionLabel="Plan a night"
-          actionTo="/plan/new"
+          title={draft?.name ?? "Your first observing plan"}
+          description={draft?.updatedAt
+            ? `Last edited ${new Date(draft.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+            : "Choose targets and a night to start planning."}
+          actionLabel={draft ? "Continue draft" : "New plan"}
+          actionTo={draft ? `/plan/${draft.id}/edit` : "/plan/new"}
         />
       </section>
     );

@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { BrandLockup } from "./Brand";
+import { NightVisionToggle } from "../observation/NightVision";
 import { MilkyWayToggle } from "./MilkyWayCursor";
 import { scrollToSection } from "../hooks/useLenis";
 import { SECTION_IDS } from "./sectionIds";
@@ -70,6 +71,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
         </nav>
 
         <div className="navbar__actions">
+          <NightVisionToggle />
           <a
             className="nav-text-link"
             href="#workflow"
@@ -85,6 +87,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
           </a>
         </div>
 
+        <NightVisionToggle className="navbar__night-mobile" />
         <button
           type="button"
           className="navbar__toggle"

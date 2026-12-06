@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import Disclosure from "../components/Disclosure";
 import { api } from "../services/api";
 import { useObservation } from "./ObservationContext";
 import { geocodingService, type PlaceResult } from "../services/geocodingService";
@@ -434,6 +435,27 @@ export function LocationsSection() {
                 </button>
               </div>
             ) : null}
+
+            {request.start && !readOnly && (
+              <Disclosure label="Check departure time zone">
+                <label className="obs-field">
+                  <span className="obs-label">Time zone</span>
+                  <select
+                    className="obs-input"
+                    value={request.start.timeZone}
+                    onChange={event => {
+                      const timeZone = event.target.value;
+                      update(current => current.start ? { start: { ...current.start, timeZone } } : {});
+                    }}
+                  >
+                    {[...new Set([request.start.timeZone, "UTC", ...(Intl.supportedValuesOf?.("timeZone") ?? [])])].map(zone =>
+                      <option key={zone} value={zone}>{zone}</option>
+                    )}
+                  </select>
+                </label>
+                <p className="obs-hint">The suggested zone is approximate. Use the time zone where you’ll depart.</p>
+              </Disclosure>
+            )}
 
             <PlaceSearch
               id="start-search"

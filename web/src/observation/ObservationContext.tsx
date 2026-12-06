@@ -17,6 +17,7 @@ import {
   DEFAULT_LATEST_RETURN,
 } from "./defaults";
 import { freezeRequest } from "./freeze";
+import { NightVisionToggle } from "./NightVision";
 import { draftService } from "../services/draftService";
 import { AUTOSAVE_DEBOUNCE_MS } from "../config/features";
 
@@ -45,8 +46,6 @@ type ObservationContextValue = {
   saveState: SaveState;
   lastSavedAt: string | null;
   offline: boolean;
-  nightVision: boolean;
-  toggleNightVision: () => void;
   notify: (toast: Omit<Toast, "id">) => void;
   toasts: Toast[];
   dismissToast: (id: number) => void;
@@ -82,14 +81,6 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-function readNightVision(): boolean {
-  try {
-    return window.localStorage.getItem("astrogaze.nightVision.v1") === "1";
-  } catch {
-    return false;
-  }
-}
-
 export function ObservationProvider({
   children,
   draftId,
@@ -108,7 +99,6 @@ export function ObservationProvider({
   const [offline, setOffline] = useState(
     typeof navigator !== "undefined" ? !navigator.onLine : false
   );
-  const [nightVision, setNightVision] = useState(readNightVision);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
   const lastSavedSerialized = useRef("");
@@ -229,21 +219,6 @@ export function ObservationProvider({
     }
   }, [state.request]);
 
-  const toggleNightVision = useCallback(() => {
-    setNightVision((value) => {
-      const next = !value;
-      try {
-        window.localStorage.setItem(
-          "astrogaze.nightVision.v1",
-          next ? "1" : "0"
-        );
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }, []);
-
   const dismissToast = useCallback((id: number) => {
     setToasts((list) => list.filter((toast) => toast.id !== id));
   }, []);
@@ -270,8 +245,6 @@ export function ObservationProvider({
       saveState,
       lastSavedAt,
       offline,
-      nightVision,
-      toggleNightVision,
       notify,
       toasts,
       dismissToast,
@@ -285,15 +258,24 @@ export function ObservationProvider({
       saveState,
       lastSavedAt,
       offline,
-      nightVision,
-      toggleNightVision,
       notify,
       toasts,
       dismissToast,
     ]
   );
 
-  if (loadError) return <main className="integrated"><h1>Could not open plan</h1><p role="alert">{loadError}</p><a href="/plans">Saved plans</a></main>;
+  if (loadError) {
+    return (
+      <main className="integrated int-narrow">
+        <div className="int-page-heading">
+          <h1>Could not open plan</h1>
+          <NightVisionToggle />
+        </div>
+        <p role="alert">{loadError}</p>
+        <a className="int-link" href="/plans">Saved plans</a>
+      </main>
+    );
+  }
   return (
     <ObservationContext.Provider value={value}>
       {children}

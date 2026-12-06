@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { BrandLockup } from "../components/Brand";
+import { NightVisionToggle } from "../observation/NightVision";
 import { clearSession } from "../auth/session";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import type { Observer } from "./types";
@@ -118,6 +119,7 @@ export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
             </NavLink>
           );
         })}
+        <NightVisionToggle className="dash-night-sidebar" />
       </nav>
 
       <div className="dash-profile-row">

@@ -137,7 +137,8 @@
 }
 
 /* Night vision: no blue light, no glow. */
-.is-night .brand {
+.is-night .brand,
+:root[data-night-vision] .brand {
   filter: none;
 }
 

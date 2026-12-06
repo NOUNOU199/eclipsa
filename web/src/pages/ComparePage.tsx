@@ -7,8 +7,9 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bookmark, Check, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, CalendarDays, Check, Clock3, MapPin } from "lucide-react";
 import { BrandLockup } from "../components/Brand";
+import Disclosure from "../components/Disclosure";
 import { ObservationBackdrop } from "../observation/ObservationBackdrop";
 import {
   formatDateLong,
@@ -22,8 +23,90 @@ import {
 } from "../services/comparisonService";
 import { draftService } from "../services/draftService";
 import "../styles/observation.css";
+import { NightVisionToggle, useNightVision } from "../observation/NightVision";
 
-import { api } from "../services/api";
+import { api, ApiError } from "../services/api";
+
+const reasons: Record<string, string> = {
+  unknownAccessPoint: "The observing site's access point is unknown.",
+  unknownWalkDuration: "Walking time from parking is unknown.",
+  outboundRouteUnavailable: "No driving route to this site is available.",
+  returnRouteUnavailable: "No return route is available.",
+  travelBudgetExceeded: "Travel exceeds the limit in your plan.",
+  noTimeAfterTravelAndSetup: "Travel and setup leave too little time to observe.",
+  noRequestedBlockFits: "No requested target fits the observing window.",
+  accessNeedsRequireConfirmation: "Check that the site meets your access needs.",
+  demoScheduleNotValidated: "This demo schedule uses illustrative times.",
+};
+
+function explain(value: string) {
+  return reasons[value] ?? value.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ");
+}
+
+function ObservingSchedule({
+  site,
+  timeZone,
+}: {
+  site: ComparisonResult["sites"][number];
+  timeZone: string;
+}) {
+  const time = new Intl.DateTimeFormat(undefined, { timeZone, hour: "2-digit", minute: "2-digit" });
+  const day = new Intl.DateTimeFormat(undefined, { timeZone, weekday: "short", month: "short", day: "numeric" });
+
+  function timeRange(start: string, end: string) {
+    const from = new Date(start);
+    const until = new Date(end);
+    return time.format(from) + " – " + time.format(until) + (day.format(from) !== day.format(until) ? " · " + day.format(until) : "");
+  }
+
+  return (
+    <section className="obs-schedule" aria-labelledby="selected-schedule">
+      <div className="obs-schedule__heading">
+        <div>
+          <h2 id="selected-schedule">Observing schedule</h2>
+          <p><MapPin size={14} aria-hidden="true" /> {site.name}</p>
+        </div>
+        <span className="obs-schedule__zone"><Clock3 size={14} aria-hidden="true" /> {timeZone}</span>
+      </div>
+      {(site.readyAt || site.finishBy) && (
+        <dl className="obs-schedule__window">
+          {site.readyAt && <div><dt>Ready to observe</dt><dd>{formatDateTime(site.readyAt, timeZone)}</dd></div>}
+          {site.finishBy && <div><dt>Finish observing by</dt><dd>{formatDateTime(site.finishBy, timeZone)}</dd></div>}
+        </dl>
+      )}
+      {site.slots.length ? (
+        <ol className="obs-schedule__rows">
+          {site.slots.map((slot, index) => {
+            const date = day.format(new Date(slot.startsAt));
+            const previous = site.slots[index - 1];
+            const showDate = !previous || day.format(new Date(previous.startsAt)) !== date;
+            return (
+              <li className="obs-schedule__slot" key={slot.startsAt}>
+                <div className="obs-schedule__time">
+                  {showDate && <span>{date}</span>}
+                  <strong>{timeRange(slot.startsAt, slot.endsAt)}</strong>
+                </div>
+                <span className="obs-schedule__target">{slot.targetName ?? "Observing slot"}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <div className="obs-schedule__empty">
+          <CalendarDays size={17} aria-hidden="true" />
+          <p>No observing slots fit this site and night.</p>
+        </div>
+      )}
+      {!!site.explanations.length && (
+        <Disclosure label="Why this site ranked here" className="obs-schedule__why">
+          <ul>
+            {[...new Set(site.explanations)].map(line => <li key={line}>{explain(line)}</li>)}
+          </ul>
+        </Disclosure>
+      )}
+    </section>
+  );
+}
 
 function ComparisonResults({
   request,
@@ -43,16 +126,27 @@ function ComparisonResults({
   const [savedTrip, setSavedTrip] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const tripsPath = "/plans/" + encodeURIComponent(request.id) + "/trips";
+
+  useEffect(() => {
+    let current = true;
+    api<{ id: string } | null>(tripsPath).then(trip => {
+      if (current && trip) setSavedTrip(trip.id);
+    }).catch(() => {});
+    return () => { current = false; };
+  }, [tripsPath]);
+
   const site = sites.find((item) => item.id === siteId) ?? sites[0];
 
   const act = async (action: "cancel" | "save" | "start" | "demo") => {
+    if (pending || (action !== "cancel" && !site)) return;
     setPending(true);
     setError("");
     try {
       const timestamp = new Date().toISOString();
       if (action === "cancel") {
         if (historical) {
-          navigate("/history");
+          navigate(`/plan/new?duplicate=${encodeURIComponent(request.id)}`);
           return;
         }
         await draftService.save({
@@ -85,7 +179,7 @@ function ComparisonResults({
       }
 
       const trip = await api<{ id: string }>(
-        "/plans/" + request.id + "/trips",
+        tripsPath,
         {
           method: "POST",
           body: {
@@ -107,7 +201,14 @@ function ComparisonResults({
         });
       navigate(action === "start" ? "/trip/" + trip.id : "/dashboard");
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (e instanceof ApiError && e.status === 409 && action !== "cancel") {
+        const existing = await api<{ id: string } | null>(tripsPath).catch(() => null);
+        if (existing) {
+          setSavedTrip(existing.id);
+          return;
+        }
+      }
+      setError(e instanceof Error ? e.message : "The trip could not be started.");
     } finally {
       setPending(false);
     }
@@ -130,32 +231,21 @@ function ComparisonResults({
           </span>
         </p>
       </header>
-      {result.source === "engine" ? (
-        <p>
-          Darkness model · {result.status.model1}　Conditions ·{" "}
-          {result.status.model2Conditions} · LightGBM ·{" "}
-          {result.status.model2Lightgbm}
-        </p>
-      ) : (
-        <>
-          <p className="obs-results__context">
-            Standard backend scheduler · no model request
-          </p>
-          <p className="obs-results__context">
-            Demo session creates an illustrative schedule; site conditions and
-            timing are not validated.
-          </p>
-        </>
+      {!sites.some(s => s.usable) && (
+        <section className="obs-results__status">
+          <h2>No usable observing window</h2>
+          <p>Try another night, allow more travel time, or change the targets in your plan.</p>
+          <button type="button" className="obs-btn obs-btn--ghost" disabled={pending} onClick={() => void act("cancel")}>
+            {historical ? "Edit a copy of the plan" : "Edit dates or targets"}
+          </button>
+        </section>
       )}
-      <details>
-        <summary>Planning evidence and limitations</summary>
-        {result.warnings.map((w) => (
-          <p key={w}>{w}</p>
-        ))}
-      </details>
-      {!sites.some((s) => s.usable) && (
-        <p>No feasible observing slot for these inputs.</p>
-      )}
+      <Disclosure className="obs-results__details" label="Planning details">
+        {result.source === "engine" ? (
+          <p>Darkness model · {explain(result.status.model1)} · Conditions · {explain(result.status.model2Conditions)} · LightGBM · {explain(result.status.model2Lightgbm)}</p>
+        ) : <p>Standard backend scheduler</p>}
+        {result.warnings.map(warning => <p key={warning}>{explain(warning)}</p>)}
+      </Disclosure>
       <fieldset className="obs-results__sites">
         <legend className="visually-hidden">Choose an observation site</legend>
         {sites.map((candidate, index) => (
@@ -171,9 +261,7 @@ function ComparisonResults({
             <div className="obs-site__main">
               <span className="obs-site__name">{candidate.name}</span>
               <span className="obs-site__note">
-                {index === 0 && sites.length > 1 ? (
-                  <strong>Top score · </strong>
-                ) : null}
+                {index === sites.findIndex(item => item.usable) && sites.length > 1 && <strong>Recommended · </strong>}
                 {candidate.usable
                   ? formatMinutes(candidate.minutes) + " observing"
                   : "No feasible observing time"}
@@ -182,12 +270,12 @@ function ComparisonResults({
             <dl className="obs-site__metrics">
               <div>
                 <dt>Sky darkness</dt>
-                <dd>Bortle {candidate.bortle}</dd>
+                <dd>{candidate.bortle === "Unknown" ? "Unavailable" : `Bortle ${candidate.bortle}`}</dd>
               </div>
               <div>
                 <dt>Cloud cover</dt>
                 <dd>
-                  {candidate.cloud === null ? "Unknown" : candidate.cloud + "%"}
+                  {candidate.cloud === null ? "Unavailable" : candidate.cloud + "%"}
                 </dd>
               </div>
               <div>
@@ -196,7 +284,7 @@ function ComparisonResults({
               </div>
               <div>
                 <dt>One-way travel</dt>
-                <dd>{formatMinutes(candidate.travelMinutes)}</dd>
+                <dd>{candidate.travelMinutes == null ? "Unavailable" : formatMinutes(candidate.travelMinutes)}</dd>
               </div>
             </dl>
             <span
@@ -217,34 +305,15 @@ function ComparisonResults({
           </label>
         ))}
       </fieldset>
-      {site && (
-        <section aria-label="Selected site schedule">
-          <h2>Observing schedule</h2>
-          <p>
-            {site.name} · {result.zone}
-          </p>
-          <ol>
-            {site.slots.map((slot) => (
-              <li key={slot.startsAt}>
-                {slot.targetName ?? "Observing slot"} ·{" "}
-                {formatDateTime(slot.startsAt, result.zone)} –{" "}
-                {formatDateTime(slot.endsAt, result.zone)}
-              </li>
-            ))}
-          </ol>
-          {!!site.explanations.length && (
-            <details>
-              <summary>Why this site ranked here</summary>
-              <ul>
-                {site.explanations.map((line, index) => (
-                  <li key={index}>{line}</li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </section>
+      {site && <ObservingSchedule site={site} timeZone={result.zone} />}
+      {result.source === "backend" && site && !savedTrip && (
+        <Disclosure className="obs-results__details" label="Demo session">
+          <p>Try the live screen with an illustrative observing schedule.</p>
+          <button type="button" className="obs-btn obs-btn--ghost" disabled={pending} onClick={() => void act("demo")}>
+            Try demo session <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </Disclosure>
       )}
-      {savedTrip && <Link to={"/trip/" + savedTrip}>Open saved trip</Link>}
       {error ? (
         <p className="obs-results__error" role="alert">
           {error}
@@ -257,37 +326,23 @@ function ComparisonResults({
           disabled={pending}
           onClick={() => void act("cancel")}
         >
-          <ArrowLeft size={16} /> Cancel
+          <ArrowLeft size={16} aria-hidden="true" /> {historical ? "Edit a copy" : "Back to plan"}
         </button>
         <p>
           <Check size={15} /> {site?.name ?? "No selection"}
         </p>
-        {result.source === "backend" && (
-          <button
-            type="button"
-            className="obs-btn obs-btn--light"
-            disabled={pending || !site}
-            onClick={() => void act("demo")}
-          >
-            Start demo live session <ArrowRight size={16} />
-          </button>
+        {savedTrip ? (
+          <Link className="obs-btn obs-btn--light" to={"/trip/" + savedTrip}>Resume trip <ArrowRight size={16} aria-hidden="true" /></Link>
+        ) : (
+          <>
+            <button type="button" className="obs-btn obs-btn--ghost" disabled={pending || !site?.usable} onClick={() => void act("save")}>
+              <Bookmark size={16} aria-hidden="true" /> Save for later
+            </button>
+            <button type="button" className="obs-btn obs-btn--light" disabled={pending || !site?.usable} onClick={() => void act("start")}>
+              Start trip <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          className="obs-btn obs-btn--ghost"
-          disabled={pending || !!savedTrip || !site?.usable}
-          onClick={() => void act("save")}
-        >
-          <Bookmark size={16} /> Save for later
-        </button>
-        <button
-          type="button"
-          className="obs-btn obs-btn--light"
-          disabled={pending || !!savedTrip || !site?.usable}
-          onClick={() => void act("start")}
-        >
-          Start now <ArrowRight size={16} />
-        </button>
       </footer>
     </div>
   );
@@ -295,10 +350,11 @@ function ComparisonResults({
 
 export default function ComparePage() {
   const { id } = useParams();
+  const { enabled: nightVision } = useNightVision();
   const [params, setParams] = useSearchParams();
   const chosen = params.get("night");
   const run = params.get("run");
-  const scheduler = params.get("scheduler") === "backend" ? "backend" : "engine";
+  const scheduler = params.get("scheduler") === "engine" || (run && params.get("scheduler") !== "backend") ? "engine" : "backend";
   const [loaded, setLoaded] = useState<{
     id: string;
     request: ObservationRequest | null;
@@ -340,11 +396,11 @@ export default function ComparePage() {
     }
   };
 
-  const continueWithBackendScheduler = () => {
+  const changeScheduler = (source: "backend" | "engine") => {
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        next.set("scheduler", "backend");
+        next.set("scheduler", source);
         next.delete("run");
         return next;
       },
@@ -382,7 +438,7 @@ export default function ComparePage() {
   }, [id, chosen, run, scheduler]);
 
   return (
-    <div className="obs-page">
+    <div className={`obs-page${nightVision ? " is-night" : ""}`}>
       <ObservationBackdrop />
       <header className="obs-topbar">
         <div className="obs-topbar__left">
@@ -393,20 +449,21 @@ export default function ComparePage() {
             <ArrowLeft size={15} /> Dashboard
           </Link>
         </div>
+        <NightVisionToggle />
       </header>
       <main className="obs-results" id="main">
         {failure || (startError && draft?.status === "frozen") ? (
           <div className="obs-results__heading" role="alert">
             <p>
               {failure || startError} ·{" "}
-              <Link to={`/plan/${id}/edit`}>Open plan</Link>
+              <Link className="obs-link-action" to={`/plan/${id}/edit`}>Open plan <ArrowRight size={15} aria-hidden="true" /></Link>
             </p>
             {scheduler === "engine" && draft?.status === "frozen" && (
               <button
                 type="button"
                 className="obs-btn obs-btn--light"
                 disabled={starting}
-                onClick={continueWithBackendScheduler}
+                onClick={() => changeScheduler("backend")}
               >
                 Continue with backend scheduler
               </button>
@@ -416,13 +473,18 @@ export default function ComparePage() {
           <p role="status">Loading the comparison…</p>
         ) : loaded?.request && (run || loaded.request.status === "frozen") ? (
           <>
-            {!run && loaded.request.dates.length > 1 && (
-              <label>
+            {!run && <div className="obs-results__controls">
+              {loaded.request.dates.length > 1 && <label>
                 Observing night{" "}
                 <select
                   className="obs-input"
                   value={chosen ?? loaded.request.dates.slice().sort()[0]}
-                  onChange={(e) => setParams({ night: e.target.value })}
+                  onChange={(event) => {
+                    const next = new URLSearchParams(params);
+                    next.set("night", event.target.value);
+                    next.delete("run");
+                    setParams(next);
+                  }}
                 >
                   {loaded.request.dates
                     .slice()
@@ -431,8 +493,11 @@ export default function ComparePage() {
                       <option key={d}>{d}</option>
                     ))}
                 </select>
-              </label>
-            )}
+              </label>}
+              <button type="button" className="obs-btn obs-btn--ghost obs-btn--sm" onClick={() => changeScheduler(scheduler === "engine" ? "backend" : "engine")}>
+                {scheduler === "engine" ? "Use standard scheduler" : "Try model comparison"}
+              </button>
+            </div>}
             {result ? (
               <ComparisonResults
                 key={result.comparisonId}

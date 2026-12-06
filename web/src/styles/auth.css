@@ -382,14 +382,11 @@
 
 .auth-link {
   color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: #4a4a4a;
-  transition: text-decoration-color 0.2s ease;
+  font-weight: 600;
 }
 
 .auth-link:hover {
-  text-decoration-color: var(--text);
+  color: var(--glow);
 }
 
 .auth-legal {
@@ -402,8 +399,7 @@
 
 .auth-legal a {
   color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-weight: 600;
 }
 
 .auth-legal a:hover {
@@ -682,4 +678,14 @@
   .auth-back span:last-child {
     display: none;
   }
+}
+
+
+.auth-recovery-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 12px;
 }

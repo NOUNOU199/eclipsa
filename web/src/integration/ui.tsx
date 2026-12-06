@@ -45,9 +45,11 @@ export function useLoad<T>(load: () => Promise<T>, deps: readonly unknown[]) {
 export function Shell({
   title,
   children,
+  actions,
 }: {
   title: string;
   children: ReactNode;
+  actions?: ReactNode;
 }) {
   const profile = useLoad(
     () =>
@@ -67,7 +69,7 @@ export function Shell({
       }}
     >
       <main className="integrated">
-        <h1>{title}</h1>
+        <div className="int-page-heading"><h1>{title}</h1>{actions}</div>
         {children}
       </main>
     </DashboardLayout>
@@ -156,10 +158,10 @@ export type Activity = {
 };
 export type ActivityPage = { items: Activity[]; nextCursor: string | null };
 
-export function ActivityCard({ card }: { card: Card }) {
+export function ActivityCard({ card, showTitle = true }: { card: Card; showTitle?: boolean }) {
   return (
     <article>
-      <h3>{card.title}</h3>
+      {showTitle && <h3>{card.title}</h3>}
       <p>
         {card.observingDate}
         {card.broadRegion ? " · " + card.broadRegion : ""}

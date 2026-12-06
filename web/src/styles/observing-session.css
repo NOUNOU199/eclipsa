@@ -38,7 +38,7 @@
 }
 
 .obs-session__panel h2:has(svg) { display: flex; align-items: center; gap: 8px; }
-.obs-session__panel a { text-decoration: underline; text-underline-offset: 3px; }
+.obs-session__panel a { font-weight: 600; color: var(--obs-accent); }
 .obs-session__arrival { max-width: 690px; gap: 18px; }
 .obs-session__panel > .obs-btn { justify-self: start; }
 
@@ -156,4 +156,21 @@
 
 @media (max-width: 410px) {
   .obs-session__slot-body { align-items: start; flex-direction: column; justify-content: center; }
+}
+
+.obs-session__current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.obs-session__current h2 {
+  font-size: 1.25rem;
+}
+
+.obs-session__current button {
+  min-height: 44px;
 }

@@ -2818,3 +2818,37 @@
     white-space: normal;
   }
 }
+
+.dash-plan-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-plan-card__actions a {
+  min-height: 36px;
+}
+
+.dash-plan-feedback {
+  margin: 0 0 12px;
+}
+
+.dash-confirm {
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 24px;
+  color: var(--d-text);
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: 16px;
+}
+
+.dash-confirm::backdrop {
+  background: rgb(0 0 0 / .72);
+}
+
+.dash-confirm p {
+  margin: 12px 0 18px;
+  overflow-wrap: anywhere;
+}
