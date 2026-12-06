@@ -17,6 +17,15 @@ abstract interface class WorkspaceStorage {
 abstract interface class MissionRepository {
   Future<List<ObservationMission>> list();
   Future<void> save(ObservationMission mission);
+
+  /// Matches the web's saved-plans rule: only drafts without comparisons or
+  /// trips can be deleted.
+  bool canDeleteDraft(ObservationMission mission);
+
+  /// Deletes the draft on every device. Throws a [FeatureException] with
+  /// status 404 when it is already gone and 409 when it changed or gained a
+  /// comparison or trip.
+  Future<void> deleteDraft(ObservationMission mission);
 }
 
 abstract interface class LocationRepository {

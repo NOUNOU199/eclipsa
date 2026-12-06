@@ -67,7 +67,8 @@ typography:
 rounded:
   chip: "999px"
   pill: "999px"
-  input: "12px"
+  input: "999px"
+  textarea: "14px"
   nested: "12px"
   card: "16px"
   card-app: "18px"
@@ -113,7 +114,7 @@ components:
     textColor: "{colors.starlight}"
     rounded: "{rounded.input}"
     height: "48px"
-    padding: "0 14px"
+    padding: "0 20px"
   chip:
     backgroundColor: "transparent"
     textColor: "{colors.haze}"
@@ -224,7 +225,7 @@ Depth is mostly tonal: a darker sky, slightly lighter surfaces and 1px borders. 
 
 ## Shapes
 
-Two shapes do almost everything. Interactive controls are full pills (999px): buttons, chips, segmented controls, nav indicators. Containers are softly rounded rectangles: 16px for marketing cards, 18px for app cards, 12px for nested panels and inputs. Borders are always 1px. Avatars and icon buttons are circles. There are no sharp corners and no radii above 20px.
+Two shapes do almost everything. Interactive controls are full pills (999px): buttons, single-line inputs and selects, chips, segmented controls, nav indicators. Containers are softly rounded rectangles: 16px for marketing cards, 18px for app cards, 14px for multi-line text areas, 12px for nested panels. Borders are always 1px. Avatars and icon buttons are circles. There are no sharp corners and no radii above 20px.
 
 ## Components
 
@@ -248,7 +249,8 @@ Quiet until pressed; the white pill is the only loud thing on the page.
 - **Internal Padding:** 24px web, 18-20px mobile.
 
 ### Inputs / Fields
-- **Style:** 3.2% white fill, 1px Hairline border, 12px radius, 48px tall, floating label in Haze.
+- **Style:** 3.2% white fill, 1px Hairline border, full pill (999px) like the buttons beside it, 48px tall, 20px side padding, floating label in Haze.
+- **Text areas:** Multi-line fields keep 14px corners, because a pill breaks once text wraps.
 - **Focus:** Border goes to the rim glow and a 3px rim-glow ring at 18%.
 - **Error:** Border and helper text in #FF7A7A with a 14% ring. **Disabled:** 40% opacity.
 

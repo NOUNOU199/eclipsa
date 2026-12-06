@@ -62,6 +62,16 @@
   font-size: 13px;
 }
 
+/* Single-line fields share the pill shape of buttons (DESIGN.md). */
+.integrated :is(input:not([type=checkbox], [type=radio], [type=range]), select) {
+  padding-inline: 16px;
+  border-radius: 999px;
+}
+
+.integrated textarea {
+  border-radius: 14px;
+}
+
 .integrated :is(input, select, textarea)::placeholder,
 .integrated select:required:invalid {
   color: var(--d-text-2, var(--muted-strong));
@@ -289,9 +299,9 @@
 .integrated .int-tool :is(input, select, textarea) {
   width: 100%;
   min-height: 42px;
-  padding: 9px 11px;
+  padding: 9px 16px;
   border: 1px solid var(--d-border);
-  border-radius: 10px;
+  border-radius: 999px;
   color: var(--d-text);
   background: var(--d-surface-2);
   font-size: 14px;
@@ -299,6 +309,10 @@
 
 .int-tool > button {
   justify-self: start;
+}
+
+.integrated .int-tool textarea {
+  border-radius: 14px;
 }
 
 .int-tool textarea {

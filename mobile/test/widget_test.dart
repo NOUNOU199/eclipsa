@@ -1,4 +1,5 @@
 import 'package:astrogaze/app/app.dart';
+import 'package:astrogaze/core/night_vision.dart';
 import 'package:astrogaze/features/explore/map_services.dart';
 import 'package:astrogaze/shared/demo_catalog.dart';
 import 'package:astrogaze/shared/models.dart';
@@ -199,9 +200,9 @@ void main() {
       await reveal(tester, find.text('Start mission'));
       await tapLabel(tester, 'Start mission');
       expect(find.text('Flight Deck'), findsOneWidget);
-      await tester.tap(find.byTooltip('Turn red mode on'));
+      await tester.tap(find.byTooltip('Turn night vision on'));
       await tester.pumpAndSettle();
-      expect(find.text('Red night mode'), findsOneWidget);
+      expect(find.text('Night vision'), findsOneWidget);
       await reveal(tester, find.text('Mark observed'));
       await tapLabel(tester, 'Mark observed');
       expect(
@@ -276,5 +277,70 @@ void main() {
     expect(storage.value!.follows.single.observerId, 'leila');
     await tapLabel(tester, 'Unfollow');
     expect(storage.value!.follows, isEmpty);
+  });
+
+  testWidgets('night vision follows the observer across every tab', (
+    tester,
+  ) async {
+    final container = await launch(tester, MemoryStorage());
+    expect(container.read(nightVisionProvider), isFalse);
+    await tester.tap(find.byTooltip('Turn night vision on'));
+    await tester.pumpAndSettle();
+    expect(container.read(nightVisionProvider), isTrue);
+    for (final section in ['Explore', 'Missions', 'Community', 'Profile']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(section),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Turn night vision off'), findsOneWidget);
+    }
+    await tester.tap(find.byTooltip('Turn night vision off'));
+    await tester.pumpAndSettle();
+    expect(container.read(nightVisionProvider), isFalse);
+  });
+
+  testWidgets('a draft is deleted after confirmation, like on the web', (
+    tester,
+  ) async {
+    final storage = MemoryStorage();
+    await launch(tester, storage);
+    await tapLabel(tester, 'New Mission');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Mission name'),
+      'Lyra sketch',
+    );
+    await tester.pumpAndSettle();
+    await tapLabel(tester, 'Save draft');
+    expect(storage.value!.missions.single.status, MissionStatus.draft);
+    // Saving a draft closes the planner and lands on the mission log.
+    if (find.text('Continue draft').evaluate().isEmpty) {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Missions'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Continue draft'), findsOneWidget);
+
+    await tapLabel(tester, 'Delete draft');
+    expect(find.text('Delete draft?'), findsOneWidget);
+    await tapLabel(tester, 'Keep draft');
+    expect(storage.value!.missions, hasLength(1));
+
+    await tapLabel(tester, 'Delete draft');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Delete draft'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(storage.value!.missions, isEmpty);
+    expect(find.text('Deleted Lyra sketch.'), findsOneWidget);
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/widgets.dart';
 import 'catalog_page.dart';
+import '../../core/night_vision.dart';
 import 'observation_map.dart';
 
 class ExplorePage extends StatefulWidget {
@@ -15,7 +16,10 @@ class _ExplorePageState extends State<ExplorePage> {
   int tab = 0;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Explore')),
+    appBar: AppBar(
+      title: const Text('Explore'),
+      actions: const [NightVisionToggle()],
+    ),
     body: SafeArea(
       top: false,
       child: Column(

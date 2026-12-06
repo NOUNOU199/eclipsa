@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
 import '../../shared/models.dart';
+import '../../core/night_vision.dart';
 import '../../shared/providers.dart';
 
 class CommunityPage extends ConsumerStatefulWidget {
@@ -28,7 +29,10 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
         )
         .toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Community')),
+      appBar: AppBar(
+        title: const Text('Community'),
+        actions: const [NightVisionToggle()],
+      ),
       body: PageBody(
         children: [
           Text('Field notes', style: Theme.of(context).textTheme.headlineLarge),

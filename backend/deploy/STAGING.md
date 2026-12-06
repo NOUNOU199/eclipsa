@@ -60,3 +60,18 @@ curl -fsS "$API/me/plans" -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 Expect HTTP 200 for health, the schema, the search, the allowed browser preflight, and the authenticated plan read. The plan read without a token should return HTTP 401. For a cross-client check, create a draft on web and open it on Flutter using the same observer account. [Client integration guide](../../CLIENT_INTEGRATION.md)
+
+## Web client
+
+The React build is served on the same VPS at `https://astrogaze-web.169-58-65-198.sslip.io`. A second site block in `/config/astrogaze-staging.caddy` proxies it to the `astrogaze-staging-web` container (`nginx:1.27-alpine`) on the `twenty-academy_default` network. It serves `/home/twenty/astrogaze-staging-web/html` with [web/deploy/nginx.conf](../../web/deploy/nginx.conf). That config serves `.mjs` as JavaScript, which the map's module worker needs. The site's origin is in `CORS_ORIGINS`.
+
+Build from `web/` with the public staging values in `.env.local`, then replace the files and restart the container. The config is mounted as a single file, so a reload alone keeps the old copy.
+
+```sh
+npm run build
+rsync -a --delete dist/ twenty@169.58.65.198:/home/twenty/astrogaze-staging-web/html/
+rsync -a deploy/nginx.conf twenty@169.58.65.198:/home/twenty/astrogaze-staging-web/nginx.conf
+ssh twenty@169.58.65.198 docker restart astrogaze-staging-web
+```
+
+To receive confirmation and recovery links on the hosted site, add `https://astrogaze-web.169-58-65-198.sslip.io/auth/callback` to the Supabase Auth redirect URLs.

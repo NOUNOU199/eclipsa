@@ -30,6 +30,7 @@ class HostedWorkspace
   final _catalogue = <String, CelestialTarget>{};
   final _plans = <String, Json>{};
   final _editingVersions = <String, int>{};
+  final _deletableDrafts = <String>{};
   final _trips = <String, Json>{};
   final _tripTargets = <String, List<Json>>{};
   final _managedGear = <String, Json>{};
@@ -53,6 +54,7 @@ class HostedWorkspace
     discoverable = false;
     _plans.clear();
     _editingVersions.clear();
+    _deletableDrafts.clear();
     _trips.clear();
     _tripTargets.clear();
     _managedGear.clear();
@@ -160,6 +162,8 @@ class HostedWorkspace
         Future.value(<Json>[]),
       _local('settings', user.id),
       _local('avatar', user.id),
+      // Without it, drafts stay editable but show no delete action.
+      get('/me/observing-record').catchError((Object _) => <String, dynamic>{}),
     ]);
     final profileData = object(data[0]);
     discoverable = profileData['discoverable'] == true;
@@ -196,6 +200,13 @@ class HostedWorkspace
       ..clear()
       ..addEntries(profiles.map((row) => MapEntry(row['id'] as String, row)));
     final kit = profiles.map(_equipmentProfile).toList();
+    _deletableDrafts
+      ..clear()
+      ..addAll(
+        rows(object(data[9])['plans'])
+            .where((row) => row['canDeleteDraft'] == true)
+            .map((row) => row['id'] as String),
+      );
     final planRows = details[0];
     for (final row in planRows) {
       _plans[row['id'] as String] = row;
@@ -383,6 +394,32 @@ class HostedWorkspace
 
   @override
   Future<void> save(ObservationMission mission) => _saveMission(mission);
+
+  @override
+  bool canDeleteDraft(ObservationMission mission) =>
+      mission.status == MissionStatus.draft &&
+      _deletableDrafts.contains(mission.id) &&
+      _plans[mission.id]?['inputVersion'] is int;
+
+  @override
+  Future<void> deleteDraft(ObservationMission mission) async {
+    final version = _plans[mission.id]?['inputVersion'];
+    if (version is! int) {
+      throw const FeatureException(
+        'This draft is no longer available.',
+        statusCode: 404,
+      );
+    }
+    await api.request<void>(
+      '/plans/${Uri.encodeComponent(mission.id)}',
+      (_) {},
+      method: 'DELETE',
+      query: {'expectedVersion': version},
+    );
+    _plans.remove(mission.id);
+    _editingVersions.remove(mission.id);
+    _deletableDrafts.remove(mission.id);
+  }
 
   EquipmentProfile _equipmentProfile(Json row) {
     final id = row['id'] as String;

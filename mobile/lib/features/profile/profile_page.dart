@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/photo_library.dart';
+import '../../app/theme.dart';
 import '../../core/widgets.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
 import '../community/community_page.dart';
+import '../../core/night_vision.dart';
 import '../missions/missions_page.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -27,6 +29,7 @@ class ProfilePage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Profile'),
         actions: [
+          const NightVisionToggle(),
           IconButton(
             tooltip: 'Settings',
             onPressed: () => context.push('/settings'),
@@ -311,7 +314,7 @@ class _ProfileEditorState extends ConsumerState<ProfileEditor> {
           const SizedBox(height: 12),
           TextFormField(
             initialValue: profile.bio,
-            decoration: const InputDecoration(labelText: 'Biography'),
+            decoration: multilineDecoration(context, labelText: 'Biography'),
             minLines: 2,
             maxLines: 4,
             onChanged: (value) => profile = profile.copyWith(bio: value.trim()),

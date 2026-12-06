@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 import '../../core/image_credits.dart';
 import '../../shared/models.dart';
 import '../../shared/providers.dart';
+import '../../core/night_vision.dart';
 import '../explore/catalog_page.dart';
 
 class HomePage extends ConsumerWidget {
@@ -36,6 +37,7 @@ class HomePage extends ConsumerWidget {
       appBar: AppBar(
         title: const BrandLockup(height: 20),
         actions: [
+          const NightVisionToggle(),
           IconButton(
             tooltip: 'Notifications',
             icon: const Icon(Icons.notifications_none),
