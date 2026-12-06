@@ -6,7 +6,7 @@ import {
   todayISO,
 } from "./time";
 import { S } from "./strings";
-import { ChevronDownIcon } from "./Icons";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -122,7 +122,7 @@ export function MultiDateCalendar({
             )
           }
         >
-          <ChevronDownIcon className="is-flipped" size={16} />
+          <ChevronLeft size={17} />
         </button>
         <p className="obs-calendar__month" aria-live="polite">
           {monthLabel}
@@ -138,7 +138,7 @@ export function MultiDateCalendar({
             )
           }
         >
-          <ChevronDownIcon size={16} />
+          <ChevronRight size={17} />
         </button>
       </div>
 
@@ -166,6 +166,7 @@ export function MultiDateCalendar({
               role="gridcell"
               data-date={iso}
               tabIndex={iso === focused ? 0 : -1}
+              aria-label={date.toLocaleDateString(undefined, { dateStyle: "full" })}
               aria-selected={isSelected}
               aria-current={isToday ? "date" : undefined}
               aria-disabled={isPast || readOnly || undefined}

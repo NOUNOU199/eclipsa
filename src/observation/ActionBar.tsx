@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useObservation } from "./ObservationContext";
 import { draftService } from "../services/draftService";
-import { comparisonService } from "../services/comparisonService";
 import { freezeRequest } from "./freeze";
 import { goToField } from "./focus";
 import type { ValidationIssue } from "./types";
@@ -10,7 +9,7 @@ import { S, fill } from "./strings";
 import { ArrowRightIcon, CheckIcon } from "./Icons";
 
 export function ActionBar({ issues, onPrevious }: { issues: ValidationIssue[]; onPrevious?: () => void }) {
-  const { request, update, saveNow, saveState, notify, readOnly } =
+  const { request, replace, saveNow, saveState, notify, readOnly } =
     useObservation();
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -94,23 +93,20 @@ export function ActionBar({ issues, onPrevious }: { issues: ValidationIssue[]; o
       });
       return;
     }
-    if (request.status === "draft") update({ status: "validated" });
     setConfirmOpen(true);
   };
 
   const confirmFreeze = async () => {
     setFreezing(true);
     const frozen = freezeRequest(request);
-    update({
-      status: frozen.status,
-      frozenAt: frozen.frozenAt,
-      gearSnapshot: frozen.gearSnapshot,
-      gearSnapshotAt: frozen.gearSnapshotAt,
-    });
-    await draftService.save(frozen);
-    await comparisonService.start(frozen.id);
-    setFreezing(false);
-    navigate(`/plan/${frozen.id}/compare`);
+    try {
+      await draftService.save(frozen);
+      replace(frozen);
+      navigate(`/plan/${frozen.id}/compare`);
+    } catch {
+      notify({ message: "The plan could not be saved. Please try again." });
+      setFreezing(false);
+    }
   };
 
   const duplicate = () => {
@@ -142,16 +138,16 @@ export function ActionBar({ issues, onPrevious }: { issues: ValidationIssue[]; o
             <button
               type="button"
               className="obs-btn obs-btn--light obs-btn--sm"
-              onClick={duplicate}
+              onClick={() => navigate(`/plan/${request.id}/compare`)}
             >
-              {S.actions.duplicate}
+              View comparison
             </button>
             <button
               type="button"
               className="obs-btn obs-btn--ghost obs-btn--sm"
-              onClick={() => navigate("/dashboard")}
+              onClick={duplicate}
             >
-              {S.actions.backToDashboard}
+              {S.actions.duplicate}
             </button>
           </div>
         </div>

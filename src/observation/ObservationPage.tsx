@@ -11,7 +11,6 @@ import { SummaryPanel } from "./SummaryPanel";
 import { TargetSection } from "./TargetSection";
 import { LocationsSection } from "./LocationsSection";
 import { DatesSection } from "./DatesSection";
-import { TransportSection } from "./TransportSection";
 import { EquipmentSection } from "./EquipmentSection";
 import { NotesSection } from "./NotesSection";
 import { ReviewSection } from "./ReviewSection";
@@ -321,8 +320,6 @@ function ObservationInner() {
         return <LocationsSection />;
       case "dates":
         return <DatesSection />;
-      case "transport":
-        return <TransportSection />;
       case "equipment":
         return <EquipmentSection />;
       case "notes":

@@ -25,7 +25,7 @@ function SavedPlanItem({ plan }: { plan: PlanSummary }) {
   return (
     <Link
       className="dash-plan"
-      to={`/plan/${plan.id}/edit`}
+      to={`/plan/${plan.id}/${plan.hasComparison ? "compare" : "edit"}`}
       aria-label={`Reopen ${plan.name}`}
     >
       <span className="dash-plan__icon" aria-hidden="true">

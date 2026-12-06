@@ -28,36 +28,6 @@ import { formatMinutes } from "./time";
 const RADIUS_PRESETS = [10, 20, 30, 50];
 const TRAVEL_PRESETS = [30, 60, 90, 120, 180];
 
-function ConceptLegend() {
-  return (
-    <ul className="obs-concept-legend">
-      <li>
-        <span className="obs-concept__icon obs-concept__icon--start" aria-hidden="true" />
-        <span>
-          <strong>{S.locations.legend.start}</strong>
-          <em>{S.locations.legend.startHint}</em>
-        </span>
-      </li>
-      <li>
-        <span className="obs-concept__icon obs-concept__icon--area" aria-hidden="true">
-          <MapPinIcon size={14} />
-        </span>
-        <span>
-          <strong>{S.locations.legend.area}</strong>
-          <em>{S.locations.legend.areaHint}</em>
-        </span>
-      </li>
-      <li>
-        <span className="obs-concept__icon obs-concept__icon--radius" aria-hidden="true" />
-        <span>
-          <strong>{S.locations.legend.radius}</strong>
-          <em>{S.locations.legend.radiusHint}</em>
-        </span>
-      </li>
-    </ul>
-  );
-}
-
 function PlaceSearch({
   id,
   label,
@@ -268,6 +238,7 @@ export function LocationsSection() {
     request.areas[0]?.id ?? null
   );
   const [mapMode, setMapMode] = useState<MapMode>(() => {
+    if (readOnly) return "pan";
     if (!request.start) return "start";
     if (request.searchMode === "fixed_site") return "fixed";
     return "area";
@@ -289,8 +260,8 @@ export function LocationsSection() {
   }, [request.areas, selectedAreaId]);
 
   useEffect(() => {
-    if (request.searchMode === "fixed_site") setMapMode("fixed");
-  }, [request.searchMode]);
+    if (readOnly) setMapMode("pan");
+  }, [readOnly]);
 
   const selectStart = (place: PlaceResult) => {
     update({
@@ -302,7 +273,7 @@ export function LocationsSection() {
         timeZone: place.timeZone,
       },
     });
-    setMapMode("area");
+    setMapMode(request.searchMode === "fixed_site" ? "fixed" : "area");
   };
 
   const useMyLocation = () => {
@@ -326,7 +297,7 @@ export function LocationsSection() {
               },
             });
             setGeolocating(false);
-            setMapMode("area");
+            setMapMode(request.searchMode === "fixed_site" ? "fixed" : "area");
           });
       },
       (error) => {
@@ -405,8 +376,6 @@ export function LocationsSection() {
       title={S.locations.title}
       helper={S.locations.helper}
     >
-      <ConceptLegend />
-
       <div className="obs-locations">
         <div className="obs-locations__fields">
           <div className="obs-subblock">
@@ -442,7 +411,10 @@ export function LocationsSection() {
                   className="obs-icon-btn obs-icon-btn--danger"
                   aria-label={S.locations.remove}
                   disabled={readOnly}
-                  onClick={() => update({ start: null })}
+                  onClick={() => {
+                    update({ start: null });
+                    setMapMode("start");
+                  }}
                 >
                   <TrashIcon size={15} />
                 </button>

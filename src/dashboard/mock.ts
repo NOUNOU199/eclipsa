@@ -316,6 +316,7 @@ function draftToPlan(draft: ObservationRequest): PlanSummary {
     location,
     targetCount: draft.targets.length,
     updatedAt: draft.updatedAt,
+    hasComparison: draft.status === "frozen",
   };
 }
 

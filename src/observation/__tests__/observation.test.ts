@@ -215,13 +215,31 @@ describe("validation rules", () => {
     expect(validateRequest(anywhere).some((i) => i.id === "travel-required")).toBe(true);
   });
 
-  it("requires walking distance for walking trips but not car parking", () => {
+  it("validates every chosen instrument after a legacy combined profile is edited", () => {
+    const request = completeRequest();
+    request.equipment.type = "telescope_camera";
+    request.equipment.types = ["binoculars", "telescope", "camera"];
+    request.targets[0].technique = "photography";
+
+    const ids = validateRequest(request).map((issue) => issue.id);
+    expect(ids).toContain("equipment-binoculars");
+    expect(ids).toContain("equipment-mount");
+    expect(ids).toContain("equipment-camera");
+    expect(ids).not.toContain("equipment-photography");
+
+    const frozen = freezeRequest(request);
+    request.equipment.types.pop();
+    expect(frozen.gearSnapshot?.types).toEqual(["binoculars", "telescope", "camera"]);
+  });
+
+  it("does not block older drafts with incomplete transport fields", () => {
     const request = completeRequest();
     request.transport.mode = "walking";
     request.transport.walkLimit = null;
-    expect(validateRequest(request).some((i) => i.id === "walk-required")).toBe(true);
-    request.transport.walkLimit = "1km";
-    expect(validateRequest(request).some((i) => i.id === "walk-required")).toBe(false);
+    expect(validateRequest(request).filter((issue) => issue.severity === "error")).toEqual([]);
+    request.transport.mode = "other";
+    request.transport.otherText = "";
+    expect(validateRequest(request).filter((issue) => issue.severity === "error")).toEqual([]);
   });
 
   it("never mutates or silently changes the request", () => {

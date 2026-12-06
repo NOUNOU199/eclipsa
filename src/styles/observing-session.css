@@ -1,0 +1,159 @@
+.obs-session {
+  --session-line: rgba(255, 255, 255, 0.13);
+  --session-panel: #11131a;
+}
+
+.obs-session .obs-session__place {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--obs-text);
+}
+
+.obs-session :is(h2, h3) {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.obs-session h2 { font-size: 1rem; }
+.obs-session h3 { font-size: 0.875rem; }
+
+.obs-session__panel {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--session-line);
+  border-radius: 16px;
+  background: var(--session-panel);
+}
+
+.obs-session__panel p, .obs-session__muted {
+  margin: 0;
+  color: var(--obs-text-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.obs-session__panel h2:has(svg) { display: flex; align-items: center; gap: 8px; }
+.obs-session__panel a { text-decoration: underline; text-underline-offset: 3px; }
+.obs-session__arrival { max-width: 690px; gap: 18px; }
+.obs-session__panel > .obs-btn { justify-self: start; }
+
+.obs-session__readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 0;
+  margin: 0;
+}
+
+.obs-session__readings dt,
+.obs-session__stat-label {
+  color: var(--obs-text-2);
+  font-size: 0.75rem;
+}
+
+.obs-session__readings dd { margin: 4px 0 0; color: var(--obs-text); font-weight: 550; }
+
+.obs-session__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--session-line);
+}
+
+.obs-session__stats > div { display: grid; gap: 6px; padding: 12px; }
+.obs-session__stats > div + div { border-left: 1px solid var(--session-line); }
+.obs-session__stat-label { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.obs-session__stat-value { color: var(--obs-accent); font-weight: 600; }
+
+.obs-session__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(235px, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.obs-session__side { display: grid; gap: 14px; }
+.obs-session__panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.obs-session__timeline { list-style: none; margin: 0; padding: 0; }
+.obs-session__slot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  border-top: 1px solid var(--session-line);
+  min-height: var(--slot-height);
+}
+
+.obs-session__slot-time {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-top: 12px;
+  color: var(--obs-text);
+  font-size: 0.75rem;
+}
+
+.obs-session__slot-time time + time { color: var(--obs-text-2); }
+.obs-session__slot-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block: 6px;
+  padding: 10px;
+  min-width: 0;
+  background: var(--obs-surface-2);
+  border: 1px solid var(--session-line);
+  border-radius: 9px;
+}
+
+.obs-session__slot h3 { overflow-wrap: anywhere; }
+.obs-session__slot.is-open .obs-session__slot-body { background: transparent; }
+.obs-session__slot.is-current .obs-session__slot-body {
+  border-color: var(--obs-accent);
+  background: var(--obs-accent-soft);
+}
+
+.obs-session__now {
+  position: absolute;
+  right: -5px;
+  left: 70px;
+  z-index: 1;
+  height: 1px;
+  background: var(--obs-accent);
+  pointer-events: none;
+}
+
+.obs-session__now::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--obs-accent);
+}
+
+.obs-session__finished,
+.obs-session__unscheduled {
+  padding-top: 10px;
+  border-top: 1px solid var(--session-line);
+  color: var(--obs-text-2);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 740px) {
+  .obs-session__workspace { grid-template-columns: minmax(0, 1fr); }
+  .obs-session__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .obs-session__stats > div:nth-child(3) { border-left: 0; }
+  .obs-session__stats > div:nth-child(n+3) { border-top: 1px solid var(--session-line); }
+  .obs-session__slot { grid-template-columns: 66px minmax(0, 1fr); }
+  .obs-session__now { left: 56px; }
+}
+
+@media (max-width: 410px) {
+  .obs-session__slot-body { align-items: start; flex-direction: column; justify-content: center; }
+}

@@ -1,3 +1,4 @@
+import { selectedEquipment } from "./defaults";
 import type {
   ObservationRequest,
   SectionId,
@@ -16,10 +17,9 @@ export const SECTIONS: { id: SectionId; number: string; title: string }[] = [
   { id: "targets", number: "01", title: S.targets.title },
   { id: "locations", number: "02", title: S.locations.title },
   { id: "dates", number: "03", title: S.dates.title },
-  { id: "transport", number: "04", title: S.transport.title },
-  { id: "equipment", number: "05", title: S.equipment.title },
-  { id: "notes", number: "06", title: S.notes.title },
-  { id: "review", number: "07", title: S.review.title },
+  { id: "equipment", number: "04", title: S.equipment.title },
+  { id: "notes", number: "05", title: S.notes.title },
+  { id: "review", number: "06", title: S.review.title },
 ];
 
 const UNKNOWN_LABELS: Record<string, string> = {
@@ -83,10 +83,8 @@ export function sectionStatus(
       )
         return "in_progress";
       return "not_started";
-    case "transport":
-      return request.transport.mode ? "complete" : "not_started";
     case "equipment":
-      return request.equipment.type ? "complete" : "not_started";
+      return selectedEquipment(request.equipment).length ? "complete" : "not_started";
     case "notes":
       return request.notes.trim() ? "complete" : "not_started";
     case "review":

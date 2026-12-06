@@ -151,8 +151,11 @@ export type OtherEquipment = {
   description: string;
 };
 
+export type EquipmentChoice = Exclude<EquipmentType, "telescope_camera" | null>;
+
 export type EquipmentConfig = {
   type: EquipmentType;
+  types?: EquipmentChoice[];
   telescope: TelescopeDetails;
   binoculars: BinocularDetails;
   camera: CameraDetails;
@@ -186,6 +189,11 @@ export type ObservationRequest = {
   equipment: EquipmentConfig;
   gearSnapshot?: EquipmentConfig;
   gearSnapshotAt?: string;
+  comparison?: {
+    siteId: string;
+    state: "saved" | "started";
+    session?: { arrivedAt: string; observedTargetIds: string[] };
+  };
   notes: string;
   unknowns: string[];
   mapCamera?: { lng: number; lat: number; zoom: number } | null;
@@ -205,7 +213,6 @@ export type SectionId =
   | "targets"
   | "locations"
   | "dates"
-  | "transport"
   | "equipment"
   | "notes"
   | "review";

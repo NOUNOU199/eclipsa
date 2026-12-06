@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useObservation } from "./ObservationContext";
 import type { SectionId } from "./types";
 import { S, fill } from "./strings";
-import { PRIORITY_LABELS, TECHNIQUE_LABELS } from "./defaults";
+import { PRIORITY_LABELS, TECHNIQUE_LABELS, selectedEquipment } from "./defaults";
 import { budgetLine, collectUnknowns, timeZoneLabel } from "./derive";
 import {
   crossesMidnight,
@@ -16,12 +16,6 @@ const SEARCH_MODE_LABELS = {
   around_areas: S.locations.modeAround,
   anywhere_within_travel_limit: S.locations.modeAnywhere,
   fixed_site: S.locations.modeFixed,
-};
-
-const TRANSPORT_LABELS = {
-  car: S.transport.modes.car,
-  walking: S.transport.modes.walking,
-  other: S.transport.modes.other,
 };
 
 const EQUIPMENT_LABELS = {
@@ -79,21 +73,7 @@ export function RequestSummary({
     request.earliestDeparture,
     request.latestReturnHome
   );
-  const transportParts = [
-    request.transport.mode ? TRANSPORT_LABELS[request.transport.mode] : null,
-    request.transport.mode === "car" && request.transport.parking
-      ? `Parking: ${request.transport.parking.replace(/_/g, " ")}`
-      : null,
-    request.transport.walkLimit
-      ? `Walk: ${S.transport.walk[request.transport.walkLimit]}`
-      : null,
-    request.transport.accessPref && request.transport.accessPref !== "none"
-      ? request.transport.accessPref.replace(/_/g, " ")
-      : null,
-    request.transport.routePref && request.transport.routePref !== "none"
-      ? request.transport.routePref.replace(/_/g, " ")
-      : null,
-  ].filter(Boolean);
+  const equipment = selectedEquipment(request.equipment);
 
   return (
     <div className={`obs-summary${compact ? " obs-summary--compact" : ""}`}>
@@ -211,19 +191,11 @@ export function RequestSummary({
         )}
       </SummaryRow>
 
-      <SummaryRow label={S.review.transport} section="transport" field="transport-mode" onNavigate={onNavigate}>
-        {transportParts.length === 0 ? (
-          <span className="obs-summary-empty">{S.review.none}</span>
-        ) : (
-          <span>{transportParts.join(" · ")}</span>
-        )}
-      </SummaryRow>
-
       <SummaryRow label={S.review.equipment} section="equipment" field="equipment-type" onNavigate={onNavigate}>
-        {request.equipment.type ? (
+        {equipment.length > 0 ? (
           <span>
-            {EQUIPMENT_LABELS[request.equipment.type]}
-            {request.equipment.telescope.mount ? (
+            {equipment.map((type) => EQUIPMENT_LABELS[type]).join(", ")}
+            {equipment.includes("telescope") && request.equipment.telescope.mount ? (
               <span className="obs-summary-note">
                 Mount: {request.equipment.telescope.mount.replace(/_/g, " ")}
               </span>
@@ -231,11 +203,6 @@ export function RequestSummary({
             <span className="obs-summary-note obs-tnum">
               Setup {request.equipment.setupTimeMin} min
             </span>
-            {request.equipment.accessories.length > 0 ? (
-              <span className="obs-summary-note">
-                {request.equipment.accessories.join(", ")}
-              </span>
-            ) : null}
           </span>
         ) : (
           <span className="obs-summary-empty">{S.review.none}</span>

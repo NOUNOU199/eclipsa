@@ -199,14 +199,10 @@ export function DatesSection() {
               <div className="obs-field">
                 <label className="obs-label" htmlFor="return-time">
                   {S.dates.return}
-                  {cross ? (
-                    <span className="obs-tag obs-tag--accent">
-                      {S.dates.nextDay}
-                    </span>
-                  ) : null}
                 </label>
                 <input
                   id="return-time"
+                  aria-describedby="return-time-help"
                   type="time"
                   className="obs-input obs-tnum"
                   value={request.latestReturnHome ?? ""}
@@ -219,9 +215,13 @@ export function DatesSection() {
                     })
                   }
                 />
-                <p className="obs-hint">{S.dates.returnHelper}</p>
               </div>
             </div>
+
+            <p className="obs-hint" id="return-time-help">
+              {cross ? <strong>Returns the next morning. </strong> : null}
+              {S.dates.returnHelper}
+            </p>
 
             {windowLength !== null ? (
               <p className="obs-window-summary">

@@ -2,7 +2,6 @@ import { useRef } from "react";
 import Navbar from "../components/Navbar";
 import SectionDots from "../components/SectionDots";
 import { SECTION_IDS } from "../components/sectionIds";
-import LoadingOverlay from "../components/LoadingOverlay";
 import SceneStage from "../components/SceneStage";
 import { MilkyWayCursor } from "../components/MilkyWayCursor";
 import Hero from "../sections/Hero";
@@ -35,7 +34,6 @@ export default function LandingPage() {
 
   return (
     <>
-      <LoadingOverlay reducedMotion={reducedMotion} />
       <SceneStage
         reducedMotion={reducedMotion}
         overlayRef={overlayRef}

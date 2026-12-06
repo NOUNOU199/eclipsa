@@ -5,6 +5,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import { Expand } from "lucide-react";
 import type {
   Map as MLMap,
   Marker as MLMarker,
@@ -372,7 +373,7 @@ export function MapPanel({
     };
     update({ start });
     setPlacing(false);
-    setMode("area");
+    setMode(requestRef.current.searchMode === "fixed_site" ? "fixed" : "area");
     notify({ message: S.locations.map.placedStart });
   }
 
@@ -805,6 +806,8 @@ export function MapPanel({
       return;
     }
     previousFocus.current = document.activeElement as HTMLElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     doneRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -829,7 +832,10 @@ export function MapPanel({
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [expanded]);
 
   useEffect(() => {
@@ -899,6 +905,7 @@ export function MapPanel({
     setSearchQuery("");
     setSearchResults([]);
     const activeMode = modeRef.current;
+    if (readOnly) return;
     if (activeMode === "start") {
       update({
         start: {
@@ -909,7 +916,7 @@ export function MapPanel({
           timeZone: result.timeZone,
         },
       });
-      setMode("area");
+      setMode(requestRef.current.searchMode === "fixed_site" ? "fixed" : "area");
       notify({ message: S.locations.map.placedStart });
     } else if (activeMode === "area") {
       if (requestRef.current.areas.length >= MAX_PREFERRED_AREAS) {
@@ -978,6 +985,10 @@ export function MapPanel({
     );
   };
 
+  const searchLabel = readOnly || mode === "pan"
+    ? "Find a place on the map"
+    : { start: "Search for a starting point", area: "Search for an observing area", fixed: "Search for a fixed site" }[mode];
+
   const onSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" && searchResults[0]) {
       event.preventDefault();
@@ -996,9 +1007,90 @@ export function MapPanel({
       }`}
       ref={shellRef}
     >
-      <a className="obs-skip-link" href="#areas-list">
-        {S.locations.map.skip}
-      </a>
+      {!expanded ? (
+        <a className="obs-skip-link" href="#areas-list">
+          {S.locations.map.skip}
+        </a>
+      ) : null}
+      <div className="obs-map-tools">
+        <div className="obs-map-tools__modes">
+          <div
+            className="obs-map-modes"
+            role="radiogroup"
+            aria-label="Map placement mode"
+          >
+            {modeOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={mode === option.value}
+                disabled={readOnly && option.value !== "pan"}
+                className={`obs-map-mode${
+                  mode === option.value ? " is-active" : ""
+                }`}
+                onClick={() => setMode(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <p className="obs-map__hint">
+            {S.locations.map.hints[mode]}
+          </p>
+          {placing ? (
+            <p className="obs-map__placing">{S.locations.map.dragUpdating}</p>
+          ) : null}
+        </div>
+        {expanded ? (
+          <button
+            type="button"
+            className="obs-btn obs-btn--light obs-btn--sm"
+            ref={doneRef}
+            onClick={() => setExpanded(false)}
+          >
+            {S.locations.map.done}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="obs-map-ctl"
+            onClick={() => setExpanded(true)}
+            aria-label={S.locations.map.expand}
+            title={S.locations.map.expand}
+          >
+            <Expand size={16} />
+          </button>
+        )}
+        <div className="obs-map-search">
+          <SearchIcon size={15} />
+          <input
+            type="text"
+            value={searchQuery}
+            placeholder={searchLabel}
+            aria-label={searchLabel}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            onKeyDown={onSearchKeyDown}
+          />
+          {searchResults.length > 0 ? (
+            <ul className="obs-map-search__results">
+              {searchResults.map((result) => (
+                <li key={result.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSearchSelect(result)}
+                  >
+                    {result.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {searching ? (
+            <span className="obs-map-search__state">...</span>
+          ) : null}
+        </div>
+      </div>
       <div
         className="obs-map"
         role="application"
@@ -1032,68 +1124,12 @@ export function MapPanel({
           </div>
         ) : null}
 
-        <div className="obs-map__chrome obs-map__chrome--topleft">
-          <div
-            className="obs-map-modes"
-            role="radiogroup"
-            aria-label="Map placement mode"
-          >
-            {modeOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={mode === option.value}
-                className={`obs-map-mode${
-                  mode === option.value ? " is-active" : ""
-                }`}
-                onClick={() => setMode(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          <p className="obs-map__hint">
-            {S.locations.map.hints[mode]}
-          </p>
-          {placing ? (
-            <p className="obs-map__placing">{S.locations.map.dragUpdating}</p>
-          ) : null}
-        </div>
-
         <div className="obs-map__chrome obs-map__chrome--topright">
-          <div className="obs-map-search">
-            <SearchIcon size={15} />
-            <input
-              type="text"
-              value={searchQuery}
-              placeholder={S.locations.areaSearchPlaceholder}
-              aria-label={S.locations.areaSearchLabel}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              onKeyDown={onSearchKeyDown}
-            />
-            {searchResults.length > 0 ? (
-              <ul className="obs-map-search__results">
-                {searchResults.map((result) => (
-                  <li key={result.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleSearchSelect(result)}
-                    >
-                      {result.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {searching ? (
-              <span className="obs-map-search__state">...</span>
-            ) : null}
-          </div>
           <button
             type="button"
             className="obs-map-ctl"
             onClick={useMyLocation}
+            disabled={readOnly}
             aria-label={S.locations.useMyLocation}
             title={S.locations.useMyLocation}
           >
@@ -1135,24 +1171,7 @@ export function MapPanel({
               <MinusIcon size={15} />
             </button>
           </div>
-          <button
-            type="button"
-            className="obs-map-ctl obs-map-ctl--expand"
-            onClick={() => setExpanded(true)}
-            aria-label={S.locations.map.expand}
-          >
-            {S.locations.map.expand}
-          </button>
-          {expanded ? (
-            <button
-              type="button"
-              className="obs-btn obs-btn--light obs-btn--sm"
-              ref={doneRef}
-              onClick={() => setExpanded(false)}
-            >
-              {S.locations.map.done}
-            </button>
-          ) : null}
+
         </div>
 
         <div className="obs-map__chrome obs-map__chrome--bottomleft">

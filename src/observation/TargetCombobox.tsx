@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { catalogueService } from "../services/catalogueService";
 import {
@@ -19,7 +20,7 @@ import type {
 } from "./types";
 import { S, fill } from "./strings";
 import { CATEGORY_LABELS } from "./defaults";
-import { CategoryIcon, CheckIcon, CloseIcon, SearchIcon } from "./Icons";
+import { CategoryIcon, CloseIcon, SearchIcon } from "./Icons";
 
 const CATEGORY_ORDER: CategoryFilter[] = [
   "all",
@@ -52,14 +53,17 @@ export function TargetCombobox({
   onCategoryChange,
   onAdd,
   isAdded,
+  pickedRows,
+  readOnly,
 }: {
   category: CategoryFilter;
   onCategoryChange: (category: CategoryFilter) => void;
   onAdd: (object: CatalogueObject) => void;
   isAdded: (object: CatalogueObject) => boolean;
+  pickedRows: ReactNode;
+  readOnly: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
   const [results, setResults] = useState<CatalogueObject[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
@@ -70,16 +74,16 @@ export function TargetCombobox({
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const listboxId = useId();
   const categoryId = useId();
 
   const browsing = query.trim().length === 0;
+  const canSearch = browsing || query.trim().length >= MIN_QUERY_LENGTH;
+  const available = canSearch ? results.filter((object) => !isAdded(object)) : [];
 
   useEffect(() => {
     if (!FEATURE_CATALOGUE_AUTOCOMPLETE) return;
-    if (!open) return;
     if (!browsing && query.trim().length < MIN_QUERY_LENGTH) return;
 
     const controller = new AbortController();
@@ -128,7 +132,7 @@ export function TargetCombobox({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [query, category, page, open, browsing, retryKey]);
+  }, [query, category, page, browsing, retryKey]);
 
   useEffect(() => {
     setPage(0);
@@ -136,18 +140,18 @@ export function TargetCombobox({
 
   const handleAdd = useCallback(
     (object: CatalogueObject) => {
-      if (isAdded(object)) return;
+      if (readOnly || isAdded(object)) return;
+      setActiveIndex(-1);
       onAdd(object);
       inputRef.current?.focus();
     },
-    [isAdded, onAdd]
+    [isAdded, onAdd, readOnly]
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setOpen(true);
-      setActiveIndex((index) => Math.min(results.length - 1, index + 1));
+      setActiveIndex((index) => Math.min(available.length - 1, index + 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveIndex((index) => Math.max(0, index - 1));
@@ -156,21 +160,15 @@ export function TargetCombobox({
       setActiveIndex(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      setActiveIndex(results.length - 1);
+      setActiveIndex(available.length - 1);
     } else if (event.key === "Enter") {
-      if (open && activeIndex >= 0 && results[activeIndex]) {
+      if (activeIndex >= 0 && available[activeIndex]) {
         event.preventDefault();
-        handleAdd(results[activeIndex]);
+        handleAdd(available[activeIndex]);
       }
-    } else if (event.key === "Escape") {
-      if (open) {
-        event.preventDefault();
-        setOpen(false);
-      } else if (query) {
-        setQuery("");
-      }
-    } else if (event.key === "Tab") {
-      setOpen(false);
+    } else if (event.key === "Escape" && query) {
+      setQuery("");
+      setActiveIndex(-1);
     }
   };
 
@@ -193,19 +191,17 @@ export function TargetCombobox({
           placeholder={S.targets.searchPlaceholder}
           aria-label={S.targets.searchLabel}
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={true}
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-activedescendant={
-            activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
+            available[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined
           }
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
-            setOpen(true);
             setPage(0);
           }}
-          onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           autoComplete="off"
         />
@@ -236,7 +232,6 @@ export function TargetCombobox({
             className={`obs-chip${category === value ? " is-selected" : ""}`}
             onClick={() => {
               onCategoryChange(value);
-              setOpen(true);
             }}
           >
             {S.targets.categories[value as keyof typeof S.targets.categories]}
@@ -244,20 +239,16 @@ export function TargetCombobox({
         ))}
       </div>
 
-      {open ? (
-        <div
-          className="obs-popover"
-          ref={popoverRef}
-          id={listboxId}
-          role="listbox"
-          aria-label={S.targets.sectionLabel}
-          onMouseDown={(event) => event.preventDefault()}
-        >
+      <div className="obs-popover obs-catalogue">
+        {pickedRows}
+        <div id={listboxId} role="listbox" aria-label={S.targets.sectionLabel}>
           {!query ? (
             <p className="obs-popover__label">{S.targets.popular}</p>
           ) : null}
 
-          {loading && results.length === 0 ? (
+          {!canSearch ? (
+            <p className="obs-popover__state">Enter at least {MIN_QUERY_LENGTH} characters to search.</p>
+          ) : loading && results.length === 0 ? (
             <div className="obs-skeleton-list" aria-live="polite">
               <span className="visually-hidden">{S.targets.loading}</span>
               {Array.from({ length: 4 }, (_, index) => (
@@ -284,18 +275,17 @@ export function TargetCombobox({
             </p>
           ) : (
             <>
-              {results.map((object, index) => {
-                const added = isAdded(object);
+              {available.map((object, index) => {
                 return (
                   <div
                     key={object.id}
                     id={`${listboxId}-option-${index}`}
                     role="option"
                     aria-selected={index === activeIndex}
-                    aria-disabled={added}
+                    aria-disabled={readOnly}
                     className={`obs-suggestion${
                       index === activeIndex ? " is-active" : ""
-                    }${added ? " is-added" : ""}`}
+                    }`}
                     tabIndex={-1}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => handleAdd(object)}
@@ -327,19 +317,8 @@ export function TargetCombobox({
                         </span>
                       </span>
                     </span>
-                    <span
-                      className={`obs-suggestion__action${
-                        added ? " is-added" : ""
-                      }`}
-                    >
-                      {added ? (
-                        <>
-                          <CheckIcon size={15} />
-                          {S.targets.added}
-                        </>
-                      ) : (
-                        S.targets.add
-                      )}
+                    <span className="obs-suggestion__action">
+                      {S.targets.add}
                     </span>
                   </div>
                 );
@@ -361,7 +340,7 @@ export function TargetCombobox({
             </>
           )}
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

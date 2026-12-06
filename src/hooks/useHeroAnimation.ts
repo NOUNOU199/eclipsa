@@ -2,9 +2,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
 /**
- * Coordinated hero entrance. Runs once on mount, after the loading overlay has
- * begun to clear, and only animates transform/opacity. Reduced motion shows the
- * final state immediately.
+ * Coordinated hero entrance on mount. Animates only transform and opacity.
+ * Reduced motion shows the final state immediately.
  */
 export function useHeroAnimation(reducedMotion: boolean) {
   const scope = useRef<HTMLDivElement>(null);
@@ -23,7 +22,6 @@ export function useHeroAnimation(reducedMotion: boolean) {
       }
 
       const timeline = gsap.timeline({
-        delay: 0.55,
         defaults: { ease: "power3.out" },
       });
 

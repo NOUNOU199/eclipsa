@@ -12,10 +12,9 @@ import type {
   Target,
 } from "./types";
 import { S, fill } from "./strings";
-import { ClusterIcon, StarIcon } from "./Icons";
 
 export function TargetSection() {
-  const { request, update, readOnly, notify } = useObservation();
+  const { request, update, readOnly } = useObservation();
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [liveMessage, setLiveMessage] = useState("");
   const dragIndex = useRef<number | null>(null);
@@ -71,18 +70,9 @@ export function TargetSection() {
   };
 
   const removeTarget = (target: Target) => {
-    const index = request.targets.findIndex((item) => item.id === target.id);
-    const nextTargets = request.targets.filter((item) => item.id !== target.id);
-    update({ targets: nextTargets });
-    notify({
-      message: fill(S.targets.removed, { name: target.name }),
-      actionLabel: S.targets.undo,
-      onAction: () => {
-        const restored = [...nextTargets];
-        restored.splice(Math.max(0, index), 0, target);
-        update({ targets: restored });
-      },
-    });
+    update({ targets: request.targets.filter((item) => item.id !== target.id) });
+    setLiveMessage(fill(S.targets.removed, { name: target.name }));
+    document.getElementById("target-search")?.focus();
   };
 
   const moveTarget = (index: number, direction: -1 | 1) => {
@@ -120,6 +110,28 @@ export function TargetSection() {
         onCategoryChange={setCategory}
         onAdd={addObject}
         isAdded={isAdded}
+        readOnly={readOnly}
+        pickedRows={request.targets.length > 0 ? (
+          <ul className="obs-target-list" aria-label={S.targets.selectedTitle}>
+            {request.targets.map((target, index) => (
+              <TargetCard
+                key={target.id}
+                target={target}
+                index={index}
+                total={request.targets.length}
+                readOnly={readOnly}
+                onChange={(next) => changeTarget(target.id, next)}
+                onRemove={() => removeTarget(target)}
+                onMove={(direction) => moveTarget(index, direction)}
+                onDragStart={() => {
+                  dragIndex.current = index;
+                }}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={onDrop(index)}
+              />
+            ))}
+          </ul>
+        ) : null}
       />
 
       <BeginnerPanel
@@ -128,66 +140,6 @@ export function TargetSection() {
         isAdded={isAdded}
         onConfirm={confirmBeginner}
       />
-
-      <div className="obs-targets-list">
-        <div className="obs-targets-list__head">
-          <h3 className="obs-subtitle">
-            {S.targets.selectedTitle}{" "}
-            <span className="obs-tnum obs-muted">
-              ({request.targets.length})
-            </span>
-          </h3>
-        </div>
-
-        {request.targets.length === 0 ? (
-          <div className="obs-empty">
-            {request.beginnerGoalConfirmed ? (
-              <ClusterIcon size={20} />
-            ) : (
-              <StarIcon size={20} />
-            )}
-            <p>{S.targets.selectedEmpty}</p>
-          </div>
-        ) : (
-          <>
-            <ul
-              className="obs-chipstrip"
-              aria-label={S.targets.chipStripLabel}
-            >
-              {request.targets.map((target) => (
-                <li key={target.id} className="obs-chip obs-chip--static">
-                  {target.name}
-                  {target.catalogueId ? (
-                    <span className="obs-mono">{target.catalogueId}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <ul className="obs-target-list">
-              {request.targets.map((target, index) => (
-                <TargetCard
-                  key={target.id}
-                  target={target}
-                  index={index}
-                  total={request.targets.length}
-                  readOnly={readOnly}
-                  onChange={(next) => changeTarget(target.id, next)}
-                  onRemove={() => removeTarget(target)}
-                  onMove={(direction) => moveTarget(index, direction)}
-                  onDragStart={() => {
-                    dragIndex.current = index;
-                  }}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={onDrop(index)}
-                />
-              ))}
-            </ul>
-            <p className="obs-hint obs-targets-list__note">
-              {S.targets.reorderNote}
-            </p>
-          </>
-        )}
-      </div>
 
       <div className="visually-hidden" aria-live="polite">
         {liveMessage}

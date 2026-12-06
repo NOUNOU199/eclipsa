@@ -242,7 +242,7 @@ export const S = {
     departure: "Earliest departure",
     return: "Latest return home",
     returnHelper:
-      "Includes packing up your equipment, walking back to your vehicle or departure point, and travelling back to your starting location. It is NOT the time observation stops.",
+      "Include packing up and the trip back home.",
     nextDay: "+1 day (next morning)",
     timeZone: "Times in {zone} (UTC{offset})",
     timeZoneUnknown: "Times in UTC (time zone not detected)",
@@ -306,16 +306,16 @@ export const S = {
       "We never label a site as reachable or accessible when the routing or access evidence is unknown. Unknown access is shown explicitly.",
   },
   equipment: {
-    number: "05",
+    number: "04",
     title: "Equipment",
-    helper: "Tell us what you will use so the comparison respects its limits.",
+    helper: "Select all the equipment you plan to use.",
     profileLabel: "Use a saved profile",
     noProfiles: "No saved profiles yet",
     editForPlan: "Edit for this plan",
     saveAsProfile: "Save as profile",
     profileNamePrompt: "Name this equipment profile",
     profileSaved: "Equipment profile saved",
-    typeLabel: "Equipment type",
+    typeLabel: "Equipment you plan to use",
     types: {
       naked_eye: "Naked eye",
       binoculars: "Binoculars",
@@ -393,7 +393,7 @@ export const S = {
     consistency: {},
   },
   notes: {
-    number: "06",
+    number: "05",
     title: "Anything else?",
     helper: "Optional. Use the fields above for hard constraints.",
     placeholder: "Add anything else AstroGaze should consider...",
@@ -410,7 +410,7 @@ export const S = {
       "For constraints like travel time, dates or equipment, use the fields above - notes are not used as hard constraints.",
   },
   review: {
-    number: "07",
+    number: "06",
     title: "Review and validation",
     helper: "Check the request before comparing observation sites.",
     summaryTitle: "Request summary",

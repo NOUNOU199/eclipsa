@@ -8,9 +8,9 @@ import {
   UnknownButton,
 } from "./ui";
 import { equipmentProfileService } from "../services/equipmentProfileService";
-import { defaultSetupMinutes } from "./defaults";
+import { defaultSetupMinutes, selectedEquipment } from "./defaults";
 import type {
-  EquipmentType,
+  EquipmentChoice,
   MountType,
   TrackingCapability,
 } from "./types";
@@ -18,7 +18,6 @@ import { S } from "./strings";
 import {
   BinocularsIcon,
   CameraIcon,
-  CheckIcon,
   EyeIcon,
   MinusIcon,
   OtherIcon,
@@ -27,7 +26,7 @@ import {
 } from "./Icons";
 
 const EQUIPMENT_TYPES: {
-  value: EquipmentType;
+  value: EquipmentChoice;
   label: string;
   icon: ReactNode;
 }[] = [
@@ -35,23 +34,13 @@ const EQUIPMENT_TYPES: {
   { value: "binoculars", label: S.equipment.types.binoculars, icon: <BinocularsIcon size={20} /> },
   { value: "telescope", label: S.equipment.types.telescope, icon: <TelescopeIcon size={20} /> },
   { value: "camera", label: S.equipment.types.camera, icon: <CameraIcon size={20} /> },
-  { value: "telescope_camera", label: S.equipment.types.telescope_camera, icon: <CameraIcon size={20} /> },
   { value: "other", label: S.equipment.types.other, icon: <OtherIcon size={20} /> },
 ];
-
-const ACCESSORY_OPTIONS = {
-  filters: S.equipment.accessoryOptions.filters,
-  tracker: S.equipment.accessoryOptions.tracker,
-  dew_heater: S.equipment.accessoryOptions.dew_heater,
-  red_torch: S.equipment.accessoryOptions.red_torch,
-  counterweight: S.equipment.accessoryOptions.counterweight,
-  power: S.equipment.accessoryOptions.power,
-};
 
 export function EquipmentSection() {
   const { request, update, readOnly, notify } = useObservation();
   const equipment = request.equipment;
-  const [customAccessory, setCustomAccessory] = useState("");
+  const selection = selectedEquipment(equipment);
   const [saveOpen, setSaveOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const profiles = useMemo(
@@ -87,11 +76,16 @@ export function EquipmentSection() {
     });
   };
 
-  const changeType = (value: EquipmentType) => {
+  const toggleType = (value: EquipmentChoice) => {
+    const types = selection.includes(value)
+      ? selection.filter((item) => item !== value)
+      : [...selection, value];
+    const combined = types.includes("telescope") && types.includes("camera");
     patch({
-      type: value,
+      types,
+      type: combined ? "telescope_camera" : types[0] ?? null,
       setupTimeMin: equipment.setupTimeIsDefault
-        ? defaultSetupMinutes(value)
+        ? Math.max(combined ? defaultSetupMinutes("telescope_camera") : 0, ...types.map(defaultSetupMinutes))
         : equipment.setupTimeMin,
     });
   };
@@ -118,15 +112,6 @@ export function EquipmentSection() {
     setProfileName("");
   };
 
-  const toggleAccessory = (value: string) => {
-    const exists = equipment.accessories.includes(value);
-    patch({
-      accessories: exists
-        ? equipment.accessories.filter((item) => item !== value)
-        : [...equipment.accessories, value],
-    });
-  };
-
   const parseBinoculars = () => {
     const match = /^\s*(\d+)\s*[xX×]\s*(\d+)\s*$/.exec(
       equipment.binoculars.typed
@@ -138,12 +123,10 @@ export function EquipmentSection() {
     });
   };
 
-  const showTelescope =
-    equipment.type === "telescope" || equipment.type === "telescope_camera";
-  const showCamera =
-    equipment.type === "camera" || equipment.type === "telescope_camera";
-  const showBinoculars = equipment.type === "binoculars";
-  const showOther = equipment.type === "other";
+  const showTelescope = selection.includes("telescope");
+  const showCamera = selection.includes("camera");
+  const showBinoculars = selection.includes("binoculars");
+  const showOther = selection.includes("other");
 
   return (
     <SectionCard
@@ -222,16 +205,16 @@ export function EquipmentSection() {
             <label
               key={option.value}
               className={`obs-equipment-type${
-                equipment.type === option.value ? " is-selected" : ""
+                selection.includes(option.value) ? " is-selected" : ""
               }`}
             >
               <input
-                type="radio"
+                type="checkbox"
                 name="equipment-type"
                 value={option.value ?? ""}
-                checked={equipment.type === option.value}
+                checked={selection.includes(option.value)}
                 disabled={readOnly}
-                onChange={() => changeType(option.value)}
+                onChange={() => toggleType(option.value)}
               />
               <span aria-hidden="true">{option.icon}</span>
               <span>{option.label}</span>
@@ -644,21 +627,6 @@ export function EquipmentSection() {
               </div>
             </Field>
           </div>
-          <Field
-            label={S.equipment.camera.accessories}
-            htmlFor="camera-accessories"
-          >
-            <input
-              id="camera-accessories"
-              className="obs-input"
-              type="text"
-              value={equipment.camera.accessories}
-              disabled={readOnly}
-              onChange={(event) =>
-                patchCamera({ accessories: event.target.value })
-              }
-            />
-          </Field>
         </div>
       ) : null}
 
@@ -762,79 +730,6 @@ export function EquipmentSection() {
             }
           />
         </Field>
-      </div>
-
-      <div className="obs-subblock">
-        <h3 className="obs-subtitle">
-          {S.equipment.accessories}
-          {equipment.accessories.length > 0 ? (
-            <span className="obs-count-badge obs-tnum">
-              {equipment.accessories.length}
-            </span>
-          ) : null}
-        </h3>
-        <p className="obs-hint">{S.equipment.accessoriesHint}</p>
-        <div className="obs-chipgroup">
-          {Object.entries(ACCESSORY_OPTIONS).map(([value, label]) => {
-            const active = equipment.accessories.includes(value);
-            return (
-              <button
-                key={value}
-                type="button"
-                className={`obs-chip${active ? " is-selected" : ""}`}
-                aria-pressed={active}
-                disabled={readOnly}
-                onClick={() => toggleAccessory(value)}
-              >
-                {active ? <CheckIcon size={13} /> : null}
-                {label}
-              </button>
-            );
-          })}
-          {equipment.accessories
-            .filter((item) => !(item in ACCESSORY_OPTIONS))
-            .map((item) => (
-              <button
-                key={item}
-                type="button"
-                className="obs-chip is-selected"
-                aria-pressed
-                disabled={readOnly}
-                onClick={() => toggleAccessory(item)}
-              >
-                <CheckIcon size={13} />
-                {item}
-              </button>
-            ))}
-        </div>
-        <div className="obs-inline-actions">
-          <input
-            className="obs-input obs-inline-input"
-            type="text"
-            placeholder={S.equipment.customAccessoryPlaceholder}
-            aria-label={S.equipment.customAccessory}
-            value={customAccessory}
-            disabled={readOnly}
-            onChange={(event) => setCustomAccessory(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && customAccessory.trim()) {
-                toggleAccessory(customAccessory.trim());
-                setCustomAccessory("");
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="obs-btn obs-btn--ghost obs-btn--sm"
-            disabled={readOnly || !customAccessory.trim()}
-            onClick={() => {
-              toggleAccessory(customAccessory.trim());
-              setCustomAccessory("");
-            }}
-          >
-            {S.equipment.add}
-          </button>
-        </div>
       </div>
 
       <InfoNote>

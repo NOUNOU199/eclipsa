@@ -64,7 +64,7 @@ export function TargetCard({
 
   return (
     <li
-      className={`obs-target${expanded ? " is-expanded" : ""}`}
+      className={`obs-target obs-target--picked${expanded ? " is-expanded" : ""}`}
       draggable={!readOnly}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
@@ -136,7 +136,7 @@ export function TargetCard({
           <button
             type="button"
             className="obs-icon-btn obs-icon-btn--danger"
-            aria-label={S.targets.remove}
+            aria-label={`Remove ${target.name || S.targets.customName}`}
             disabled={readOnly}
             onClick={onRemove}
           >

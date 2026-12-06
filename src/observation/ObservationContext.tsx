@@ -140,6 +140,7 @@ export function ObservationProvider({
             frozenAt: undefined,
             gearSnapshot: undefined,
             gearSnapshotAt: undefined,
+            comparison: undefined,
           };
           await draftService.save(next).catch(() => undefined);
         }

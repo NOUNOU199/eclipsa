@@ -23,6 +23,7 @@ export type PlanSummary = {
   location?: string;
   targetCount?: number;
   updatedAt?: string;
+  hasComparison?: boolean;
 };
 
 export type EndedTrip = {

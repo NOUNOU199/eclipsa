@@ -1,6 +1,7 @@
 import type {
   Area,
   BeginnerGoal,
+  EquipmentChoice,
   EquipmentConfig,
   EquipmentType,
   ObservationRequest,
@@ -77,6 +78,12 @@ export function suggestedDuration(
   if (technique === "photography") return value + 30;
   if (technique === "both") return value + 15;
   return value;
+}
+
+export function selectedEquipment(gear: EquipmentConfig): EquipmentChoice[] {
+  if (gear.types) return gear.types;
+  if (gear.type === "telescope_camera") return ["telescope", "camera"];
+  return gear.type ? [gear.type] : [];
 }
 
 export function defaultSetupMinutes(type: EquipmentType): number {

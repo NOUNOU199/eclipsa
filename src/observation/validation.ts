@@ -1,3 +1,4 @@
+import { selectedEquipment } from "./defaults";
 import type {
   ObservationRequest,
   ValidationIssue,
@@ -179,10 +180,9 @@ export function validateRequest(
 
   // 7. Equipment consistency (warnings; unknown stays unknown).
   const equipment = request.equipment;
-  const photographic =
-    equipment.type === "camera" || equipment.type === "telescope_camera";
-  const visualOnly =
-    equipment.type === "naked_eye" || equipment.type === "binoculars";
+  const selection = selectedEquipment(equipment);
+  const photographic = selection.includes("camera");
+  const visualOnly = selection.length > 0 && !photographic && !selection.includes("other");
   const photographyTarget = request.targets.some(
     (target) =>
       target.technique === "photography" || target.technique === "both"
@@ -199,8 +199,7 @@ export function validateRequest(
   }
 
   if (
-    (equipment.type === "telescope" ||
-      equipment.type === "telescope_camera") &&
+    selection.includes("telescope") &&
     !hasUnknown(request, "equipment.telescope")
   ) {
     if (!equipment.telescope.mount) {
@@ -238,7 +237,7 @@ export function validateRequest(
   }
 
   if (
-    equipment.type === "binoculars" &&
+    selection.includes("binoculars") &&
     !hasUnknown(request, "equipment.binoculars") &&
     (!equipment.binoculars.magnification ||
       !equipment.binoculars.objectiveMm)
@@ -319,29 +318,6 @@ export function validateRequest(
       message:
         "Set a maximum travel time so reachable sites can be compared.",
       fixAction: "locations",
-    });
-  }
-
-  // 9. Transport requirements surfaced as messages, not disabled UI.
-  if (request.transport.mode === "walking" && !request.transport.walkLimit) {
-    issues.push({
-      id: "walk-required",
-      severity: "error",
-      fieldPath: "walking-distance",
-      message: "Choose a walking distance for a walking trip.",
-      fixAction: "transport",
-    });
-  }
-  if (
-    request.transport.mode === "other" &&
-    !request.transport.otherText.trim()
-  ) {
-    issues.push({
-      id: "transport-other",
-      severity: "error",
-      fieldPath: "transport-other",
-      message: "Describe your transport when choosing Other.",
-      fixAction: "transport",
     });
   }
 

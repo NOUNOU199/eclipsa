@@ -30,11 +30,7 @@ function readStore(): DraftMap {
 }
 
 function writeStore(map: DraftMap): void {
-  try {
-    window.localStorage.setItem(STORE_KEY, JSON.stringify(map));
-  } catch {
-    /* quota or privacy mode: swallow, UI shows a save warning */
-  }
+  window.localStorage.setItem(STORE_KEY, JSON.stringify(map));
 }
 
 export const draftService: DraftService = {

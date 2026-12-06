@@ -107,7 +107,7 @@ export default function SavedPlansPage() {
               {filtered.map((plan) => (
                 <Link
                   className="dash-plan-card"
-                  to={`/plan/${plan.id}/edit`}
+                  to={`/plan/${plan.id}/${plan.hasComparison ? "compare" : "edit"}`}
                   key={plan.id}
                   aria-label={`Reopen ${plan.name}`}
                 >
