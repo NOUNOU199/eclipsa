@@ -47,6 +47,7 @@ dependencies:
   image_picker: ^1.2.4
   path_provider: ^2.1.6
   url_launcher: ^6.3.3
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -76,10 +77,13 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/fonts/OFL.txt
+    - assets/brand/
+    - assets/fonts/Inter-OFL.txt
   fonts:
-    - family: Manrope
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Manrope-Regular.ttf
-        - asset: assets/fonts/Manrope-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600

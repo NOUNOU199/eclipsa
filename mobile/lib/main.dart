@@ -13,8 +13,8 @@ import 'shared/providers.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    final manrope = await rootBundle.loadString('assets/fonts/OFL.txt');
-    yield LicenseEntryWithLineBreaks(['Manrope'], manrope);
+    final inter = await rootBundle.loadString('assets/fonts/Inter-OFL.txt');
+    yield LicenseEntryWithLineBreaks(['Inter'], inter);
   });
   if (demoMode) {
     runApp(const ProviderScope(child: AstroGazeApp()));
