@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import StarGlyph from "../components/StarGlyph";
+import { BrandLockup } from "../components/Brand";
 import {
   ObservationProvider,
   useObservation,
@@ -358,8 +358,7 @@ function ObservationInner() {
       <header className="obs-topbar">
         <div className="obs-topbar__left">
           <Link className="obs-brand" to="/" aria-label={`${S.brand} home`}>
-            <StarGlyph className="obs-brand__star" size={12} />
-            <span>{S.brand}</span>
+            <BrandLockup height={18} />
           </Link>
           <Link className="obs-topbar__back" to="/dashboard">
             <ArrowLeftIcon size={14} />

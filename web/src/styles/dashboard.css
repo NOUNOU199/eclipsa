@@ -164,30 +164,18 @@
 
 .dash-brand {
   display: flex;
-  align-items: center;
-  gap: 11px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   padding: 4px 8px 2px;
 }
 
 .dash-brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   color: #ffffff;
-  filter: drop-shadow(0 0 6px rgba(159, 180, 255, 0.55));
 }
 
-.dash-brand__copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
 
-.dash-brand__name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
 
 .dash-brand__tag {
   color: var(--d-text-3);

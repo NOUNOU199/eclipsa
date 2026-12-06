@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import StarGlyph from "./StarGlyph";
+import { BrandLockup } from "./Brand";
 import { MilkyWayToggle } from "./MilkyWayCursor";
 import { scrollToSection } from "../hooks/useLenis";
 import { SECTION_IDS } from "./sectionIds";
@@ -49,8 +49,7 @@ export default function Navbar({ activeSection }: NavbarProps) {
           aria-label="AstroGaze home"
           onClick={(event) => handleNav(event, "hero")}
         >
-          <StarGlyph className="wordmark__star" size={12} />
-          <span>AstroGaze</span>
+          <BrandLockup height={22} />
         </a>
 
         <nav className="navbar__nav" aria-label="Primary">

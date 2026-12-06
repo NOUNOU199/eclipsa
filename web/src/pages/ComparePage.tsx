@@ -8,7 +8,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Bookmark, Check, MapPin } from "lucide-react";
-import StarGlyph from "../components/StarGlyph";
+import { BrandLockup } from "../components/Brand";
 import { ObservationBackdrop } from "../observation/ObservationBackdrop";
 import {
   formatDateLong,
@@ -387,8 +387,7 @@ export default function ComparePage() {
       <header className="obs-topbar">
         <div className="obs-topbar__left">
           <Link className="obs-brand" to="/" aria-label="AstroGaze home">
-            <StarGlyph className="obs-brand__star" size={12} />
-            AstroGaze
+            <BrandLockup height={18} />
           </Link>
           <Link className="obs-topbar__back" to="/dashboard">
             <ArrowLeft size={15} /> Dashboard

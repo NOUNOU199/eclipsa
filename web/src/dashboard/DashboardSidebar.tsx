@@ -10,7 +10,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import StarGlyph from "../components/StarGlyph";
+import { BrandLockup } from "../components/Brand";
 import { clearSession } from "../auth/session";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import type { Observer } from "./types";
@@ -86,13 +86,8 @@ export default function DashboardSidebar({ observer }: DashboardSidebarProps) {
   return (
     <aside className="dash-sidebar" data-anim="sidebar">
       <div className="dash-brand">
-        <span className="dash-brand__mark" aria-hidden="true">
-          <StarGlyph size={14} />
-        </span>
-        <span className="dash-brand__copy">
-          <span className="dash-brand__name">AstroGaze</span>
-          <span className="dash-brand__tag">Observatory</span>
-        </span>
+        <BrandLockup className="dash-brand__mark" height={22} title="AstroGaze" />
+        <span className="dash-brand__tag">Observatory</span>
       </div>
 
       <NavLink className="dash-sidebar__cta" to="/plan/new">

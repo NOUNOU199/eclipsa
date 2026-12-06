@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useState } from "react";
-import StarGlyph from "../components/StarGlyph";
+import { BrandLockup } from "../components/Brand";
 import AuthForm from "../auth/AuthForms";
 import AuthSlideshow from "../auth/AuthSlideshow";
 import { authStrings } from "../auth/authStrings";
@@ -28,8 +28,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
         <section className="auth-panel" aria-label={authStrings.brand}>
           <header className="auth-panel__top">
             <Link className="auth-brand" to="/" aria-label={`${authStrings.brand} home`}>
-              <StarGlyph className="auth-brand__star" size={12} />
-              <span>{authStrings.brand}</span>
+              <BrandLockup height={22} />
             </Link>
             <Link className="auth-back" to="/">
               <span aria-hidden="true">←</span>

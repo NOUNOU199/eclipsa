@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import StarGlyph from "../components/StarGlyph";
+import { BrandLockup } from "../components/Brand";
 import { MilkyWayToggle } from "../components/MilkyWayCursor";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { useStaggerReveal } from "../hooks/useStaggerReveal";
@@ -62,8 +62,7 @@ export default function Final({ reducedMotion }: FinalProps) {
             scrollToSection("hero");
           }}
         >
-          <StarGlyph className="wordmark__star" size={11} />
-          <span>AstroGaze</span>
+          <BrandLockup height={20} />
         </a>
 
         <nav className="footer__links" aria-label="Footer">

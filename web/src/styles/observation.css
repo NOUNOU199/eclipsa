@@ -165,10 +165,6 @@
   color: var(--obs-text);
 }
 
-.obs-brand__star {
-  color: #ffffff;
-  filter: drop-shadow(0 0 6px rgba(159, 180, 255, 0.55));
-}
 
 .obs-topbar__back {
   display: inline-flex;

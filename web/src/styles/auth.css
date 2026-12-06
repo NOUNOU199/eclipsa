@@ -58,10 +58,6 @@
   color: var(--text);
 }
 
-.auth-brand__star {
-  color: #ffffff;
-  filter: drop-shadow(0 0 6px rgba(159, 180, 255, 0.55));
-}
 
 .auth-back {
   display: inline-flex;

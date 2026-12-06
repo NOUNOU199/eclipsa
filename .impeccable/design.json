@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T15:14:15.601908+00:00",
+  "title": "Design System: AstroGaze",
+  "extensions": {
+    "colorMeta": {
+      "night-sky": {
+        "role": "neutral",
+        "displayName": "Night Sky",
+        "tonalRamp": [
+          "#05060A",
+          "#0A0B10",
+          "#0C0D13",
+          "#111219",
+          "#15171F",
+          "#1A1D26",
+          "#2A2A2A",
+          "#4A4A4A"
+        ]
+      },
+      "starlight": {
+        "role": "primary",
+        "displayName": "Starlight",
+        "tonalRamp": [
+          "#6F6F74",
+          "#8A8A8A",
+          "#B6B6B6",
+          "#CFCFCF",
+          "#E8E8E8",
+          "#F4F4F4",
+          "#FAFAFA",
+          "#FFFFFF"
+        ]
+      },
+      "rim-glow": {
+        "role": "primary",
+        "displayName": "Moon Rim Glow",
+        "tonalRamp": [
+          "#1E2433",
+          "#2E3850",
+          "#3F4C6E",
+          "#52668F",
+          "#7083B5",
+          "#9FB4FF",
+          "#C2D0FF",
+          "#E3E9FF"
+        ]
+      },
+      "field-red": {
+        "role": "secondary",
+        "displayName": "Field Red (night mode)",
+        "tonalRamp": [
+          "#1C0707",
+          "#3A0D0D",
+          "#5A1210",
+          "#780A0A",
+          "#B03A30",
+          "#FF6A5A",
+          "#FF9A8E",
+          "#FFC9C2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero line only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section and page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, list and dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "App copy and supporting text."
+      },
+      "label": {
+        "displayName": "Eyebrow label",
+        "purpose": "Mono uppercase instrument labels above headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 18px 44px -28px rgba(0, 0, 0, 0.9)",
+        "purpose": "Every app card on web."
+      },
+      {
+        "name": "panel-float",
+        "value": "0 20px 60px -30px rgba(0, 0, 0, 0.8)",
+        "purpose": "Floating plan-builder panels over the scene."
+      },
+      {
+        "name": "featured-hover",
+        "value": "0 30px 60px -34px rgba(159, 180, 255, 0.4)",
+        "purpose": "The single featured card on hover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-state",
+        "value": "0.25s ease",
+        "purpose": "Button and card state transitions."
+      },
+      {
+        "name": "reveal",
+        "value": "0.6s power2.out, 0.08s stagger",
+        "purpose": "Scroll reveals for grouped items; instant under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1000px"
+      },
+      {
+        "name": "tablet",
+        "value": "760px"
+      },
+      {
+        "name": "phone",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single loud action per view.",
+      "html": "<button class=\"ds-btn-primary\">Get started</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;height:42px;padding:0 22px;border:1px solid #fff;border-radius:999px;background:#fff;color:#0a0b10;font:500 13px/1 'Inter Variable',Inter,system-ui,sans-serif;letter-spacing:.005em;cursor:pointer;transition:background-color .25s ease,transform .25s ease}.ds-btn-primary:hover{background:#e8e8e8;border-color:#e8e8e8;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:2px solid rgba(159,180,255,.5);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Every secondary action.",
+      "html": "<button class=\"ds-btn-ghost\">Sign in</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;height:42px;padding:0 22px;border:1px solid #2a2a2a;border-radius:999px;background:transparent;color:#fff;font:500 13px/1 'Inter Variable',Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .25s ease,background-color .25s ease}.ds-btn-ghost:hover{border-color:#4a4a4a;background:rgba(255,255,255,.04)}.ds-btn-ghost:focus-visible{outline:2px solid rgba(159,180,255,.5);outline-offset:2px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "App surface container with eyebrow and title.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Observation Sector 1822</h3><p class=\"ds-card-copy\">Sun, Dec 6, 19:00</p><span class=\"ds-eyebrow\">Targets logged</span><span class=\"ds-card-value\">0 / 2</span></div>",
+      "css": ".ds-card{padding:24px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent 30%),#111219;box-shadow:0 18px 44px -28px rgba(0,0,0,.9);color:#fff;font-family:'Inter Variable',Inter,system-ui,sans-serif}.ds-eyebrow{display:block;margin-bottom:8px;color:#8a8a8a;font:400 11px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase}.ds-card-title{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}.ds-card-copy{margin:6px 0 0;color:#b6b6b6;font-size:14px;line-height:1.65}.ds-card .ds-eyebrow{margin:16px 0 4px}.ds-card-value{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Single-line field with focus glow.",
+      "html": "<input class=\"ds-input\" placeholder=\"Email\">",
+      "css": ".ds-input{height:48px;padding:0 14px;border:1px solid #2a2a2a;border-radius:12px;background:rgba(255,255,255,.032);color:#fff;font:400 14px 'Inter Variable',Inter,system-ui,sans-serif;outline:none;transition:border-color .2s ease,box-shadow .2s ease}.ds-input::placeholder{color:#8a8a8a}.ds-input:hover{background:rgba(255,255,255,.05)}.ds-input:focus{border-color:#9fb4ff;box-shadow:0 0 0 3px rgba(159,180,255,.18)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Outlined status or filter chip.",
+      "html": "<span class=\"ds-chip\">Clear skies</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid #2a2a2a;border-radius:999px;color:#8a8a8a;font:500 10.5px 'Inter Variable',Inter,system-ui,sans-serif}.ds-chip:hover{border-color:#4a4a4a;color:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dark Adaptation",
+    "keyCharacteristics": [
+      "Blue-black sky (#0A0B10) everywhere, never pure #000 and never gray.",
+      "White pill buttons for the primary action, outlined pills for the rest.",
+      "Mono, uppercase, wide-tracked labels for data: metadata keys, units, steps.",
+      "1px hairline borders do the structural work; shadows only add soft depth.",
+      "A faint blue rim glow on the featured element only.",
+      "Night mode swaps the glow for deep red and removes blur and shadow."
+    ],
+    "rules": [
+      {
+        "name": "The Brighter Than The Moon Rule",
+        "section": "colors",
+        "body": "Nothing on screen may be brighter or more saturated than the moon. White type and the white primary button are the ceiling; the blue glow is always a tint or a line."
+      },
+      {
+        "name": "The One Glow Rule",
+        "section": "colors",
+        "body": "One element per view carries the rim glow: the featured card, the focused field or the active step. Glow on everything is glow on nothing."
+      },
+      {
+        "name": "The Red Means Night Rule",
+        "section": "colors",
+        "body": "Red is a mode, not an accent. Never use red for decoration or emphasis in the normal theme; use it only for night mode and for errors (as #F87171)."
+      },
+      {
+        "name": "The Instrument Label Rule",
+        "section": "typography",
+        "body": "Mono uppercase labels name data, never decorate headings. Use them for metadata keys, units, column headers and step markers. A heading stands on its own; do not stack a category label above it. Existing web eyebrows above headings are legacy and are removed when a surface is next touched."
+      },
+      {
+        "name": "The Two Weights Rule",
+        "section": "typography",
+        "body": "Use 400 and 600, plus 500 for buttons. Never bold body text, never use 700 or heavier."
+      },
+      {
+        "name": "The Border Before Shadow Rule",
+        "section": "elevation",
+        "body": "A surface is defined by its 1px border first. If removing the shadow makes the card disappear, the border or the fill is wrong."
+      }
+    ],
+    "overview": "AstroGaze is used by people who are about to stand in a field at night, and by the same people at 2 a.m. once they are there. Every surface protects night vision. The palette is grayscale on a blue-black sky. Contrast comes from white type, not from color. The one chromatic note is a faint moon-blue rim glow (#9FB4FF) that outlines what matters. Deep red replaces it in night mode, because red light does not ruin dark adaptation.\n\nThe marketing surfaces (landing, auth) are cinematic: a real moon, a slow starfield, large tight headlines and generous darkness. The app surfaces (dashboard, plan builder, live session, the whole mobile app) are instruments. They have hairline borders, mono uppercase labels, calm data and one obvious primary action per view. Both share the same type, the same white pill button, the same 1px borders and the same restraint.\n\nThe UI recedes so the sky can lead. If something on screen is brighter or more colorful than the moon, it is wrong.",
+    "dos": [
+      "Do keep every background on Night Sky (#0A0B10) and every surface within the three surface steps.",
+      "Do make the white pill the single primary action per view, with everything else as a ghost pill or text link.",
+      "Do use mono uppercase labels for data keys and units, and let headings stand alone.",
+      "Do carry state with 1px borders and text color before fills.",
+      "Do give red night mode the same layout with every color swapped to red tints and all shadows and blur removed.",
+      "Do respect reduced motion: reveals become instant, and the moon and starfield hold still.",
+      "Do keep all text as real text, never baked into images or the 3D canvas."
+    ],
+    "donts": [
+      "Don't use emoji, stock photography, neon colors or multi-color gradients.",
+      "Don't use pure black (#000000) or a mid-gray background.",
+      "Don't fill large areas with #9FB4FF or use it for body text.",
+      "Don't use red anywhere outside night mode, except error text and borders.",
+      "Don't use font weights above 600 or fonts other than Inter and the system monospace.",
+      "Don't square off controls: buttons and chips are always pills, cards always rounded.",
+      "Don't use the old star-plus-text wordmark, or any version of the logo other than the files in `brand/`."
+    ]
+  }
+}
