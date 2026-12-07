@@ -79,7 +79,7 @@ In `web/.env.local`, set `VITE_SUPABASE_PUBLISHABLE_KEY` to the key from step 1.
 npm run dev
 ```
 
-Open <http://127.0.0.1:5174> and create an account. Accounts exist only on your computer and need no email confirmation. Password recovery emails arrive in the local inbox at <http://127.0.0.1:54324>.
+Open <http://127.0.0.1:5174> and create an account. Accounts exist only on your computer and need no email confirmation. Password recovery emails arrive in the local inbox at <http://127.0.0.1:54324>. Each one has a link for the web and a 6-digit code for the mobile app. Wait about 30 seconds after step 1 before requesting one, or the email may arrive without the code.
 
 ## Mobile app
 
@@ -97,7 +97,7 @@ Set `SUPABASE_PUBLISHABLE_KEY` in `config/development.local.json`, then run:
 flutter run --dart-define-from-file=config/development.local.json
 ```
 
-The example addresses work in the iOS Simulator. For an Android emulator, replace `127.0.0.1` with `10.0.2.2`. Create your account on the web first, then sign in with it on mobile. To try the app with sample data and no backend, run `flutter run --dart-define=ASTROGAZE_DEMO=true`. See [the mobile guide](mobile/README.md).
+The example addresses work in the iOS Simulator. For an Android emulator, replace `127.0.0.1` with `10.0.2.2`. You can create an account or reset a password in the app, and the same account works on the web. To try the app with sample data and no backend, run `flutter run --dart-define=ASTROGAZE_DEMO=true`. See [the mobile guide](mobile/README.md).
 
 ## Optional: planning engine
 
