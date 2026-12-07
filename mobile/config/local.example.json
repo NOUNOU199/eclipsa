@@ -1,0 +1,6 @@
+{
+  "ASTROGAZE_API_BASE_URL": "http://127.0.0.1:8000/api/v1",
+  "SUPABASE_URL": "http://127.0.0.1:55441",
+  "SUPABASE_PUBLISHABLE_KEY": "",
+  "ASTROGAZE_TIME_ZONE": "Africa/Algiers"
+}

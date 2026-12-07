@@ -3,7 +3,7 @@
   "project_id": "astrogaze",
   "api": {"enabled": true, "port": 55441},
   "db": {"port": 55442, "shadow_port": 55440, "major_version": 17, "seed": {"enabled": false}},
-  "auth": {"enabled": true, "site_url": "http://localhost:3000", "email": {"enable_signup": true, "enable_confirmations": false}},
+  "auth": {"enabled": true, "site_url": "http://127.0.0.1:5174", "additional_redirect_urls": ["http://127.0.0.1:5174/auth/callback", "http://localhost:5174/auth/callback"], "email": {"enable_signup": true, "enable_confirmations": false}},
   "studio": {"enabled": false},
   "storage": {"enabled": false},
   "analytics": {"enabled": false},

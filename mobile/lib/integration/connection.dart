@@ -6,11 +6,11 @@ import '../shared/repositories.dart';
 const demoMode = bool.fromEnvironment('ASTROGAZE_DEMO');
 const hostedApi = String.fromEnvironment(
   'ASTROGAZE_API_BASE_URL',
-  defaultValue: 'https://astrogaze.169-58-65-198.sslip.io/api/v1',
+  defaultValue: 'http://127.0.0.1:8000/api/v1',
 );
 const hostedSupabase = String.fromEnvironment(
   'SUPABASE_URL',
-  defaultValue: 'https://dwzilrdnttspgknrsgyk.supabase.co',
+  defaultValue: 'http://127.0.0.1:55441',
 );
 const publishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 const observingZone = String.fromEnvironment(
