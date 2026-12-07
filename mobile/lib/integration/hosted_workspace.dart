@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../core/api_client.dart';
 import '../shared/models.dart';
 import '../shared/repositories.dart';
+import 'accounts.dart';
 import 'connection.dart';
 import 'contracts.dart';
 
@@ -121,7 +122,30 @@ class HostedWorkspace
     if (email == null || password == null) {
       throw const FeatureException('Enter your email and password.');
     }
-    await auth.signInWithPassword(email: email.trim(), password: password);
+    try {
+      await auth.signInWithPassword(email: email.trim(), password: password);
+    } on sb.AuthException catch (error) {
+      throw authFailure(error);
+    }
+  }
+
+  /// Creates an account. Returns false when the email must be confirmed first.
+  Future<bool> signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: {'display_name': name.trim()},
+        emailRedirectTo: '$webApp/auth/callback',
+      );
+      return response.session != null;
+    } on sb.AuthException catch (error) {
+      throw authFailure(error);
+    }
   }
 
   @override

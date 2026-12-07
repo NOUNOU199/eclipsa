@@ -13,6 +13,10 @@ const hostedSupabase = String.fromEnvironment(
   defaultValue: 'http://127.0.0.1:55441',
 );
 const publishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+const webApp = String.fromEnvironment(
+  'ASTROGAZE_WEB_URL',
+  defaultValue: 'http://127.0.0.1:5174',
+);
 const observingZone = String.fromEnvironment(
   'ASTROGAZE_TIME_ZONE',
   defaultValue: 'Africa/Algiers',

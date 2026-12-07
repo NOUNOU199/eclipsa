@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show GoTrueClient;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthFlowType, GoTrueClient;
 
 import '../core/api_client.dart';
 import '../integration/contracts.dart';
+import '../integration/connection.dart';
 import '../integration/hosted_workspace.dart';
 
 import 'demo_catalog.dart';
@@ -19,6 +21,18 @@ final localRepositoryProvider = Provider(
   (ref) => LocalWorkspaceRepository(ref.watch(workspaceStorageProvider)),
 );
 final hostedAuthProvider = Provider<GoTrueClient?>((ref) => null);
+
+/// A separate Auth client per password reset, so the short-lived recovery
+/// session never signs the app in or gets stored on the device.
+final recoveryAuthProvider = Provider<GoTrueClient Function()>(
+  (ref) =>
+      () => GoTrueClient(
+        url: '$hostedSupabase/auth/v1',
+        headers: {'apikey': publishableKey},
+        autoRefreshToken: false,
+        flowType: AuthFlowType.implicit,
+      ),
+);
 final hostedWorkspaceProvider = Provider<HostedWorkspace?>((ref) {
   final auth = ref.watch(hostedAuthProvider);
   return auth == null

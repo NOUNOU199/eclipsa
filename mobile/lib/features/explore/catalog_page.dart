@@ -10,6 +10,7 @@ import '../ai_copilot/copilot.dart';
 import 'explore_page.dart';
 import 'map_services.dart';
 import 'observation_map.dart';
+import 'field_report.dart';
 
 String targetKindLabel(TargetKind kind) =>
     kind == TargetKind.cluster ? 'Star cluster' : namedEnum(kind);
@@ -369,6 +370,8 @@ class DarknessPage extends ConsumerWidget {
             icon: const Icon(Icons.add),
             label: const Text('Create mission here'),
           ),
+          if (ref.watch(hostedWorkspaceProvider) != null)
+            FieldReportSection(point),
         ],
       ),
     );

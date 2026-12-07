@@ -6,6 +6,8 @@ Read this before implementing a screen that signs in, reads backend data, or cha
 
 Start FastAPI, PostgreSQL/PostGIS and local Supabase Auth using the [local setup](README.md#quick-start). Configure the web client with `web/.env.local` and start it with `npm run dev`. The API base is `http://127.0.0.1:8000/api/v1` and local Auth is `http://127.0.0.1:55441`. Use the local publishable key from the Supabase CLI.
 
+**Password recovery.** The [recovery email](backend/supabase/templates/recovery.html) carries a link for the web, which returns to `/auth/callback`, and a 6-digit code for Flutter, which verifies it with OTP type `recovery` before setting the new password. Restart local Supabase after editing the template.
+
 For Flutter on simulators or devices, use the host address reachable from that device and the same local Auth project. See the [mobile guide](mobile/README.md). Keep database passwords, signing credentials and service-role keys on the server.
 
 **Check connectivity before sign-in.** From the actual client, call `GET /health` and expect `{"status":"ok"}`. Then sign in through the Supabase SDK and call `GET /me/dashboard` with the current session access token. A new observer can receive empty lists and null trip fields with HTTP 200. The SDK manages a separate session on each device. The same account on both devices has the same observer ID.
