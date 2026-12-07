@@ -1,21 +1,21 @@
 # AstroGaze Mobile
 
-Flutter app for Android and iOS. It signs in with the same hosted Supabase project as AstroGaze Web. Both clients send their access token to the same FastAPI API and share application data stored in PostgreSQL/PostGIS on the VPS.
+Flutter app for Android and iOS. It signs in with the same local Supabase Auth instance as AstroGaze Web. Both clients send their access token to the same FastAPI API and share application data stored in local PostgreSQL/PostGIS.
 
-## Run against the VPS
+## Run against the local backend
 
-Install Flutter and configure an Android SDK/emulator or Xcode/iOS Simulator. In this directory:
+Start the [local stack](../README.md#quick-start). The example uses loopback for the iOS Simulator. Android emulators use `10.0.2.2` for host services. Install Flutter and configure an Android SDK/emulator or Xcode/iOS Simulator. In this directory:
 
 ```sh
 flutter pub get
-cp config/staging.example.json config/staging.local.json
+cp config/local.example.json config/development.local.json
 flutter devices
-flutter run --dart-define-from-file=config/staging.local.json
+flutter run --dart-define-from-file=config/development.local.json
 ```
 
-Fill in `SUPABASE_PUBLISHABLE_KEY` from the AstroGaze Supabase project's API Keys settings before running. Sign in with the same email and password you use on web. The web client handles account creation and password recovery. The time-zone setting supplies the IANA zone for plans first created on mobile. Use the device in that zone when choosing the schedule.
+Fill in `SUPABASE_PUBLISHABLE_KEY` from local Supabase CLI status before running. Sign in with the same email and password you use on web. The web client handles account creation and password recovery. The time-zone setting supplies the IANA zone for plans first created on mobile. Use the device in that zone when choosing the schedule.
 
-To run the original local demo with its sample records, use `flutter run --dart-define=ASTROGAZE_DEMO=true`. This workspace is separate from the signed-in VPS workspace.
+To run the original local demo with its sample records, use `flutter run --dart-define=ASTROGAZE_DEMO=true`. This workspace is separate from the signed-in local workspace.
 
 ## Shared actions
 
@@ -33,7 +33,7 @@ For the route contract, see [the shared integration guide](../CLIENT_INTEGRATION
 | `lib/app/` | App shell and navigation |
 | `lib/features/` | Flutter screens and feature controllers |
 | `lib/core/` | HTTP client and common widgets |
-| `lib/integration/` | Hosted Supabase session and FastAPI adapters |
+| `lib/integration/` | Supabase session and FastAPI adapters |
 | `lib/shared/` | Domain models, providers and local demo repositories |
 | `test/` | Widget and repository tests |
 

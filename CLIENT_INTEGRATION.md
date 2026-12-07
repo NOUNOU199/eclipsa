@@ -2,21 +2,11 @@
 
 Read this before implementing a screen that signs in, reads backend data, or changes an observer’s plan, trip, or publication. It covers the shared API, including the private notification inbox. Both apps use Supabase Auth for identity and FastAPI for application data. The backend owns access checks, catalogue data, weather and routing providers, ranking, and schedule calculations. The clients own sign-in UI, display, location permissions, offline storage, and confirmation screens. Notifications are delivered through the in-app inbox.
 
-## Connect to shared staging
+## Connect to the local stack
 
-| Client setting | Value or source |
-| --- | --- |
-| Supabase project URL | Set `SUPABASE_URL` to `https://dwzilrdnttspgknrsgyk.supabase.co`. Both clients use this hosted Auth project in staging. |
-| Supabase publishable key | Set `SUPABASE_PUBLISHABLE_KEY` from the backend team's client handoff file or Supabase Project Settings → API Keys. Keep the database password, JWT signing credentials, and service-role keys on the server. |
-| FastAPI base URL | Set `ASTROGAZE_API_BASE_URL` from the handoff file. It includes `/api/v1` with no trailing slash. Both apps must use this same URL to see the same plans. |
+Start FastAPI, PostgreSQL/PostGIS and local Supabase Auth using the [local setup](README.md#quick-start). Configure the web client with `web/.env.local` and start it with `npm run dev`. The API base is `http://127.0.0.1:8000/api/v1` and local Auth is `http://127.0.0.1:55441`. Use the local publishable key from the Supabase CLI.
 
-The backend team's handoff file contains all three public values. The current API uses a temporary HTTPS hostname on the VPS. [Staging API explorer](https://astrogaze.169-58-65-198.sslip.io/docs)
-
-**Web.** Map the public values to the framework's client environment variables, for example with the `VITE_` prefix in Vite. Staging allows local browser development on `localhost` and `127.0.0.1` on ports `3000`, `5173`, and `5174`. Give the backend team the exact browser origin (scheme, host, and port) for any other development or deployed website. Register the web callback URLs used for email confirmation and recovery with Supabase.
-
-**Flutter.** The app is in [mobile/](mobile/). Copy [its staging config example](mobile/config/staging.example.json) to `mobile/config/staging.local.json`, set the publishable key and run with `--dart-define-from-file=config/staging.local.json` from `mobile/`. The existing-account password flow works on Android and iOS. Register and recover accounts on the web. See [the mobile guide](mobile/README.md) for supported features.
-
-**Local backend option.** A developer running FastAPI on their own computer can use `http://127.0.0.1:8000/api/v1`, or `http://10.0.2.2:8000/api/v1` from an Android Emulator on that computer. Accounts created in local Supabase Auth and records saved in a local PostGIS database are separate from shared staging.
+For Flutter on simulators or devices, use the host address reachable from that device and the same local Auth project. See the [mobile guide](mobile/README.md). Keep database passwords, signing credentials and service-role keys on the server.
 
 **Check connectivity before sign-in.** From the actual client, call `GET /health` and expect `{"status":"ok"}`. Then sign in through the Supabase SDK and call `GET /me/dashboard` with the current session access token. A new observer can receive empty lists and null trip fields with HTTP 200. The SDK manages a separate session on each device. The same account on both devices has the same observer ID.
 
@@ -49,7 +39,7 @@ if (response.statusCode != 200) {
 final dashboard = jsonDecode(response.body) as Map<String, dynamic>;
 ```
 
-Use the served schema for exact field names, enums, nullability, examples and limits. Paths below are relative to `/api/v1`. Six reads are public: health, target search, target detail, equipment presets, baseline darkness, and the darkness quiz. Every other operation requires a signed-in observer. Find Swagger UI at `/docs` on the staging host and the OpenAPI JSON at `/openapi.json` under the API base URL. [Staging deployment](backend/deploy/STAGING.md) · [Local backend setup and data imports](backend/README.md#start-locally)
+Use the served schema for exact field names, enums, nullability, examples and limits. Paths below are relative to `/api/v1`. Six reads are public: health, target search, target detail, equipment presets, baseline darkness, and the darkness quiz. Every other operation requires a signed-in observer. Find Swagger UI at `/docs` on the API host and the OpenAPI JSON at `/openapi.json` under the API base URL. [Local backend setup and data imports](backend/README.md#start-locally)
 
 ## Build the planning screens
 
@@ -154,7 +144,7 @@ The backend integration tests exercise these contracts with API clients. Browser
 
 ## Open a model recommendation in the web app
 
-The original Vite frontend lives in `web/`. Set the three hosted public connection settings in `web/.env.account.local` using `web/.env.example` as a template. The API base includes `/api/v1`. Register the web origin in FastAPI CORS and allow the corresponding `/auth/callback` URL in Supabase. Run `npm ci` and `npm run dev` from `web/` to start the hosted account preview on port 5174. Use `npm run dev:local` with `web/.env.local` for local backend work.
+Start the Vite frontend using the [local setup](README.md#quick-start).
 
 Enable the backend recommendation engine with `ASTROGAZE_ENGINE_INTEGRATION_ENABLED=true`. Point `ASTROGAZE_ENGINE_ROOT` and `ASTROGAZE_ENGINE_PYTHON` at the installed engine checkout and its Python interpreter. Experimental sky darkness also requires `ASTROGAZE_MODEL1_ALLOW_EXPERIMENTAL=true` and the CatBoost runtime and artifact. The response reports availability for the actual site and inputs. Conditions currently use hourly rules. The trained LightGBM artifact is unavailable.
 

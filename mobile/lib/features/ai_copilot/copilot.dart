@@ -44,7 +44,7 @@ Future<void> openCopilot(
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'Copilot is available in the offline demo. Use the planner for VPS recommendations.',
+                'Copilot is available in the offline demo. Use the planner for live recommendations.',
               ),
             ),
           );

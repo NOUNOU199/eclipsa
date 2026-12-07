@@ -1,10 +1,6 @@
 # AstroGaze backend
 
-Website and Flutter clients can save, reopen and edit an observation draft through one FastAPI application. PostgreSQL holds the shared catalogue and each observer's plans. The initial [Alembic revision](migrations/versions/0001_foundation.py) creates the private `astrogaze` schema and the spatial index used for radius searches. Keep that schema accessible only to the backend database role when using a hosted database.
-
-## Shared staging
-
-The staging deployment runs FastAPI and a private PostgreSQL/PostGIS database on the TwentyAcademy VPS. Caddy serves HTTPS. Both clients can use the staging API from a developer laptop, emulator, or physical device. The existing hosted AstroGaze Supabase project handles sign-in. See the [staging runbook](deploy/STAGING.md) for the deployment and the [client integration guide](../CLIENT_INTEGRATION.md) for the three public client settings.
+Website and Flutter clients can save, reopen and edit an observation draft through one FastAPI application. PostgreSQL holds the shared catalogue and each observer's plans. The initial [Alembic revision](migrations/versions/0001_foundation.py) creates the private `astrogaze` schema and the spatial index used for radius searches. Keep that schema accessible only to the backend database role.
 
 ## Start locally
 
@@ -20,26 +16,20 @@ uv run python -m app.environment.import_data --data-dir ../data/organizer
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-In `.env`, set `SUPABASE_ISSUER` to the exact project issuer (normally https://YOUR-PROJECT.supabase.co/auth/v1), `SUPABASE_ALGORITHM` to the configured algorithm, and `SUPABASE_AUDIENCE` to the expected audience (normally authenticated). ES256 and RS256 use the issuer's /.well-known/jwks.json endpoint. A legacy HS256 project requires its JWT signing secret in the server's `SUPABASE_JWT_SECRET`. Each client sends its signed-in user's access token as a bearer token. The API verifies signature, issuer, audience, expiration, authenticated role and UUID subject. Use a JSON array of exact website origins for `CORS_ORIGINS`. Restart the server after changing configuration. [Supabase token and signing-key documentation](https://supabase.com/docs/guides/auth/jwts)
+In `.env`, keep `SUPABASE_ISSUER` set to the local Auth issuer, `http://127.0.0.1:55441/auth/v1`, `SUPABASE_ALGORITHM` to the configured algorithm, and `SUPABASE_AUDIENCE` to the expected audience (normally authenticated). ES256 and RS256 use the issuer's /.well-known/jwks.json endpoint. A legacy HS256 project requires its JWT signing secret in the server's `SUPABASE_JWT_SECRET`. Each client sends its signed-in user's access token as a bearer token. The API verifies signature, issuer, audience, expiration, authenticated role and UUID subject. Use a JSON array of exact website origins for `CORS_ORIGINS`. Restart the server after changing configuration. [Supabase token and signing-key documentation](https://supabase.com/docs/guides/auth/jwts)
 
 With the server running, open [interactive API documentation](http://127.0.0.1:8000/docs) or fetch the [OpenAPI JSON](http://127.0.0.1:8000/api/v1/openapi.json). The operation examples cover an empty draft, an Algiers night crossing midnight, a partial edit, a validation failure and a version conflict.
 
-## Shared Supabase Auth
+## Local Auth for development
 
-The team's hosted project is [AstroGaze in Paris](https://supabase.com/dashboard/project/dwzilrdnttspgknrsgyk). Both clients initialize their Supabase SDK with project URL `https://dwzilrdnttspgknrsgyk.supabase.co` and its **publishable** key from Project Settings → API Keys. In the configured development checkout these are `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the ignored `.env`. Only the client URL and publishable key belong in client settings. The API validates the session access token against the project's ES256 JWKS. Password sign-in issues a separate session per device for the same user UUID.
-
-This hosts identity for both clients. Plan and catalogue data live in the PostgreSQL instance selected by FastAPI's `DATABASE_URL`. Point both clients at the same running FastAPI server to share those records. For email sign-up or recovery in a deployed client, register its actual site URL and allowed redirects in the project's Auth URL Configuration.
-
-### Local Auth for development
-
-Run these commands from `backend/` with Docker and Node installed. Use a trusted development network, as Docker Desktop can publish local Supabase ports on all interfaces. Supabase runs its Auth service, gateway and identity database alongside the separate application database.
+Run these commands from `backend/` with Docker and Node installed. Supabase runs its Auth service, gateway and identity database alongside the separate application database.
 
 ```sh
-npx --yes supabase@3.5.0 start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx --yes supabase@3.5.0 start -x realtime,storage-api,imgproxy,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 SUPABASE_ISSUER=http://127.0.0.1:55441/auth/v1 SUPABASE_ALGORITHM=ES256 uv run uvicorn app.main:app --no-access-log
 ```
 
-For local clients use `http://127.0.0.1:55441` and the local publishable key from `npx --yes supabase@3.5.0 status`. Local sign-up auto-confirms development emails. To return to hosted Auth, restart FastAPI with the ordinary launch command above. Stop the local Auth services with `npx --yes supabase@3.5.0 stop` from the same directory.
+For local clients use `http://127.0.0.1:55441` and the local publishable key from `npx --yes supabase@3.5.0 status`. Local sign-up auto-confirms development emails. Stop the local Auth services with `npx --yes supabase@3.5.0 stop` from the same directory.
 
 ## Shared API
 
@@ -241,7 +231,7 @@ curl -fsS "$API_BASE/me/sessions/$SESSION_ID/share-preview" \
 
 ## Notification inbox
 
-The authenticated inbox lives under `/api/v1/me/notifications`. Apply Alembic revision `0006_notifications` before deploying the API. Trip writes record reminders, pending schedule revisions and session completions in the same transaction as the trip change. The database makes reminders visible when they are due; the inbox needs no separate worker. Existing trips and sessions remain visible in history. New notifications come from subsequent trip actions. See the [client integration guide](../CLIENT_INTEGRATION.md#integrate-the-notification-inbox) for the three inbox endpoints and the client refresh behavior.
+The authenticated inbox lives under `/api/v1/me/notifications`. Apply Alembic revision `0006_notifications` before starting the API. Trip writes record reminders, pending schedule revisions and session completions in the same transaction as the trip change. The database makes reminders visible when they are due; the inbox needs no separate worker. Existing trips and sessions remain visible in history. New notifications come from subsequent trip actions. See the [client integration guide](../CLIENT_INTEGRATION.md#integrate-the-notification-inbox) for the three inbox endpoints and the client refresh behavior.
 
 ## Best observation plan engine
 
